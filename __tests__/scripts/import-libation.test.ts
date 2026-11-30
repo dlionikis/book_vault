@@ -10,9 +10,17 @@ jest.mock('@/lib/db', () => ({
 }));
 jest.mock('fs/promises');
 jest.mock('dotenv/config', () => ({}));
+jest.mock('@/lib/audio-metadata', () => ({
+  extractChapters: jest.fn().mockResolvedValue([]),
+  findCueFile: jest.fn().mockResolvedValue(null),
+  extractChaptersFromCueFile: jest.fn().mockResolvedValue([]),
+  extractChaptersFromAudibleMetadata: jest.fn().mockResolvedValue([]),
+  extractAudioMetadata: jest.fn().mockResolvedValue({ duration: 600 }),
+}));
 
 // Now import after mocks are set up
 import { prisma } from '@/lib/db';
+import { extractChaptersFromAudibleMetadata } from '@/lib/audio-metadata';
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const importScript = require('@/scripts/import-libation');
 const importBook = importScript.importBook;
@@ -576,7 +584,14 @@ describe('Import Script Edge Cases', () => {
         } as any);
       prismaMock.book.create.mockResolvedValue({ id: 'book-1' } as any);
 
-      await importBook(metadata, folderPath, audioFile, coverFile);
+      await importBook(
+        metadata,
+        folderPath,
+        audioFile,
+        coverFile,
+        '/test/path',
+        'Actual Audio Title.metadata.json'
+      );
 
       // Verify book was created
       expect(prismaMock.book.create).toHaveBeenCalledWith({
@@ -586,8 +601,28 @@ describe('Import Script Edge Cases', () => {
           publisherSummary: 'A test book',
           runtimeMinutes: 300,
           publisher: 'Test Publisher',
+          audioUrl: 'Test Book [BOOK123]/Test Book [BOOK123].mp3',
+          coverUrl: 'Test Book [BOOK123]/Test Book [BOOK123].jpg',
         }),
       });
+      expect(extractChaptersFromAudibleMetadata).toHaveBeenCalledWith(
+        '/test/path/Test Book [BOOK123]/Actual Audio Title.metadata.json'
+      );
+    });
+
+    it('rejects folders outside an explicit media root before creating relationships', async () => {
+      prismaMock.book.findUnique.mockResolvedValue(null);
+      await expect(
+        importBook(
+          { asin: 'BOOK123', title: 'Book', authors: [], narrators: [], series: [] },
+          '/outside/Book',
+          'audio.m4b',
+          'cover.jpg',
+          '/archive'
+        )
+      ).rejects.toThrow('Book folder must be inside the media directory');
+      expect(prismaMock.book.create).not.toHaveBeenCalled();
+      expect(prismaMock.author.create).not.toHaveBeenCalled();
     });
 
     it('should skip book if it already exists', async () => {

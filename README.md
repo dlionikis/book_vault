@@ -254,10 +254,12 @@ npm run deploy:dry-run  # Validate only
 npm run deploy:web      # Web only
 ```
 
-Production import (the RDS instance sits in a private VPC — `import:prod` opens the firewall for your IP and closes it again on exit):
+After downloading in Libation, leave the new books in `~/Libation/Books` and run:
 
 ```bash
-npm run import:prod
+npm run import:prod -- --dry-run # Read-only preview; no AWS or database access
+npm run import:prod            # Copy → verify S3 → import DB → remove source copies
+npm run import:prod -- --keep-source # Perform import but retain source copies
 
 # Manual firewall control, if you need it
 npm run db:firewall:open
@@ -265,7 +267,15 @@ npm run db:firewall:list
 npm run db:firewall:close
 ```
 
-See [docs/aws-deployment-reference.md](docs/aws-deployment-reference.md).
+The production import copies books to `/Volumes/BeeDrive/Libation`, verifies the
+copies and uploads, and removes source files only after database confirmation.
+Missing metadata is recovered from Libation's local SQLite cache. Books already
+moved to BeeDrive are also checked for missing database entries. The RDS firewall
+is opened temporarily and closed on exit; production imports do not seed users.
+
+See [Importing audiobooks](docs/importing-audiobooks.md) for prerequisites,
+overrides, retries, and troubleshooting, and
+[AWS deployment reference](docs/aws-deployment-reference.md) for infrastructure.
 
 ## Data Source
 
