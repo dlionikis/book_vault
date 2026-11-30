@@ -14,7 +14,7 @@ import XCTest
 final class ProgressManagerRealTests: XCTestCase {
     // MARK: - Properties
 
-    private var progressManager: ProgressManager!
+    private var progressManager: BookVault.ProgressManager!
     private var mockAPIClient: MockAPIClient!
     private var mockOfflineStore: MockOfflineProgressStore!
     private var mockNetworkMonitor: MockNetworkMonitor!
@@ -29,7 +29,7 @@ final class ProgressManagerRealTests: XCTestCase {
         mockOfflineStore = MockOfflineProgressStore()
         mockNetworkMonitor = MockNetworkMonitor()
 
-        progressManager = ProgressManager(
+        progressManager = BookVault.ProgressManager(
             apiClient: mockAPIClient,
             offlineStore: mockOfflineStore,
             networkMonitor: mockNetworkMonitor

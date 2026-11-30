@@ -117,6 +117,10 @@ iOS gate (run_ios_gate):
 
 Logs: `logs/validate.log`, `logs/ios-validate.log`.
 
+Set `IOS_SIMULATOR_ID` to a simulator UDID to select a specific device for the
+shared iOS gate (including `validate:full`). This is useful when automatic device
+discovery selects a stale device whose runtime is no longer installed.
+
 ---
 
 ## 3. Pre-commit hook — what runs automatically

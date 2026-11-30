@@ -144,6 +144,10 @@ run_ios_lint() {
 
 # Resolves the first available iPhone simulator destination.
 _ios_simulator_dest() {
+  if [ -n "${IOS_SIMULATOR_ID:-}" ]; then
+    printf 'platform=iOS Simulator,id=%s\n' "$IOS_SIMULATOR_ID"
+    return
+  fi
   xcrun simctl list devices available -j | python3 -c "
 import json, sys
 data = json.load(sys.stdin)
