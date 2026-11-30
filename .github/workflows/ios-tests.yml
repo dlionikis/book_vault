@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-14
+    # macos-14 is retired; use a supported Apple Silicon image.
+    runs-on: macos-26
 
     steps:
       - name: Checkout code
