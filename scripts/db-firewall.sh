@@ -13,8 +13,8 @@
 
 set -euo pipefail
 
-AWS_PROFILE="book_vault"
-AWS_REGION="us-east-1"
+AWS_PROFILE="${AWS_PROFILE:-book_vault}"
+AWS_REGION="${AWS_REGION:-us-east-1}"
 RDS_SG_NAME="book-vault-rds-sg"
 PORT=5432
 

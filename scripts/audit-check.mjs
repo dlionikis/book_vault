@@ -1,29 +1,13 @@
 #!/usr/bin/env node
 /**
- * Fail CI on NEW high/critical advisories, while accepting the ones we have
- * already analyzed and cannot fix from this repo.
- *
- * Why this exists: the workflow step used to be
- *
- *   run: npm audit --production --audit-level=high
- *   continue-on-error: true
- *
- * which can never fail, so a brand-new critical CVE would go unnoticed —
- * exactly the gap the Aug 3, 2026 audit flagged (S-4). Simply dropping
- * `continue-on-error` is not an option either: three high advisories are
- * currently unfixable (see docs/plans/dependency-deferrals.md), so the job would
- * fail permanently and be ignored, which is the same problem wearing a different
- * hat.
- *
- * So: allowlist the known ones by GHSA id, fail on everything else.
+ * Fail CI on new high/critical production advisories.
  *
  * Usage:
  *   node scripts/audit-check.mjs          # fail if an unaccepted high/critical exists
- *   node scripts/audit-check.mjs --list   # print what's currently found, exit 0
+ *   node scripts/audit-check.mjs --list   # print current findings, exit 0
  *
- * When an accepted advisory becomes fixable, upgrade and delete its entry.
- * Entries that no longer appear are reported as stale so this list gets pruned
- * rather than growing forever.
+ * Exceptions must be reviewed, genuinely unfixable, and documented in
+ * docs/plans/dependency-deferrals.md. Remove them when patched versions exist.
  */
 
 import { execFile } from 'node:child_process';
@@ -32,27 +16,11 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 
 /**
- * Advisories we have consciously accepted. Each needs a reason and, ideally, the
- * condition that would let us drop it.
- *
- * All five trace to two root causes, both analyzed in
- * docs/plans/dependency-deferrals.md:
- *
- *   postcss — npm's only "fix" is next@9.3.3, seven majors back. Our top-level
- *             postcss is already newer than the advisory range; these fire on
- *             the copy bundled inside Next. Clears when Next ships a patched
- *             bundle.
- *   sharp   — Next declares sharp as an optional dep (^0.34.5) and npm dedupes
- *             to it, so bumping our copy un-dedupes instead of upgrading.
- *             Clears when Next widens the range.
+ * No current exceptions: the November 2026 dependency refresh clears the
+ * previously accepted Next/PostCSS/Sharp advisories. An empty list also catches
+ * a future lockfile regression to those vulnerable versions.
  */
-const ACCEPTED = {
-  'GHSA-qx2v-qp2m-jg93': 'postcss XSS via unescaped </style> — bundled inside Next',
-  'GHSA-6g55-p6wh-862q': 'postcss arbitrary file read — bundled inside Next',
-  'GHSA-r28c-9q8g-f849': 'postcss path traversal in source-map auto-load — bundled inside Next',
-  'GHSA-fxqj-rqcc-2cmp': 'postcss incomplete fix of GHSA-6g55-p6wh-862q — bundled inside Next',
-  'GHSA-f88m-g3jw-g9cj': 'sharp inherited libvips CVEs — Next pins ^0.34.5 and dedupes to it',
-};
+const ACCEPTED = {};
 
 const BLOCKING = new Set(['high', 'critical']);
 

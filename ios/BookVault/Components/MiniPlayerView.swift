@@ -101,7 +101,7 @@ struct MiniPlayerView: View {
 
     private func coverArt(for book: Book) -> some View {
         CachedCoverImage(bookId: book.id, coverUrl: book.coverUrl)
-            .aspectRatio(contentMode: .fill)
+            .scaledToFill()
             .frame(width: 40, height: 40)
             .clipShape(RoundedRectangle(cornerRadius: 4))
     }

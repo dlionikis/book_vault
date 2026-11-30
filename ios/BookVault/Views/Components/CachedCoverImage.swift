@@ -23,7 +23,7 @@ struct CachedCoverImage: View {
             if let image = image {
                 Image(uiImage: image)
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
+                    .scaledToFit()
             } else if isLoading {
                 Rectangle()
                     .fill(Color.gray.opacity(0.2))

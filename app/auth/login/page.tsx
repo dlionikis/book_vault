@@ -25,6 +25,7 @@ export default function LoginPage() {
         setError('Incorrect username or password');
       } else if (result?.ok) {
         // Use window.location for full page reload to ensure session is picked up
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Reset the session provider and cached server state after sign-in.
         window.location.href = '/';
       }
     } catch (err) {

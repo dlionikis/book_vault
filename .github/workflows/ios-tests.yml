@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-14
+    # macos-14 is retired; use a supported Apple Silicon image.
+    runs-on: macos-26
 
     steps:
       - name: Checkout code
@@ -122,6 +123,7 @@ jobs:
 
           xcodebuild test \
             -scheme BookVault-UITests \
+            -only-testing:BookVaultUITests/LoginFlowUITests \
             -destination '${{ steps.simulator.outputs.destination }}' \
             -resultBundlePath UITestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \

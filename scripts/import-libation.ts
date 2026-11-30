@@ -20,7 +20,7 @@ import {
 const LIBATION_PATH =
   process.env.LIBATION_PATH || process.env.MEDIA_DATA_PATH || path.join(process.cwd(), 'test-data');
 
-interface LibationMetadata {
+export interface LibationMetadata {
   asin: string;
   title: string;
   authors: Array<{ name: string; asin?: string }>;
@@ -34,6 +34,7 @@ interface LibationMetadata {
   runtime_length_min?: number;
   release_date?: string;
   publisher?: string;
+  publisher_name?: string;
 }
 
 export async function importBooks() {
@@ -99,7 +100,9 @@ export async function importBook(
   metadata: LibationMetadata,
   folderPath: string,
   audioFile?: string,
-  coverFile?: string
+  coverFile?: string,
+  mediaRoot = LIBATION_PATH,
+  metadataFile?: string
 ) {
   // Check if book already exists
   const existingBook = await prisma.book.findUnique({
@@ -109,6 +112,15 @@ export async function importBook(
   if (existingBook) {
     console.log(`   ⏭️  Already exists, skipping: ${metadata.title}`);
     return;
+  }
+
+  const relativeFolderPath = path.relative(mediaRoot, folderPath);
+  if (
+    relativeFolderPath === '..' ||
+    relativeFolderPath.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativeFolderPath)
+  ) {
+    throw new Error('Book folder must be inside the media directory');
   }
 
   // Process authors
@@ -228,9 +240,6 @@ export async function importBook(
     }
   }
 
-  // Store relative paths from media data directory
-  const relativeFolderPath = path.relative(LIBATION_PATH, folderPath);
-
   // Extract chapters before creating book
   // Priority: M4B/ffprobe -> CUE file -> metadata.json
   let chapters: Array<{
@@ -280,7 +289,10 @@ export async function importBook(
   // 3. Try metadata.json ChapterInfo if still no chapters
   if (chapters.length === 0) {
     try {
-      const metadataJsonPath = path.join(folderPath, path.basename(folderPath) + '.metadata.json');
+      const metadataJsonPath = path.join(
+        folderPath,
+        metadataFile || path.basename(folderPath) + '.metadata.json'
+      );
       const audibleChapters = await extractChaptersFromAudibleMetadata(metadataJsonPath);
       if (audibleChapters && audibleChapters.length > 0) {
         chapters = audibleChapters;
