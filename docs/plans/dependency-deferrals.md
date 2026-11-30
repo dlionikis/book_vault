@@ -1,7 +1,8 @@
 # Dependency Deferrals
 
 > **Created**: August 1, 2026
-> **Status**: 4 open items. None are blocking; three are blocked upstream, one is ours to schedule.
+> **Status**: 3 open items. Two are blocked upstream; one is ours to schedule.
+> **Security refresh**: November 29, 2026
 > **History**: Carried forward from the completed
 > [dependency major-upgrade ladder](../archive/completed-plans/dependency-major-upgrades.md)
 > (Phases 1–6, Node 20→24, Prisma 7 + ESM, arm64/Graviton). Read that for the migration
@@ -56,48 +57,37 @@ pressure, and the TS 7 work will touch the same surface. Do them together.
 
 **Re-check trigger**: whenever TS 7 unblocks.
 
-### `sharp` 0.34 → 0.35
+## Resolved security deferrals — November 29, 2026
 
-**Blocked on Next widening its optional-dep range.** There is a **high** advisory on
-`sharp <0.35.0` (GHSA-f88m-g3jw-g9cj, inherited libvips CVEs), so this is a real exposure in the
-image optimizer — but we cannot clear it from this repo.
+The CI security audit exposed new advisories against the August dependency tree.
+Compatible updates now clear every high/critical production advisory:
 
-Next 16 declares sharp as an **optional dependency** (`^0.34.5`) and npm **dedupes it to our
-top-level copy** — there is exactly one `sharp` installed, and it is the one Next's optimizer
-loads. `sharp@0.35.3` does **not** satisfy `^0.34.5`, so bumping _un-dedupes_ rather than
-upgrading. Verified against a real `--package-lock-only` resolve:
+- Next.js **16.4.6** and matching ESLint config replace 16.2.x. Next now declares
+  `sharp: ^0.35.5`, so our **Sharp 0.35.6** satisfies its range and is deduped into
+  the optimizer. This resolves the earlier Sharp upgrade blocker. Next also
+  bundles patched PostCSS **8.5.23**.
+- Prisma CLI, client, and PostgreSQL adapter move together to **7.10.1**, which
+  updates its vulnerable MySQL2 and DeepmergeTS dependencies.
+- Zod moves to **4.6.7**. The lockfile also refreshes Fast URI **3.1.9**, Nano ID
+  **3.3.20**, and Source Map JS **1.3.0** within their parent packages' ranges.
+- `@prisma/config@7.10.1` still pins Effect **3.20.0**. A scoped npm override selects
+  patched **3.22.1** for that package only. This fixes
+  [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) without
+  downgrading Prisma or overriding unrelated Effect consumers. Prisma generation,
+  migrations, and the full application validation gate verify compatibility.
 
-```
-node_modules/sharp                   => 0.35.3   (ours, unused)
-node_modules/next/node_modules/sharp => 0.34.5   (what Next uses — still vulnerable)
-```
+**Override removal trigger**: Prisma's config package pins a patched Effect
+version (3.22.1 or later); remove the override after resolving and rechecking the
+production audit and Prisma generation/migrations.
 
-The advisory would stay uncleared and we would gain an orphan dependency.
+## Audit policy
 
-> ⚠️ Note the original plan recorded a **different and incorrect** reason for skipping this
-> ("Next uses its own internal copy we don't control"). It does not — see above. If you find that
-> older reasoning quoted anywhere, it is wrong.
+`npm run security:audit` continues to block every unaccepted high/critical
+production advisory. The five old Next/PostCSS/Sharp exceptions have been removed
+from `scripts/audit-check.mjs`; none remain accepted. Do not add fixable advisories
+as exceptions or downgrade packages to silence the audit.
 
-**Re-check trigger**: **every Next bump.** Check `npm view next optionalDependencies.sharp`; when
-it accepts 0.35+, bump both together. Latest Next (16.2.12) still pins `^0.34.5`.
-
----
-
-## Accepted audit findings
-
-`npm audit` sits at **9 (6 low, 3 high)** and cannot currently go lower. Every remaining item's
-"fix" is a downgrade or does not work:
-
-| Finding                                          | Why it stays                                                                                                                                                         |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next`, `postcss` (2 high)                       | npm's only fix is downgrading to **`next@9.3.3`**, seven majors back. Fires on postcss bundled inside Next. Awaits a Next patch.                                     |
-| `sharp` (1 high)                                 | See above — bumping does not clear it.                                                                                                                               |
-| `@storybook/nextjs` → `elliptic` cluster (6 low) | Fix is a downgrade to Storybook **7.0.14** (we're on 10.5), and the later `elliptic@*` advisory means no forward version clears it. Dev-only, not runtime-reachable. |
-
-**Expect this count to drift upward** as new advisories publish against existing dependencies.
-That is not a regression. Before treating a rise as one, compare against `main` — during the
-Prisma 7 work the count had gone 0 → 9 highs purely from newly-published advisories, and a clean
-`main` worktree reported the identical numbers.
-
-Routine `npm audit fix` (in-semver, lockfile-only) is still worth running periodically; the
-August 2026 pass cleared 6 of 9 highs that way.
+At this refresh, `npm audit --omit=dev` reports **0 high, 0 critical, and 3 moderate**
+findings. The moderate findings (`@smithy/middleware-compression`,
+`baseline-browser-mapping`, and `fflate`) are below the existing CI blocking
+threshold. Development-only audit findings are outside that production gate.

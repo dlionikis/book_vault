@@ -49,6 +49,7 @@ export default function AddToLibraryButton({
 
   const handleAddBook = async () => {
     if (!session?.user) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Enter the login flow with fresh session/provider state.
       window.location.href = '/auth/login';
       return;
     }
