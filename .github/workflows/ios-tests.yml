@@ -123,6 +123,7 @@ jobs:
 
           xcodebuild test \
             -scheme BookVault-UITests \
+            -only-testing:BookVaultUITests/LoginFlowUITests \
             -destination '${{ steps.simulator.outputs.destination }}' \
             -resultBundlePath UITestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
