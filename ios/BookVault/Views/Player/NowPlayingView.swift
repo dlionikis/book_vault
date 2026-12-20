@@ -11,6 +11,7 @@ import SwiftUI
 // MARK: - NowPlayingView
 
 struct NowPlayingView: View {
+    @Environment(\.bookPalette) private var palette
     /// The book whose detail page is already on screen beneath this sheet, if
     /// any. Tapping the title then just dismisses rather than routing to a
     /// duplicate of the page the user is already on. `nil` from the mini
@@ -45,8 +46,8 @@ struct NowPlayingView: View {
                 // Background gradient
                 LinearGradient(
                     colors: [
-                        Color.blue.opacity(0.3),
-                        Color.purple.opacity(0.3)
+                        palette.accent.opacity(0.22),
+                        palette.gradientEnd.opacity(0.18)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -121,22 +122,19 @@ struct NowPlayingView: View {
                                     HStack(spacing: 6) {
                                         Image(systemName: "book.fill")
                                             .font(.caption2)
-                                            .foregroundStyle(.secondary)
                                         Text(currentChapter.title)
                                             .font(.caption)
-                                            .foregroundStyle(.secondary)
                                             .lineLimit(1)
                                         // Keeps a longer chapter title off the
                                         // index badge.
                                         Spacer(minLength: 8)
                                         Text("Chapter \(currentChapter.index)")
                                             .font(.caption2)
-                                            .foregroundStyle(.secondary)
                                             .layoutPriority(1)
                                         Image(systemName: "chevron.down")
                                             .font(.caption2)
-                                            .foregroundStyle(.secondary)
                                     }
+                                    .foregroundStyle(palette.accent)
                                 }
                                 .padding(.horizontal, 32)
                                 .padding(.bottom, 4)
@@ -244,7 +242,7 @@ struct NowPlayingView: View {
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
-                                .background(Color.blue.opacity(sleepTimer.isArmed ? 0.30 : 0.15))
+                                .background(palette.accent.opacity(sleepTimer.isArmed ? 0.30 : 0.15))
                                 .cornerRadius(8)
                             }
                             .foregroundStyle(.primary)
@@ -279,7 +277,7 @@ struct NowPlayingView: View {
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
-                                .background(Color.blue.opacity(0.15))
+                                .background(palette.accent.opacity(0.15))
                                 .cornerRadius(8)
                             }
                             .foregroundStyle(.primary)
@@ -525,6 +523,7 @@ struct NowPlayingView: View {
 // MARK: - ProgressBarView
 
 struct ProgressBarView: View {
+    @Environment(\.bookPalette) private var palette
     let currentTime: TimeInterval
     let duration: TimeInterval
     let onSeek: (TimeInterval) -> Void
@@ -547,7 +546,7 @@ struct ProgressBarView: View {
 
                 // Progress track
                 Capsule()
-                    .fill(Color.blue)
+                    .fill(palette.accent)
                     .frame(width: geometry.size.width * progress, height: 6)
 
                 // Thumb
@@ -614,7 +613,7 @@ struct PlaybackControlsView: View {
                     Label("Previous Chapter", systemImage: "backward.end.fill")
                         .labelStyle(.iconOnly)
                         .font(.system(size: 28))
-                        .foregroundStyle(canGoPreviousChapter ? Color.primary : Color.secondary.opacity(0.3))
+                        .foregroundStyle(canGoPreviousChapter ? Color.primary : Color.secondary)
                 }
                 .disabled(!canGoPreviousChapter)
                 .frame(width: 44, height: 44)
@@ -647,7 +646,7 @@ struct PlaybackControlsView: View {
                     Label("Next Chapter", systemImage: "forward.end.fill")
                         .labelStyle(.iconOnly)
                         .font(.system(size: 28))
-                        .foregroundStyle(canGoNextChapter ? Color.primary : Color.secondary.opacity(0.3))
+                        .foregroundStyle(canGoNextChapter ? Color.primary : Color.secondary)
                 }
                 .disabled(!canGoNextChapter)
                 .frame(width: 44, height: 44)

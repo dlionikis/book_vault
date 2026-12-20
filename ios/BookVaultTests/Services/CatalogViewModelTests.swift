@@ -183,3 +183,61 @@ final class CatalogViewModelTests: XCTestCase {
         XCTAssertEqual(sut.seriesViewItems.first?.series?.title, "New Series 1")
     }
 }
+
+// MARK: - Recently Added
+
+extension CatalogViewModelTests {
+    private func recentPage(_ books: [Book], page: Int = 1, pages: Int = 1) -> ListBooks200Response {
+        ListBooks200Response(
+            books: books,
+            appliedSort: "recentlyAdded",
+            pagination: ListBooks200ResponsePagination(page: page, limit: 1, total: pages, pages: pages)
+        )
+    }
+
+    func testRecentlyAddedRejectsUnconfirmedSortFromOlderServer() async {
+        let sut = RecentlyAddedViewModel(apiClient: mockAPIClient)
+        var response = recentPage([.mockStandard])
+        response.appliedSort = nil
+        mockAPIClient.fetchBooksResult = .success(response)
+
+        await sut.refresh()
+
+        XCTAssertTrue(sut.books.isEmpty)
+        XCTAssertNil(sut.nextPage)
+        XCTAssertNotNil(sut.errorMessage)
+
+        mockAPIClient.fetchBooksResult = .success(recentPage([], pages: 0))
+        await sut.retry()
+
+        XCTAssertTrue(sut.books.isEmpty)
+        XCTAssertNil(sut.errorMessage)
+        XCTAssertFalse(sut.isLoading)
+    }
+
+    func testRecentlyAddedRetriesFailedPageAndRefreshesFromPageOne() async {
+        let sut = RecentlyAddedViewModel(apiClient: mockAPIClient)
+        let first = Book.mockStandard
+        let second = Book.mockLongTitle
+        mockAPIClient.fetchBooksResult = .success(recentPage([first], pages: 2))
+        await sut.refresh()
+
+        mockAPIClient.fetchBooksResult = .failure(APIError.serverError(500, nil))
+        await sut.loadMore()
+        XCTAssertEqual(sut.books, [first])
+        XCTAssertEqual(sut.nextPage, 2)
+        XCTAssertNotNil(sut.errorMessage)
+
+        mockAPIClient.fetchBooksResult = .success(recentPage([first, second], page: 2, pages: 2))
+        await sut.retry()
+        XCTAssertEqual(sut.books, [first, second])
+        XCTAssertNil(sut.nextPage)
+        XCTAssertNil(sut.errorMessage)
+
+        mockAPIClient.fetchBooksResult = .success(recentPage([second]))
+        await sut.refresh()
+        XCTAssertEqual(sut.books, [second])
+        XCTAssertEqual(mockAPIClient.fetchBooksCalls.map(\.page), [1, 2, 2, 1])
+        XCTAssertTrue(mockAPIClient.fetchBooksCalls.allSatisfy { $0.sortBy == "recentlyAdded" })
+    }
+}

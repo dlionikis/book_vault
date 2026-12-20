@@ -13,15 +13,19 @@ import AnyCodable
 public struct ListBooks200Response: Sendable, Codable, JSONEncodable, Hashable {
 
     public var books: [Book]
+    /** Present with value recentlyAdded when the server applies the requested catalog creation order. Older servers omit this field. */
+    public var appliedSort: String?
     public var pagination: ListBooks200ResponsePagination
 
-    public init(books: [Book], pagination: ListBooks200ResponsePagination) {
+    public init(books: [Book], appliedSort: String? = nil, pagination: ListBooks200ResponsePagination) {
         self.books = books
+        self.appliedSort = appliedSort
         self.pagination = pagination
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case books
+        case appliedSort
         case pagination
     }
 
@@ -30,6 +34,7 @@ public struct ListBooks200Response: Sendable, Codable, JSONEncodable, Hashable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(books, forKey: .books)
+        try container.encodeIfPresent(appliedSort, forKey: .appliedSort)
         try container.encode(pagination, forKey: .pagination)
     }
 }

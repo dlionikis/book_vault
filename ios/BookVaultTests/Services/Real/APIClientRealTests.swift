@@ -334,6 +334,7 @@ final class APIClientRealTests: XCTestCase, @unchecked Sendable {
         // Then
         XCTAssertEqual(response.books.count, 1)
         XCTAssertEqual(response.books.first?.title, "Test Book")
+        XCTAssertNil(response.appliedSort)
         XCTAssertEqual(response.pagination.total, 1)
     }
 
@@ -354,7 +355,7 @@ final class APIClientRealTests: XCTestCase, @unchecked Sendable {
         }
 
         // When
-        _ = try await sut.fetchBooks(page: 2, limit: 10, sortBy: "title")
+        _ = try await sut.fetchBooks(page: 2, limit: 10, sortBy: "recentlyAdded")
 
         // Then
         XCTAssertNotNil(capturedURL.value)
@@ -363,7 +364,7 @@ final class APIClientRealTests: XCTestCase, @unchecked Sendable {
 
         XCTAssertTrue(queryItems?.contains(where: { $0.name == "page" && $0.value == "2" }) ?? false)
         XCTAssertTrue(queryItems?.contains(where: { $0.name == "limit" && $0.value == "10" }) ?? false)
-        XCTAssertTrue(queryItems?.contains(where: { $0.name == "sortBy" && $0.value == "title" }) ?? false)
+        XCTAssertTrue(queryItems?.contains(where: { $0.name == "sort" && $0.value == "recentlyAdded" }) ?? false)
     }
 
     // MARK: - Fetch Single Book Tests

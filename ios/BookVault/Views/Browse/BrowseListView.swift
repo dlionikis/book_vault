@@ -11,6 +11,7 @@ import SwiftUI
 
 /// A paginated, searchable, alphabetically-grouped list view driven by a configuration.
 struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View where Response.Item == Item {
+    @Environment(\.bookPalette) private var palette
     let configuration: BrowseListConfiguration<Item, Response>
 
     @ObservedObject private var searchManager = SearchManager.shared
@@ -184,15 +185,15 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
     private var iconView: some View {
         if configuration.useCircleIcon {
             Image(systemName: configuration.rowIcon)
-                .foregroundColor(.accentColor)
+                .foregroundColor(palette.accent)
                 .frame(width: 32, height: 32)
-                .background(Color.accentColor.opacity(0.1))
+                .background(palette.accent.opacity(0.1))
                 .clipShape(Circle())
         } else {
             Image(systemName: configuration.rowIcon)
-                .foregroundColor(.accentColor)
+                .foregroundColor(palette.accent)
                 .frame(width: 32, height: 32)
-                .background(Color.accentColor.opacity(0.1))
+                .background(palette.accent.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
         }
     }

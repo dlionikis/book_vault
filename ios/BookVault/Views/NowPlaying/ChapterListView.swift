@@ -105,6 +105,7 @@ struct ChapterListView: View {
 // MARK: - ChapterRow
 
 private struct ChapterRow: View {
+    @Environment(\.bookPalette) private var palette
     let chapter: Chapter
     let isCurrentChapter: Bool
     let onTap: () -> Void
@@ -117,13 +118,13 @@ private struct ChapterRow: View {
                     Text("\(chapter.index)")
                         .font(.caption2)
                         .fontWeight(.semibold)
-                        .foregroundColor(isCurrentChapter ? .white : .primary)
+                        .foregroundColor(isCurrentChapter ? AppPalette.onAccent : .primary)
                         .frame(minWidth: 32)
                         .padding(.vertical, 4)
                         .padding(.horizontal, 8)
                         .background(
                             Capsule()
-                                .fill(isCurrentChapter ? Color.blue : Color.gray.opacity(0.2))
+                                .fill(isCurrentChapter ? palette.accent : Color.gray.opacity(0.2))
                         )
                 }
 
@@ -133,14 +134,14 @@ private struct ChapterRow: View {
                         Text(chapter.title)
                             .font(.subheadline)
                             .fontWeight(isCurrentChapter ? .semibold : .regular)
-                            .foregroundColor(isCurrentChapter ? .blue : .primary)
+                            .foregroundColor(isCurrentChapter ? palette.accent : .primary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
 
                         if isCurrentChapter {
                             Image(systemName: "waveform")
                                 .font(.caption)
-                                .foregroundColor(.blue)
+                                .foregroundColor(palette.accent)
                         }
                     }
 
@@ -173,17 +174,18 @@ private struct ChapterRow: View {
             .padding(12)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isCurrentChapter ? Color.blue.opacity(0.1) : Color.gray.opacity(0.05))
+                    .fill(isCurrentChapter ? palette.accent.opacity(0.1) : Color.gray.opacity(0.05))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(isCurrentChapter ? Color.blue.opacity(0.3) : Color.clear, lineWidth: 2)
+                    .stroke(isCurrentChapter ? palette.accent.opacity(0.3) : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(
             "\(chapter.title), starts at \(formatTime(chapter.startTime)), duration \(formatTime(chapter.duration))"
         )
+        .accessibilityAddTraits(isCurrentChapter ? .isSelected : [])
         .accessibilityHint(isCurrentChapter ? "Currently playing" : "Tap to skip to this chapter")
     }
 

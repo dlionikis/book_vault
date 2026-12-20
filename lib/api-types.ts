@@ -1583,8 +1583,8 @@ export interface operations {
                 page?: number;
                 /** @description Items per page */
                 limit?: number;
-                /** @description Sort order (title, author, narrator, or series) */
-                sort?: "title";
+                /** @description Title ascending by default. recentlyAdded orders by catalog creation time descending, then book ID ascending for ties. */
+                sort?: "title" | "recentlyAdded";
             };
             header?: never;
             path?: never;
@@ -1600,6 +1600,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         books: components["schemas"]["Book"][];
+                        /** @description Present with value recentlyAdded when the server applies the requested catalog creation order. Older servers omit this field. */
+                        appliedSort?: string;
                         pagination: {
                             /** @example 1 */
                             page: number;

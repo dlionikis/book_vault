@@ -20,6 +20,8 @@ class UITestCase: XCTestCase {
     /// enough that a genuine failure does not stall the suite.
     static let defaultTimeout: TimeInterval = 20
 
+    var launchEnvironment: [String: String] { [:] }
+
     override func setUpWithError() throws {
         try super.setUpWithError()
         // A failed assertion should stop the flow: later steps in a UI flow depend
@@ -32,6 +34,7 @@ class UITestCase: XCTestCase {
         // Springboard window is not.
         app = XCUIApplication()
         app.launchArguments = ["--uitesting"]
+        app.launchEnvironment.merge(launchEnvironment) { _, fixture in fixture }
         app.launch()
     }
 

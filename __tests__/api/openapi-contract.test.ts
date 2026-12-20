@@ -540,6 +540,13 @@ describe('OpenAPI Contract Tests', () => {
         expect(response).toSatisfyApiSpec();
       });
 
+      testFn('should confirm recently added ordering in the paginated response', async () => {
+        const response = await authenticatedRequest(`${BASE_URL}/api/books?sort=recentlyAdded`);
+        expect(response.status).toBe(200);
+        expect(response).toSatisfyApiSpec();
+        expect(response.data.appliedSort).toBe('recentlyAdded');
+      });
+
       testFn('should return 401 for unauthenticated request', async () => {
         const response = await axios.get(`${BASE_URL}/api/books`, {
           validateStatus: () => true,

@@ -72,7 +72,7 @@ class LibraryCacheManager: ObservableObject, LibraryCaching {
 
     /// Production singleton initializer
     private convenience init() {
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let documentsPath = UITestEnvironment.libraryStorageRoot
         let cacheDir = documentsPath.appendingPathComponent("cache", isDirectory: true)
         self.init(
             cacheDirectory: cacheDir,

@@ -12,6 +12,7 @@ import SwiftUI
 /// A detail view that shows a header (icon + name + book count) and a book grid,
 /// driven by a configuration.
 struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
+    @Environment(\.bookPalette) private var palette
     let itemId: String
     let configuration: BrowseDetailConfiguration<Detail>
 
@@ -127,7 +128,7 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
                 VStack(spacing: 12) {
                     Image(systemName: configuration.headerIcon)
                         .font(.system(size: 80))
-                        .foregroundColor(.accentColor)
+                        .foregroundColor(palette.accent)
                         .accessibilityHidden(true)
 
                     VStack(spacing: 4) {

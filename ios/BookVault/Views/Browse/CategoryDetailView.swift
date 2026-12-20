@@ -28,6 +28,7 @@ struct CategoryDetailView: View {
 // MARK: - Hierarchy Section
 
 private struct CategoryHierarchySection: View {
+    @Environment(\.bookPalette) private var palette
     let detail: GetCategory200Response
 
     var body: some View {
@@ -61,7 +62,7 @@ private struct CategoryHierarchySection: View {
                     NavigationLink(destination: CategoryDetailView(categoryId: ancestor.id.uuidString)) {
                         Text(ancestor.name)
                             .font(.caption)
-                            .foregroundColor(.accentColor)
+                            .foregroundColor(palette.accent)
                     }
                     .accessibilityLabel("Go to \(ancestor.name)")
                 }
@@ -107,6 +108,7 @@ private struct CategoryHierarchySection: View {
 /// One subcategory as a full-width row, styled to match the Categories browse list
 /// (same icon treatment, name/count stack, and trailing chevron).
 private struct CategorySummaryRow: View {
+    @Environment(\.bookPalette) private var palette
     let category: CategorySummary
 
     /// A container category has no books of its own, so its own count would read
@@ -123,9 +125,9 @@ private struct CategorySummaryRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "tag.fill")
-                .foregroundColor(.accentColor)
+                .foregroundColor(palette.accent)
                 .frame(width: 32, height: 32)
-                .background(Color.accentColor.opacity(0.1))
+                .background(palette.accent.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .accessibilityHidden(true)
 

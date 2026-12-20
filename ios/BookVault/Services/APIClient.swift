@@ -578,7 +578,7 @@ final class APIClient: APIClientProtocol {
         ]
 
         if let sortBy {
-            queryItems.append(URLQueryItem(name: "sortBy", value: sortBy))
+            queryItems.append(URLQueryItem(name: "sort", value: sortBy))
         }
 
         components.queryItems = queryItems

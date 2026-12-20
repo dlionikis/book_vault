@@ -86,6 +86,7 @@ struct ArchiveBadge: View {
 ///   `/restore-status` every 30s. When the restore completes, prompts the user
 ///   to reload the book (a fresh fetch will report `available`).
 struct BookRestoreCTA: View {
+    @Environment(\.bookPalette) private var palette
     let book: Book
 
     /// Local override of the book's server-provided archiveStatus so the button
@@ -152,8 +153,8 @@ struct BookRestoreCTA: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color.blue)
-            .foregroundColor(.white)
+            .background(palette.accent)
+            .foregroundColor(AppPalette.onAccent)
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .disabled(isRequesting)

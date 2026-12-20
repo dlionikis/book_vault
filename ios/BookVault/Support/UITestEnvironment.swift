@@ -5,6 +5,9 @@
 //  Launch-argument hooks that put the app in a deterministic state for UI tests.
 //
 
+#if DEBUG && targetEnvironment(simulator)
+import AVFAudio
+#endif
 import Foundation
 
 /// Detects the `--uitesting` launch argument and exposes the resets UI tests need.
@@ -24,6 +27,26 @@ enum UITestEnvironment {
     /// True when the app was launched by the XCUITest suite.
     static let isActive = ProcessInfo.processInfo.arguments.contains("--uitesting")
 
+    #if DEBUG && targetEnvironment(simulator)
+    static var usesLibraryFixture: Bool {
+        isActive && ProcessInfo.processInfo.arguments.contains("--harness-library")
+    }
+
+    static var startsOffline: Bool {
+        ProcessInfo.processInfo.arguments.contains("--harness-offline")
+    }
+    #endif
+
+    /// Keep the simulator fixture's metadata and audio out of the user's Library.
+    static var libraryStorageRoot: URL {
+        #if DEBUG && targetEnvironment(simulator)
+        if usesLibraryFixture {
+            return FileManager.default.temporaryDirectory.appendingPathComponent("offline-library-fixture", isDirectory: true)
+        }
+        #endif
+        return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    }
+
     /// Skip restoring a keychain session so the login screen is always shown.
     static var shouldResetSession: Bool { isActive }
 
@@ -34,7 +57,7 @@ enum UITestEnvironment {
     /// that steals taps from the app, so leaving it enabled makes every flow flaky.
     static var shouldSkipPushAuthorization: Bool { isActive }
 
-    /// Drop the autofill `textContentType` from the login fields.
+    /// Suppress password AutoFill for simulator login tests.
     ///
     /// `.username`/`.password` are correct for shipping - they enable password
     /// autofill - but they make iOS present a "Save Password?" sheet after a
@@ -55,3 +78,46 @@ enum UITestEnvironment {
         isActive && ProcessInfo.processInfo.arguments.contains("--harness-now-playing")
     }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+/// Seeds the same disk caches used by Library and local playback. A fixed ID
+/// keeps repeated simulator launches from accumulating test downloads.
+@MainActor
+enum LibraryPlaybackFixture {
+    /// Fixture requests must never read or refresh a simulator user's real session.
+    struct EmptyKeychain: KeychainStoring {
+        func read(key _: String) -> KeychainReadResult { .notFound }
+        func save(key _: String, value _: String) throws {}
+        func delete(key _: String) {}
+    }
+
+    static func prepare() throws {
+        let book = Book.mockScreenshot
+        let cached = LibraryBook(
+            id: UUID(uuidString: "BEEF0000-0000-4000-8000-000000000002")!,
+            asin: book.asin, title: book.title, publisherSummary: book.publisherSummary,
+            runtimeMinutes: book.runtimeMinutes, publisher: book.publisher, authors: book.authors,
+            narrators: book.narrators, series: book.series, categories: book.categories, addedAt: Date()
+        )
+        let metadataOnly = LibraryBook(
+            id: UUID(uuidString: "BEEF0000-0000-4000-8000-000000000003")!,
+            asin: "B000FIX003", title: "Library Metadata Only",
+            authors: book.authors, addedAt: Date()
+        )
+        LibraryCacheManager.shared.saveLibrary(books: [cached, metadataOnly])
+        let storage = StorageManager.shared
+        let url = storage.audioFilePath(for: cached.id.uuidString, extension: "caf")
+        let format = AVAudioFormat(standardFormatWithSampleRate: 8000, channels: 1)!
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 8000)!
+        buffer.frameLength = buffer.frameCapacity
+        buffer.floatChannelData![0].update(repeating: 0, count: Int(buffer.frameLength))
+        do {
+            let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            for _ in 0 ..< 90 { try file.write(from: buffer) }
+        }
+        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        storage.addToMetadata(book: cached.asBook, fileSize: Int64(size), fileExtension: "caf")
+        AudioPlayerManager.shared.loadForMiniPlayer(book: cached.asBook)
+    }
+}
+#endif

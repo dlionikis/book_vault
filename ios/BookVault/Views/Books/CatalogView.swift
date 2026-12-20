@@ -539,6 +539,7 @@ class CatalogViewModel: ObservableObject {
 // MARK: - ProgressBar
 
 struct ProgressBar: View {
+    @Environment(\.bookPalette) private var palette
     let progress: UserProgress
     let runtimeMinutes: Int
 
@@ -553,11 +554,11 @@ struct ProgressBar: View {
             ZStack(alignment: .leading) {
                 // Background
                 Rectangle()
-                    .fill(Color.black.opacity(0.4))
+                    .fill(Color.black.opacity(0.85))
 
                 // Progress
                 Rectangle()
-                    .fill(Color.blue)
+                    .fill(palette.artworkProgress)
                     .frame(width: geometry.size.width * progressPercentage)
             }
         }
@@ -568,6 +569,7 @@ struct ProgressBar: View {
 // MARK: - ProgressIndicator
 
 struct ProgressIndicator: View {
+    @Environment(\.bookPalette) private var palette
     let progress: UserProgress
     let runtimeMinutes: Int
 
@@ -584,11 +586,11 @@ struct ProgressIndicator: View {
                 ZStack(alignment: .leading) {
                     // Background
                     Rectangle()
-                        .fill(Color.black.opacity(0.3))
+                        .fill(Color.black.opacity(0.85))
 
                     // Progress
                     Rectangle()
-                        .fill(Color.blue)
+                        .fill(palette.artworkProgress)
                         .frame(width: geometry.size.width * progressPercentage)
                 }
             }
@@ -605,7 +607,7 @@ struct ProgressIndicator: View {
                             .font(.caption2)
                             .fontWeight(.medium)
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(.black)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Color.green)

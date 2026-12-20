@@ -20,6 +20,11 @@ final class A11yIdentifierParityTests: XCTestCase {
         XCTAssertEqual(A11y.Login.continueOffline, "login.continueOffline")
     }
 
+    func testSettingsIdentifiers() {
+        XCTAssertEqual(A11y.Settings.colorPalette, "settings.colorPalette")
+        XCTAssertEqual(A11y.Settings.defaultSpeed, "settings.defaultSpeed")
+    }
+
     func testTabIdentifiers() {
         XCTAssertEqual(A11y.Tab.catalog, "tab.catalog")
         XCTAssertEqual(A11y.Tab.browse, "tab.browse")

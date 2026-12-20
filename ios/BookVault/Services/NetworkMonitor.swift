@@ -40,6 +40,19 @@ class NetworkMonitor: ObservableObject, NetworkMonitoring {
     // MARK: - Initialization
 
     private init() {
+        #if DEBUG && targetEnvironment(simulator)
+        if UITestEnvironment.usesLibraryFixture {
+            isConnected = !UITestEnvironment.startsOffline
+            for state in ["online", "offline"] {
+                let name = "com.bookvault.uitest.\(state)" as CFString
+                CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, name, _, _ in
+                    let connected = name?.rawValue as String? == "com.bookvault.uitest.online"
+                    Task { @MainActor in NetworkMonitor.shared.isConnected = connected }
+                }, name, nil, .deliverImmediately)
+            }
+            return
+        }
+        #endif
         setupMonitor()
     }
 

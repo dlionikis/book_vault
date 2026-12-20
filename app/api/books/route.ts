@@ -18,12 +18,13 @@ type Book = components['schemas']['Book'];
  * Query Parameters:
  *   - page: Page number (default: 1)
  *   - limit: Items per page (default: 20, max: 100)
- *   - sort: Sort order - "title" (default; only supported value)
+ *   - sort: Sort order - "title" (default) or "recentlyAdded" (catalog creation date, newest first)
  *
  * For author/narrator/category/series-scoped listings use the entity detail
  * endpoints (/api/authors/{id} etc.), which return their books.
  *
- * Returns: { books: Book[], pagination: { currentPage, totalPages, totalItems, itemsPerPage } }
+ * Returns books and pagination (page, limit, total, pages). The recentlyAdded
+ * sort also returns appliedSort so clients can detect support on this server.
  * Errors: 401 if not authenticated, 500 on server error
  *
  * @example
@@ -43,6 +44,8 @@ export const GET = withLogging(async (request: NextRequest) => {
       searchParams.get('limit')
     );
 
+    const recentlyAdded = searchParams.get('sort') === 'recentlyAdded';
+
     // Fetch books with their relationships
     const [books, total] = await Promise.all([
       prisma.book.findMany({
@@ -50,7 +53,7 @@ export const GET = withLogging(async (request: NextRequest) => {
         skip,
         take: limit,
         include: BOOK_INCLUDE,
-        orderBy: { title: 'asc' },
+        orderBy: recentlyAdded ? [{ createdAt: 'desc' }, { id: 'asc' }] : { title: 'asc' },
       }),
       prisma.book.count({ where: { ...VISIBLE_BOOK_WHERE } }),
     ]);
@@ -61,6 +64,7 @@ export const GET = withLogging(async (request: NextRequest) => {
 
     return NextResponse.json({
       books: transformedBooks,
+      ...(recentlyAdded && { appliedSort: 'recentlyAdded' }),
       pagination: buildPagination(page, limit, total),
     });
   } catch (error) {
