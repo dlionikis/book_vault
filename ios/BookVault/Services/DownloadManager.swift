@@ -149,6 +149,7 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
     private var downloadSession: URLSession!
     private var downloadTasks: [String: URLSessionDownloadTask] = [:]
     private var pendingBooks: [String: Book] = [:]
+    private var diagnosticSamplingTask: Task<Void, Never>?
 
     // Thread-safe storage for file extensions (accessed from URLSession delegate callbacks)
     private let fileExtensionStorage = FileExtensionStorage()
@@ -237,6 +238,8 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
 
     /// Called when app is about to enter foreground - refresh download states
     private func applicationWillEnterForeground() {
+        DownloadDiagnostics.shared.record("foreground")
+        startDiagnosticSampling()
         guard !activeDownloads.isEmpty else { return }
 
         DebugLogger.download("App entering foreground, refreshing download states")
@@ -251,6 +254,9 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
 
     /// Called when app enters background - mark active downloads as background downloading
     private func applicationDidEnterBackground() {
+        DownloadDiagnostics.shared.record("background")
+        diagnosticSamplingTask?.cancel()
+        diagnosticSamplingTask = nil
         for (bookId, download) in activeDownloads {
             if case let .downloading(progress) = download.state {
                 activeDownloads[bookId]?.state = .backgroundDownloading(lastProgress: progress)
@@ -316,7 +322,44 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
 
         downloadSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
 
+        DownloadDiagnostics.shared.record("session", fields: [
+            "identifier": sessionIdentifier,
+            "discretionary": config.isDiscretionary,
+            "connectionsPerHost": config.httpMaximumConnectionsPerHost,
+            "allowsCellular": config.allowsCellularAccess,
+            "allowsExpensive": config.allowsExpensiveNetworkAccess,
+            "allowsConstrained": config.allowsConstrainedNetworkAccess,
+            "resourceTimeout": config.timeoutIntervalForResource,
+            "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+            "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
+            "systemVersion": UIDevice.current.systemVersion
+        ])
+
         DebugLogger.download("Download session initialized (background mode, id: \(sessionIdentifier))")
+    }
+
+    /// Poll only while the app is foregrounded. This also records running tasks
+    /// that receive no bytes, without changing their scheduling or priority.
+    private func startDiagnosticSampling() {
+        guard DownloadDiagnostics.shared.isEnabled, diagnosticSamplingTask == nil,
+              UIApplication.shared.applicationState != .background else { return }
+        diagnosticSamplingTask = Task { [weak self] in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .seconds(5))
+                } catch { return }
+                guard let self else { return }
+                guard !self.activeDownloads.isEmpty else {
+                    self.diagnosticSamplingTask = nil
+                    return
+                }
+                self.downloadSession.getAllTasks { tasks in
+                    for task in tasks {
+                        DownloadDiagnostics.shared.record("sample", task: task)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Public API
@@ -351,6 +394,13 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
     /// Start downloading a book
     func startDownload(book: Book) async throws {
         let bookId = book.id.uuidString
+        DownloadDiagnostics.shared.record("requested", fields: [
+            "bookId": bookId,
+            "applicationState": UIApplication.shared.applicationState.rawValue,
+            "connection": networkMonitor.connectionType.rawValue,
+            "expensive": networkMonitor.isExpensive,
+            "activeCount": activeDownloads.count
+        ])
 
         // Check if already downloading
         if isDownloading(bookId: bookId) {
@@ -464,6 +514,8 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
             activeDownloads[bookId]?.task = task
 
             task.resume()
+            DownloadDiagnostics.shared.record("started", task: task)
+            startDiagnosticSampling()
 
             DebugLogger
                 .download(
@@ -486,6 +538,7 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
         guard let download = activeDownloads[bookId] else { return }
 
         download.task?.cancel()
+        DownloadDiagnostics.shared.record("cancelledByUser", task: download.task)
         downloadTasks.removeValue(forKey: bookId)
         activeDownloads.removeValue(forKey: bookId)
         pendingBooks.removeValue(forKey: bookId)
@@ -503,6 +556,7 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
         task.cancel(byProducingResumeData: { _ in
             // Resume data is automatically saved by URLSession
         })
+        DownloadDiagnostics.shared.record("pausedByUser", task: task)
 
         activeDownloads[bookId]?.state = .paused(progress: download.progress)
         DebugLogger.download("Download paused: \(bookId)")
@@ -536,6 +590,8 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
             clearResumeData(bookId: bookId)
 
             task.resume()
+            DownloadDiagnostics.shared.record("resumed", task: task)
+            startDiagnosticSampling()
             return
         }
 
@@ -731,6 +787,8 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
         for task in downloadTasks {
             guard let bookId = task.taskDescription else { continue }
 
+            DownloadDiagnostics.shared.record("reattached", task: task)
+
             self.downloadTasks[bookId] = task
 
             if var download = activeDownloads[bookId] {
@@ -762,6 +820,7 @@ class DownloadManager: NSObject, ObservableObject, DownloadManaging {
 
             removePendingDownloadInfo(bookId: bookId)
         }
+        startDiagnosticSampling()
     }
 
     // MARK: - Session Handling
@@ -804,6 +863,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
         downloadTask: URLSessionDownloadTask,
         didFinishDownloadingTo location: URL
     ) {
+        DownloadDiagnostics.shared.record("fileReceived", task: downloadTask)
         guard let bookId = downloadTask.taskDescription else {
             DebugLogger.error("Download completed but no bookId found")
             return
@@ -855,6 +915,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
         totalBytesWritten: Int64,
         totalBytesExpectedToWrite: Int64
     ) {
+        DownloadDiagnostics.shared.progress(task: downloadTask, bytes: totalBytesWritten)
         guard let bookId = downloadTask.taskDescription else { return }
 
         Task { @MainActor in
@@ -871,6 +932,12 @@ extension DownloadManager: URLSessionDownloadDelegate {
         task: URLSessionTask,
         didCompleteWithError error: Error?
     ) {
+        var fields: [String: Any] = [:]
+        if let error = error as NSError? {
+            fields["errorDomain"] = error.domain
+            fields["errorCode"] = error.code
+        }
+        DownloadDiagnostics.shared.record("taskCompleted", task: task, fields: fields)
         guard let downloadTask = task as? URLSessionDownloadTask,
               let bookId = downloadTask.taskDescription else { return }
 
@@ -879,6 +946,18 @@ extension DownloadManager: URLSessionDownloadDelegate {
                 handleDownloadError(bookId: bookId, error: error)
             }
         }
+    }
+
+    nonisolated func urlSession(
+        _: URLSession,
+        task: URLSessionTask,
+        didFinishCollecting metrics: URLSessionTaskMetrics
+    ) {
+        DownloadDiagnostics.shared.metrics(task: task, metrics: metrics)
+    }
+
+    nonisolated func urlSession(_: URLSession, taskIsWaitingForConnectivity task: URLSessionTask) {
+        DownloadDiagnostics.shared.record("waitingForConnectivity", task: task)
     }
 
     /// Called when all background session events have been delivered
@@ -1020,5 +1099,152 @@ extension DownloadManager: URLSessionDownloadDelegate {
 extension DebugLogger {
     static func download(_ message: String) {
         log(message, category: .info) // Use info category for download operations
+    }
+}
+
+// MARK: - DownloadDiagnostics
+
+/// Local, bounded diagnostic capture enabled only with DOWNLOAD_DIAGNOSTICS.
+/// Never serializes complete URLs, authentication headers, or error messages.
+/// JSON is encoded on the caller; the serial queue receives only Sendable Data.
+final class DownloadDiagnostics: @unchecked Sendable {
+    static let shared = DownloadDiagnostics(fileURL: defaultFileURL)
+
+    private static var defaultFileURL: URL? {
+        #if DOWNLOAD_DIAGNOSTICS
+            FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("DownloadDiagnostics/events.jsonl")
+        #else
+            nil
+        #endif
+    }
+
+    private let fileURL: URL?
+    private let maximumBytes: Int
+    private let queue = DispatchQueue(label: "com.bookvault.download-diagnostics", qos: .utility)
+    private let lock = NSLock()
+    private var samples: [Int: (time: TimeInterval, bytes: Int64)] = [:]
+
+    var isEnabled: Bool {
+        fileURL != nil
+    }
+
+    init(fileURL: URL?, maximumBytes: Int = 2_000_000) {
+        self.fileURL = fileURL
+        self.maximumBytes = maximumBytes
+    }
+
+    func record(_ event: String, task: URLSessionTask? = nil, fields: [String: Any] = [:]) {
+        guard let fileURL else { return }
+        var entry = fields
+        entry["event"] = event
+        entry["timestamp"] = Date().timeIntervalSince1970
+        entry["uptime"] = ProcessInfo.processInfo.systemUptime
+        if let task {
+            entry["taskId"] = task.taskIdentifier
+            entry["bookId"] = task.taskDescription
+            entry["state"] = task.state.rawValue
+            entry["priority"] = task.priority
+            entry["bytesReceived"] = task.countOfBytesReceived
+            entry["bytesExpected"] = task.countOfBytesExpectedToReceive
+            entry["earliestBeginDate"] = task.earliestBeginDate?.timeIntervalSince1970
+            entry["expectedClientReceiveBytes"] = task.countOfBytesClientExpectsToReceive
+            entry["host"] = task.currentRequest?.url?.host
+            entry["path"] = task.currentRequest?.url?.path
+            entry["range"] = task.currentRequest?.value(forHTTPHeaderField: "Range")
+            if let response = task.response as? HTTPURLResponse {
+                entry["httpStatus"] = response.statusCode
+                entry["contentRange"] = response.value(forHTTPHeaderField: "Content-Range")
+                entry["s3RequestId"] = response.value(forHTTPHeaderField: "x-amz-request-id")
+            }
+        }
+        guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys]) else { return }
+        data.append(0x0A)
+        let payload = data
+        queue.async { [maximumBytes] in
+            do {
+                let manager = FileManager.default
+                try manager.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                let size = (try? manager.attributesOfItem(atPath: fileURL.path)[.size] as? Int) ?? 0
+                if size + payload.count > maximumBytes {
+                    let previous = fileURL.deletingLastPathComponent().appendingPathComponent("previous.jsonl")
+                    if manager.fileExists(atPath: previous.path) {
+                        try manager.removeItem(at: previous)
+                    }
+                    if manager.fileExists(atPath: fileURL.path) {
+                        try manager.moveItem(at: fileURL, to: previous)
+                    }
+                }
+                if !manager.fileExists(atPath: fileURL.path) {
+                    try payload.write(to: fileURL, options: [.atomic])
+                } else {
+                    let handle = try FileHandle(forWritingTo: fileURL)
+                    defer { try? handle.close() }
+                    try handle.seekToEnd()
+                    try handle.write(contentsOf: payload)
+                }
+            } catch {
+                // Diagnostics must never fail or delay the download itself.
+                DebugLogger.error("Could not write download diagnostics")
+            }
+        }
+    }
+
+    func progress(task: URLSessionTask, bytes: Int64) {
+        guard isEnabled else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        lock.lock()
+        let previous = samples[task.taskIdentifier]
+        if let previous, now - previous.time < 2 {
+            lock.unlock()
+            return
+        }
+        samples[task.taskIdentifier] = (now, bytes)
+        lock.unlock()
+        var fields: [String: Any] = ["bytesWritten": bytes]
+        if let previous {
+            fields["intervalSeconds"] = now - previous.time
+            fields["bytesPerSecond"] = Double(bytes - previous.bytes) / (now - previous.time)
+        }
+        record("progress", task: task, fields: fields)
+    }
+
+    func metrics(task: URLSessionTask, metrics: URLSessionTaskMetrics) {
+        guard isEnabled else { return }
+        let transactions: [[String: Any]] = metrics.transactionMetrics.map { metric in
+            var result: [String: Any] = [
+                "cellular": metric.isCellular,
+                "expensive": metric.isExpensive,
+                "constrained": metric.isConstrained,
+                "proxy": metric.isProxyConnection,
+                "reusedConnection": metric.isReusedConnection,
+                "bodyBytesReceived": metric.countOfResponseBodyBytesReceived
+            ]
+            result["protocol"] = metric.networkProtocolName
+            result["host"] = metric.request.url?.host
+            result["path"] = metric.request.url?.path
+            result["remoteAddress"] = metric.remoteAddress
+            result["httpStatus"] = (metric.response as? HTTPURLResponse)?.statusCode
+            result["fetchStart"] = metric.fetchStartDate?.timeIntervalSince1970
+            result["connectStart"] = metric.connectStartDate?.timeIntervalSince1970
+            result["connectEnd"] = metric.connectEndDate?.timeIntervalSince1970
+            result["requestStart"] = metric.requestStartDate?.timeIntervalSince1970
+            result["responseStart"] = metric.responseStartDate?.timeIntervalSince1970
+            result["responseEnd"] = metric.responseEndDate?.timeIntervalSince1970
+            return result
+        }
+        record("metrics", task: task, fields: [
+            "durationSeconds": metrics.taskInterval.duration,
+            "redirectCount": metrics.redirectCount,
+            "transactions": transactions
+        ])
+        lock.lock()
+        samples.removeValue(forKey: task.taskIdentifier)
+        lock.unlock()
+    }
+
+    /// Allows tests to wait for queued writes without slowing transfer callbacks.
+    func flush() {
+        queue.sync {}
     }
 }

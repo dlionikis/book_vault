@@ -10,6 +10,83 @@ import Combine
 import XCTest
 @testable import BookVault
 
+// MARK: - DownloadDiagnosticsTests
+
+final class DownloadDiagnosticsTests: XCTestCase {
+    func testCaptureExcludesSignedURLCredentialsAndAuthenticationHeaders() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("events.jsonl")
+        let diagnostics = DownloadDiagnostics(fileURL: file)
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let url = try XCTUnwrap(URL(string: "https://example.com/book.m4b?X-Amz-Signature=secret-signature"))
+        var request = URLRequest(url: url)
+        request.setValue("Bearer secret-token", forHTTPHeaderField: "Authorization")
+        request.setValue("bytes=100-", forHTTPHeaderField: "Range")
+        let task = session.downloadTask(with: request)
+        task.taskDescription = "book-2"
+
+        diagnostics.record("started", task: task)
+        diagnostics.flush()
+
+        let data = try Data(contentsOf: file)
+        let entry = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(entry["host"] as? String, "example.com")
+        XCTAssertEqual(entry["path"] as? String, "/book.m4b")
+        XCTAssertEqual(entry["range"] as? String, "bytes=100-")
+        XCTAssertEqual(entry["bookId"] as? String, "book-2")
+        let text = try XCTUnwrap(String(data: data, encoding: .utf8))
+        XCTAssertFalse(text.contains("secret-signature"))
+        XCTAssertFalse(text.contains("secret-token"))
+        XCTAssertFalse(text.contains("X-Amz-"))
+    }
+
+    func testConcurrentEventsRemainCompleteJSONLines() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("events.jsonl")
+        let diagnostics = DownloadDiagnostics(fileURL: file)
+
+        DispatchQueue.concurrentPerform(iterations: 30) { index in
+            diagnostics.record("sample", fields: ["index": index])
+        }
+        diagnostics.flush()
+
+        let lines = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+        let indices = try lines.map { line in
+            let entry = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])
+            return try XCTUnwrap(entry["index"] as? Int)
+        }
+        XCTAssertEqual(Set(indices), Set(0 ..< 30))
+        XCTAssertEqual(lines.count, 30)
+    }
+
+    func testCaptureRotatesInsteadOfGrowingWithoutBound() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("events.jsonl")
+        let diagnostics = DownloadDiagnostics(fileURL: file, maximumBytes: 300)
+
+        for index in 0 ..< 30 {
+            diagnostics.record("sample", fields: ["index": index])
+        }
+        diagnostics.flush()
+
+        let previous = directory.appendingPathComponent("previous.jsonl")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: previous.path))
+        XCTAssertLessThanOrEqual(try Data(contentsOf: file).count, 300)
+        XCTAssertLessThanOrEqual(try Data(contentsOf: previous).count, 300)
+    }
+
+    func testOrdinaryBuildCanLeaveCaptureDisabled() {
+        let diagnostics = DownloadDiagnostics(fileURL: nil)
+        XCTAssertFalse(diagnostics.isEnabled)
+        diagnostics.record("sample")
+        diagnostics.flush()
+    }
+}
+
 @MainActor
 final class BackgroundDownloadTests: XCTestCase {
     var sut: DownloadManager!
