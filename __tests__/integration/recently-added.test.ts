@@ -54,12 +54,18 @@ it('sorts the visible catalog before pagination and uses book ID for timestamp t
 it.each(['', 'sort=title', 'sortBy=title'])(
   'preserves legacy catalog responses (%s)',
   async (query) => {
-    const page = await catalog(query);
-    expect(Object.keys(page).sort()).toEqual(['books', 'pagination']);
-    expect(page.pagination).toMatchObject({ page: 1, limit: 20 });
-    expect(page.books.filter((book) => asins.includes(book.asin)).map((book) => book.asin)).toEqual(
-      asins.slice(0, 3)
-    );
+    const first = await catalog(query);
+    expect(Object.keys(first).sort()).toEqual(['books', 'pagination']);
+    expect(first.pagination).toMatchObject({ page: 1, limit: 20 });
+
+    // Existing catalog titles can sort between the fixtures under the database collation.
+    const fixtureAsins = (page: BooksPage) =>
+      page.books.map((book) => book.asin).filter((asin) => asins.includes(asin));
+    const found = fixtureAsins(first);
+    for (let page = 2; page <= first.pagination.pages; page++) {
+      found.push(...fixtureAsins(await catalog(`${query}&page=${page}`)));
+    }
+    expect(found).toEqual(asins.slice(0, 3));
   }
 );
 

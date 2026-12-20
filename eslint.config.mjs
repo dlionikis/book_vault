@@ -17,6 +17,9 @@ const eslintConfig = [
       // its own eslint-disable headers, which then report as unused directives.
       'lib/generated/**',
       'ios/**',
+      // Copied standalone runtimes used by the HTML storyboards.
+      'docs/UI/ios-frame.jsx',
+      'docs/UI/support.js',
     ],
   },
   ...nextCoreWebVitals,
