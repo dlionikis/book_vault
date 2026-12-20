@@ -70,3 +70,20 @@ final class CatalogNavigationUITests: UITestCase {
         }
     }
 }
+
+final class RecentlyAddedUITests: UITestCase {
+    override var launchEnvironment: [String: String] {
+        ["BOOKVAULT_TEST_USERNAME": "testuser", "BOOKVAULT_TEST_PASSWORD": "password123"]
+    }
+
+    func testRecentlyAddedOpensFromBrowseAndNavigatesToBookDetails() {
+        require(anyBookCell, "the seeded catalog")
+        app.tabBars.buttons[A11yID.Tab.browse].tap()
+        require(app.buttons["Recently Added"], "Recently Added in Browse").tap()
+        require(app.navigationBars["Recently Added"], "the Recently Added screen")
+        require(anyBookCell, "a recently added book").tap()
+        require(element(withIdentifier: A11yID.BookDetail.root), "the selected book detail")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        require(app.navigationBars["Recently Added"], "Recently Added after returning from a book")
+    }
+}

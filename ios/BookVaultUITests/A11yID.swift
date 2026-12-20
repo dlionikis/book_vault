@@ -20,6 +20,11 @@ enum A11yID {
         static let continueOffline = "login.continueOffline"
     }
 
+    enum Settings {
+        static let colorPalette = "settings.colorPalette"
+        static let defaultSpeed = "settings.defaultSpeed"
+    }
+
     enum Tab {
         static let catalog = "tab.catalog"
         static let browse = "tab.browse"

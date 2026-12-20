@@ -10,6 +10,7 @@ import SwiftUI
 /// A picker for selecting playback speed with fine-grained control
 /// Supports 0.5x to 3.0x in 0.05 increments with quick presets
 struct PlaybackSpeedPicker: View {
+    @Environment(\.bookPalette) private var palette
     let currentRate: Float
     let onSelect: (Float) -> Void
 
@@ -51,7 +52,7 @@ struct PlaybackSpeedPicker: View {
                     } label: {
                         Image(systemName: "minus.circle.fill")
                             .font(.system(size: 44))
-                            .foregroundStyle(selectedRate > minSpeed ? .blue : .gray.opacity(0.3))
+                            .foregroundStyle(selectedRate > minSpeed ? palette.accent : .secondary)
                     }
                     .disabled(selectedRate <= minSpeed)
 
@@ -67,7 +68,7 @@ struct PlaybackSpeedPicker: View {
                         in: minSpeed ... maxSpeed,
                         step: increment
                     )
-                    .tint(.blue)
+                    .tint(palette.accent)
 
                     // Increase by 0.05
                     Button {
@@ -75,7 +76,7 @@ struct PlaybackSpeedPicker: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.system(size: 44))
-                            .foregroundStyle(selectedRate < maxSpeed ? .blue : .gray.opacity(0.3))
+                            .foregroundStyle(selectedRate < maxSpeed ? palette.accent : .secondary)
                     }
                     .disabled(selectedRate >= maxSpeed)
                 }
@@ -90,20 +91,22 @@ struct PlaybackSpeedPicker: View {
 
                     HStack(spacing: 12) {
                         ForEach(presets, id: \.self) { speed in
+                            let isSelected = abs(selectedRate - speed) < 0.01
                             Button {
                                 selectedRate = speed
                             } label: {
                                 Text(String(format: "%.2gx", speed))
                                     .font(.subheadline)
-                                    .fontWeight(.medium)
+                                    .fontWeight(isSelected ? .bold : .regular)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 10)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8)
-                                            .fill(abs(selectedRate - speed) < 0.01 ? Color.blue : Color.gray.opacity(0.15))
+                                            .fill(isSelected ? palette.accent : Color.gray.opacity(0.15))
                                     )
-                                    .foregroundStyle(abs(selectedRate - speed) < 0.01 ? .white : .primary)
+                                    .foregroundStyle(isSelected ? AppPalette.onAccent : .primary)
                             }
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
                     }
                 }
@@ -118,8 +121,8 @@ struct PlaybackSpeedPicker: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color.blue)
-                        .foregroundStyle(.white)
+                        .background(palette.accent)
+                        .foregroundStyle(AppPalette.onAccent)
                         .cornerRadius(12)
                 }
                 .padding(.horizontal, 20)

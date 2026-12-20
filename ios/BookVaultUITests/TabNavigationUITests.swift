@@ -86,3 +86,83 @@ final class TabNavigationUITests: UITestCase {
         require(anyBookCell, "catalog content after returning to the Catalog tab")
     }
 }
+
+/// Exercises the real tabs and both sheets with disk-backed metadata and audio.
+@MainActor
+final class OfflineLibraryUITests: XCTestCase {
+    private let app = XCUIApplication()
+
+    private func launch(offline: Bool) {
+        continueAfterFailure = false
+        app.launchArguments = ["--uitesting", "--harness-library"]
+        if offline { app.launchArguments.append("--harness-offline") }
+        app.launch()
+    }
+
+    private func setConnectivity(_ state: String) {
+        let name = CFNotificationName("com.bookvault.uitest.\(state)" as CFString)
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), name, nil, nil, true)
+    }
+
+    private func openPlayingBookDetail(disconnect: Bool) {
+        let library = app.tabBars.buttons["Library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 10))
+        library.tap()
+        let toggle = app.buttons[A11yID.MiniPlayer.playPause]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.tap()
+        let playing = NSPredicate(format: "label == 'Pause'")
+        XCTAssertTrue(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: playing, object: toggle)], timeout: 10) == .completed)
+        app.buttons[A11yID.MiniPlayer.info].tap()
+        let title = app.buttons["The Last Cartographer"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        if disconnect {
+            setConnectivity("offline")
+        }
+        title.tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10))
+        let details = app.descendants(matching: .any).matching(identifier: A11yID.BookDetail.root).firstMatch
+        XCTAssertTrue(details.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The Last Cartographer"].firstMatch.exists)
+        done.tap()
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.label, "Pause", "Local audio should keep playing through the sheet transition")
+    }
+
+    func testColdOfflinePlayerOpensCachedDetail() {
+        launch(offline: true)
+        openPlayingBookDetail(disconnect: false)
+        XCTAssertTrue(app.tabBars.buttons["Downloads"].exists)
+        XCTAssertFalse(app.tabBars.buttons["Restores"].exists)
+        let metadataOnly = app.buttons[A11yID.bookCell("BEEF0000-0000-4000-8000-000000000003")]
+        XCTAssertTrue(metadataOnly.waitForExistence(timeout: 5))
+        metadataOnly.tap()
+        XCTAssertTrue(app.staticTexts["Library Metadata Only"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testDisconnectDuringPlaybackOpensCachedDetail() {
+        launch(offline: false)
+        openPlayingBookDetail(disconnect: true)
+        XCTAssertTrue(app.tabBars.buttons["Offline"].exists)
+    }
+
+    func testDisconnectWithRestoresSelectedAndReconnect() {
+        launch(offline: false)
+        let more = app.tabBars.buttons["More"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        more.tap()
+        let restores = app.staticTexts["Restores"].firstMatch
+        XCTAssertTrue(restores.waitForExistence(timeout: 5))
+        restores.tap()
+        setConnectivity("offline")
+        let offline = app.tabBars.buttons["Offline"]
+        XCTAssertTrue(offline.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.tabBars.buttons["Restores"].exists)
+        XCTAssertTrue(offline.isSelected || app.tabBars.buttons["Library"].isSelected)
+        setConnectivity("online")
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        more.tap()
+        XCTAssertTrue(restores.waitForExistence(timeout: 5))
+    }
+}

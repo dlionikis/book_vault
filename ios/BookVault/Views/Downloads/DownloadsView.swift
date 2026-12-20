@@ -12,6 +12,7 @@ import SwiftUI
 
 /// Main downloads management screen
 struct DownloadsView: View {
+    @Environment(\.bookPalette) private var palette
     @ObservedObject private var downloadManager = DownloadManager.shared
     @ObservedObject private var storageManager = StorageManager.shared
     @State private var showingDeleteAllConfirmation = false
@@ -26,7 +27,7 @@ struct DownloadsView: View {
                         label: "Total Downloads",
                         value: StorageManager.formatFileSize(storageManager.totalSize),
                         icon: "arrow.down.circle.fill",
-                        iconColor: .blue
+                        iconColor: palette.accent
                     )
 
                     StorageSummaryRow(
@@ -46,7 +47,7 @@ struct DownloadsView: View {
                     // Storage usage bar
                     VStack(alignment: .leading, spacing: 4) {
                         ProgressView(value: storageManager.storageUsagePercentage)
-                            .tint(storageManager.isNearStorageLimit ? .orange : .blue)
+                            .tint(storageManager.isNearStorageLimit ? .orange : palette.accent)
 
                         Text("\(Int(storageManager.storageUsagePercentage * 100))% of limit used")
                             .font(.caption)
@@ -183,6 +184,7 @@ struct StorageSummaryRow: View {
 // MARK: - ActiveDownloadRow
 
 struct ActiveDownloadRow: View {
+    @Environment(\.bookPalette) private var palette
     let download: ActiveDownload
     @ObservedObject private var downloadManager = DownloadManager.shared
 
@@ -217,7 +219,7 @@ struct ActiveDownloadRow: View {
             case let .downloading(progress):
                 VStack(alignment: .leading, spacing: 4) {
                     ProgressView(value: progress)
-                        .tint(.blue)
+                        .tint(palette.accent)
 
                     HStack {
                         Text(download.formattedProgress)
@@ -235,12 +237,12 @@ struct ActiveDownloadRow: View {
             case let .backgroundDownloading(lastProgress):
                 VStack(alignment: .leading, spacing: 4) {
                     ProgressView(value: lastProgress)
-                        .tint(.blue)
+                        .tint(palette.accent)
 
                     HStack {
                         Image(systemName: "arrow.down.circle")
                             .font(.caption)
-                            .foregroundColor(.blue)
+                            .foregroundColor(palette.accent)
                         Text("Background download...")
                             .font(.caption)
                             .foregroundColor(.secondary)

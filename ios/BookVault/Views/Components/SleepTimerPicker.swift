@@ -9,6 +9,7 @@
 import SwiftUI
 
 struct SleepTimerPicker: View {
+    @Environment(\.bookPalette) private var palette
     let currentState: SleepTimerState
     let hasChapters: Bool
     let lastUsedDuration: TimeInterval
@@ -107,7 +108,7 @@ struct SleepTimerPicker: View {
                     .fontWeight(.medium)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Color.blue.opacity(0.15))
+                    .background(palette.accent.opacity(0.15))
                     .cornerRadius(8)
             }
             .foregroundStyle(.primary)
@@ -127,7 +128,7 @@ struct SleepTimerPicker: View {
                 Spacer()
                 if isSelected(preset) {
                     Image(systemName: "checkmark")
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(palette.accent)
                         .fontWeight(.semibold)
                 }
             }
@@ -144,7 +145,7 @@ struct SleepTimerPicker: View {
                 Spacer()
                 if isEndOfChapterActive {
                     Image(systemName: "checkmark")
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(palette.accent)
                         .fontWeight(.semibold)
                 }
             }

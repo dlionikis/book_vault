@@ -24,7 +24,6 @@ enum Tab {
 
 struct ContentView: View {
     @EnvironmentObject var authManager: AuthManager
-    @ObservedObject private var themeManager = ThemeManager.shared
     @ObservedObject private var networkMonitor = NetworkMonitor.shared
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var deepLinkManager = DeepLinkManager.shared
@@ -32,6 +31,10 @@ struct ContentView: View {
     @State private var hasLoadedInitialBook = false
     @State private var selectedTab: Tab = .catalog
     @State private var previousOnlineTab: Tab? // Remember tab when going offline
+
+    private var showsOnlineTabs: Bool {
+        networkMonitor.isConnected && !authManager.isOfflineMode
+    }
 
     /// Identifiable wrapper so a book id can drive `.sheet(item:)`.
     private struct DeepLinkedBook: Identifiable { let id: String }
@@ -61,12 +64,8 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(.systemBackground))
         } else if authManager.isAuthenticated || authManager.isOfflineMode {
-            // User is logged in (online) or in a local offline-only session -
-            // show tab view with mini player. The networkMonitor.isConnected
-            // logic below then renders the offline tab set automatically.
             TabView(selection: $selectedTab) {
-                if networkMonitor.isConnected {
-                    // Online mode: 6 tabs
+                if showsOnlineTabs {
                     CatalogView()
                         .tabItem {
                             Label("Catalog", systemImage: "books.vertical.fill")
@@ -112,14 +111,16 @@ struct ContentView: View {
                     }
                     .tag(Tab.downloads)
 
-                NavigationStack {
-                    RestoreRequestsView()
+                if showsOnlineTabs {
+                    NavigationStack {
+                        RestoreRequestsView()
+                    }
+                    .tabItem {
+                        Label("Restores", systemImage: "clock.arrow.circlepath")
+                            .accessibilityIdentifier(A11y.Tab.restores)
+                    }
+                    .tag(Tab.restores)
                 }
-                .tabItem {
-                    Label("Restores", systemImage: "clock.arrow.circlepath")
-                        .accessibilityIdentifier(A11y.Tab.restores)
-                }
-                .tag(Tab.restores)
 
                 SettingsView()
                     .tabItem {
@@ -128,9 +129,13 @@ struct ContentView: View {
                     }
                     .tag(Tab.settings)
             }
-            .onChange(of: networkMonitor.isConnected) { oldValue, isConnected in
-                DebugLogger.network("onChange triggered: \(oldValue) -> \(isConnected)")
-                handleNetworkChange(isOnline: isConnected)
+            .onChange(of: showsOnlineTabs, initial: true) { _, online in
+                updateTabSelection(online: online)
+            }
+            .onChange(of: networkMonitor.isConnected, initial: true) { _, connected in
+                if connected, authManager.isOfflineMode {
+                    Task { await authManager.promoteToOnlineIfPossible() }
+                }
             }
             .task {
                 // Auto-load most recently played book on first appearance.
@@ -149,7 +154,6 @@ struct ContentView: View {
             // Keeps the tab bar and mini bar pinned when the keyboard shows,
             // rather than being lifted with it (L7).
             .ignoresSafeArea(.keyboard)
-            .preferredColorScheme(themeManager.selectedTheme.colorScheme)
             // Phase 7b: request push authorization once authenticated so the
             // backend can notify us when a restore completes.
             .task {
@@ -170,41 +174,24 @@ struct ContentView: View {
         } else {
             // User is not logged in - show login screen
             LoginView()
-                .preferredColorScheme(themeManager.selectedTheme.colorScheme)
         }
     }
 
-    /// Handle tab transitions when network state changes
-    private func handleNetworkChange(isOnline: Bool) {
-        DebugLogger.network("handleNetworkChange called with isOnline: \(isOnline), currentTab: \(selectedTab)")
-        if isOnline {
-            // If we were in a local offline-only session, try to upgrade to a
-            // full online session now that connectivity is back.
-            if authManager.isOfflineMode {
-                Task { await authManager.promoteToOnlineIfPossible() }
-            }
-            // Going online: restore previous tab if it was Catalog/Browse/Search
-            DebugLogger
-                .network(
-                    "Going online - selectedTab: \(selectedTab), previousOnlineTab: \(String(describing: previousOnlineTab))"
-                )
+    private func updateTabSelection(online: Bool) {
+        if online {
             if selectedTab == .offline {
-                if let previousTab = previousOnlineTab {
-                    DebugLogger.network("Restoring previous tab: \(previousTab)")
-                    selectedTab = previousTab
-                } else {
-                    DebugLogger.network("No previous tab, switching to catalog")
-                    selectedTab = .catalog
-                }
+                selectedTab = previousOnlineTab ?? .catalog
             }
             previousOnlineTab = nil
         } else {
-            // Going offline: switch from Catalog/Browse/Search to Offline tab
-            let onlineOnlyTabs: [Tab] = [.catalog, .browse, .search]
-            if onlineOnlyTabs.contains(selectedTab) {
-                DebugLogger.network("Going offline - saving current tab: \(selectedTab)")
+            switch selectedTab {
+            case .restores:
+                selectedTab = .library
+            case .catalog, .browse, .search:
                 previousOnlineTab = selectedTab
                 selectedTab = .offline
+            default:
+                break
             }
         }
     }

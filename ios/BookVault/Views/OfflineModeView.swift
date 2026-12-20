@@ -32,7 +32,7 @@ struct OfflineModeView: View {
                     .fontWeight(.bold)
 
                 // Description
-                Text("Catalog, Browse, and Search require an internet connection.")
+                Text("Catalog, Browse, Search, and Restores require an internet connection.")
                     .font(.body)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -156,7 +156,12 @@ struct OfflineModeView: View {
 
             if networkMonitor.isConnected {
                 DebugLogger.network("Connected on attempt \(attempt)! Switching to Catalog tab")
-                selectedTab = .catalog
+                if AuthManager.shared.isOfflineMode {
+                    await AuthManager.shared.promoteToOnlineIfPossible()
+                }
+                if !AuthManager.shared.isOfflineMode {
+                    selectedTab = .catalog
+                }
                 return
             }
 
@@ -174,6 +179,7 @@ struct OfflineModeView: View {
 
 /// Row component for showing available offline features
 struct OfflineFeatureRow: View {
+    @Environment(\.bookPalette) private var palette
     let icon: String
     let title: String
     let description: String
@@ -182,7 +188,7 @@ struct OfflineFeatureRow: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.title3)
-                .foregroundColor(.accentColor)
+                .foregroundColor(palette.accent)
                 .frame(width: 28)
 
             VStack(alignment: .leading, spacing: 2) {

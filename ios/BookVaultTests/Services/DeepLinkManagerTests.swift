@@ -101,3 +101,61 @@ final class DeepLinkManagerTests: XCTestCase {
         XCTAssertEqual(sut.pendingDeepLink, .book(id: "second"))
     }
 }
+
+@MainActor
+final class BookDetailResolutionTests: XCTestCase {
+    let api = MockAPIClient()
+    let cache = MockLibraryCacheManager()
+
+    func testOfflineLookupUsesSyncedMetadataWithoutDownload() async throws {
+        let first = TestFixtures.makeLibraryBook()
+        let second = TestFixtures.makeLibraryBook(id: UUID(), title: "Second book")
+        cache.cachedBooks = [first, second]
+        let book = try await BookDetailLoader.resolve(id: second.id, online: false, api: api, cache: cache)
+        XCTAssertEqual(book, second.asBook)
+        XCTAssertTrue(api.fetchBookCalls.isEmpty)
+    }
+
+    func testOnlineLookupUsesFreshBook() async throws {
+        let cached = TestFixtures.makeLibraryBook()
+        cache.cachedBooks = [cached]
+        var fresh = cached.asBook
+        fresh.title = "Updated title"
+        api.fetchBookResult = .success(fresh)
+        let book = try await BookDetailLoader.resolve(id: fresh.id, online: true, api: api, cache: cache)
+        XCTAssertEqual(book, fresh)
+        XCTAssertEqual(cache.loadLibraryCalls, 0)
+    }
+
+    func testDisconnectDuringRequestFallsBackToCache() async throws {
+        let cached = TestFixtures.makeLibraryBook()
+        cache.cachedBooks = [cached]
+        api.fetchBookResult = .failure(URLError(.networkConnectionLost))
+        let book = try await BookDetailLoader.resolve(id: cached.id, online: true, api: api, cache: cache)
+        XCTAssertEqual(book, cached.asBook)
+    }
+
+    func testMissingOfflineBookGivesUnavailableError() async {
+        do {
+            _ = try await BookDetailLoader.resolve(id: UUID(), online: false, api: api, cache: cache)
+            XCTFail("Expected unavailable offline")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "This book’s details are unavailable offline.")
+        }
+        XCTAssertTrue(api.fetchBookCalls.isEmpty)
+    }
+
+    func testOnlineNotFoundDoesNotServeStaleMetadata() async {
+        let cached = TestFixtures.makeLibraryBook()
+        cache.cachedBooks = [cached]
+        api.fetchBookResult = .failure(APIError.notFound)
+        do {
+            _ = try await BookDetailLoader.resolve(id: cached.id, online: true, api: api, cache: cache)
+            XCTFail("Expected not found")
+        } catch APIError.notFound {
+            XCTAssertEqual(cache.loadLibraryCalls, 0)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+}

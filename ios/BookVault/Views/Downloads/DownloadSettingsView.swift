@@ -12,6 +12,7 @@ import SwiftUI
 
 /// Settings view for download preferences
 struct DownloadSettingsView: View {
+    @Environment(\.bookPalette) private var palette
     @AppStorage("downloadOnlyOnWiFi") private var wifiOnly = true
     @AppStorage("downloadStorageLimit") private var storageLimitRaw = 5_000_000_000 // 5 GB default
     @AppStorage("autoDeleteOldDownloads") private var autoDelete = false
@@ -70,7 +71,7 @@ struct DownloadSettingsView: View {
 
                     if storageLimitRaw != Int.max {
                         ProgressView(value: storageManager.storageUsagePercentage)
-                            .tint(storageManager.isNearStorageLimit ? .orange : .blue)
+                            .tint(storageManager.isNearStorageLimit ? .orange : palette.accent)
 
                         Text(
                             "\(Int(storageManager.storageUsagePercentage * 100))% of \(StorageManager.formatFileSize(storageLimit)) used"

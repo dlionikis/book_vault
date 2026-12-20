@@ -150,7 +150,7 @@ class StorageManager: ObservableObject, StorageManaging {
 
     /// Production singleton initializer
     private convenience init() {
-        let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let documentsURL = UITestEnvironment.libraryStorageRoot
         self.init(baseDirectory: documentsURL, userDefaults: .standard)
     }
 

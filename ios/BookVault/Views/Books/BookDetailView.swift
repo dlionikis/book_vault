@@ -10,6 +10,7 @@ import SwiftUI
 // MARK: - BookDetailView
 
 struct BookDetailView: View {
+    @Environment(\.bookPalette) private var palette
     let book: Book
     @StateObject private var chapterManager = ChapterManager()
     @ObservedObject private var libraryManager = LibraryManager.shared
@@ -68,7 +69,7 @@ struct BookDetailView: View {
                                 NavigationLink(destination: AuthorDetailView(authorId: author.id.uuidString)) {
                                     Text(author.name)
                                         .fontWeight(.medium)
-                                        .foregroundColor(.accentColor)
+                                        .foregroundColor(palette.accent)
                                 }
                             }
                         }
@@ -86,7 +87,7 @@ struct BookDetailView: View {
                                 }
                                 NavigationLink(destination: NarratorDetailView(narratorId: narrator.id.uuidString)) {
                                     Text(narrator.name)
-                                        .foregroundColor(.accentColor)
+                                        .foregroundColor(palette.accent)
                                 }
                             }
                         }
@@ -125,7 +126,7 @@ struct BookDetailView: View {
                                 ForEach(series, id: \.id) { seriesInfo in
                                     HStack(spacing: 12) {
                                         Image(systemName: "books.vertical")
-                                            .foregroundColor(.blue)
+                                            .foregroundColor(palette.accent)
                                             .frame(width: 24)
 
                                         VStack(alignment: .leading, spacing: 2) {
@@ -135,7 +136,7 @@ struct BookDetailView: View {
                                             NavigationLink(destination: SeriesDetailView(seriesId: seriesInfo.id.uuidString)) {
                                                 Text("\(seriesInfo.title) #\(seriesInfo.sequence.map { String($0) } ?? "?")")
                                                     .font(.subheadline)
-                                                    .foregroundColor(.accentColor)
+                                                    .foregroundColor(palette.accent)
                                             }
                                         }
                                     }
@@ -147,7 +148,7 @@ struct BookDetailView: View {
                         if let categories = book.categories, !categories.isEmpty {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "tag")
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(palette.accent)
                                     .frame(width: 24)
 
                                 VStack(alignment: .leading, spacing: 6) {
@@ -163,8 +164,8 @@ struct BookDetailView: View {
                                                     .font(.caption)
                                                     .padding(.horizontal, 10)
                                                     .padding(.vertical, 4)
-                                                    .background(Color.accentColor.opacity(0.1))
-                                                    .foregroundColor(.accentColor)
+                                                    .background(palette.accent.opacity(0.1))
+                                                    .foregroundColor(palette.accent)
                                                     .clipShape(Capsule())
                                             }
                                             .buttonStyle(.plain)
@@ -357,6 +358,7 @@ struct BookDetailView: View {
 /// Isolated play button component that observes audio player state
 /// This prevents BookDetailView from re-rendering on every audio player update
 struct BookPlayButton: View {
+    @Environment(\.bookPalette) private var palette
     let book: Book
     @ObservedObject var chapterManager: ChapterManager
     @Binding var showingNowPlaying: Bool
@@ -385,8 +387,8 @@ struct BookPlayButton: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color.blue)
-            .foregroundColor(.white)
+            .background(palette.accent)
+            .foregroundColor(AppPalette.onAccent)
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .accessibilityIdentifier(A11y.BookDetail.play)
@@ -397,6 +399,7 @@ struct BookPlayButton: View {
 
 /// Library management button component
 struct LibraryButton: View {
+    @Environment(\.bookPalette) private var palette
     let book: Book
     @Binding var isInLibrary: Bool
     @Binding var isCheckingLibrary: Bool
@@ -431,8 +434,8 @@ struct LibraryButton: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(isInLibrary ? Color.green : Color.blue)
-            .foregroundColor(.white)
+            .background(isInLibrary ? Color.green : palette.accent)
+            .foregroundColor(isInLibrary ? .black : AppPalette.onAccent)
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .disabled(isCheckingLibrary || libraryManager.isLoading)
@@ -537,6 +540,7 @@ struct LibraryButton: View {
 // MARK: - MetadataRow
 
 struct MetadataRow: View {
+    @Environment(\.bookPalette) private var palette
     let icon: String
     let label: String
     let value: String
@@ -544,7 +548,7 @@ struct MetadataRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .foregroundColor(.blue)
+                .foregroundColor(palette.accent)
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -562,6 +566,7 @@ struct MetadataRow: View {
 
 /// Download management button component
 struct DownloadButton: View {
+    @Environment(\.bookPalette) private var palette
     let book: Book
     @ObservedObject private var downloadManager = DownloadManager.shared
     @ObservedObject private var storageManager = StorageManager.shared
@@ -621,7 +626,7 @@ struct DownloadButton: View {
                 // Show download progress
                 VStack(spacing: 8) {
                     ProgressView(value: progress)
-                        .tint(.blue)
+                        .tint(palette.accent)
 
                     HStack {
                         Text("\(Int(progress * 100))% downloaded")
@@ -645,11 +650,11 @@ struct DownloadButton: View {
                 // Show background download state
                 VStack(spacing: 8) {
                     ProgressView(value: lastProgress)
-                        .tint(.blue)
+                        .tint(palette.accent)
 
                     HStack {
                         Image(systemName: "arrow.down.circle")
-                            .foregroundColor(.blue)
+                            .foregroundColor(palette.accent)
                         Text("Downloading in background...")
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -666,7 +671,7 @@ struct DownloadButton: View {
                     .foregroundColor(.red)
                 }
                 .padding()
-                .background(Color.blue.opacity(0.1))
+                .background(palette.accent.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
             case let .paused(progress):
@@ -688,7 +693,7 @@ struct DownloadButton: View {
                             }
                         }
                         .font(.caption)
-                        .foregroundColor(.blue)
+                        .foregroundColor(palette.accent)
                     }
                 }
                 .padding()
@@ -740,7 +745,7 @@ struct DownloadButton: View {
                         startDownload()
                     }
                     .font(.caption)
-                    .foregroundColor(.blue)
+                    .foregroundColor(palette.accent)
                 }
                 .padding()
                 .background(Color.red.opacity(0.1))

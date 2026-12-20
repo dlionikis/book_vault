@@ -11,6 +11,7 @@ import SwiftUI
 
 /// Detail view showing a series and all books in series order
 struct SeriesDetailView: View {
+    @Environment(\.bookPalette) private var palette
     let seriesId: String
 
     @ObservedObject private var searchManager = SearchManager.shared
@@ -67,7 +68,7 @@ struct SeriesDetailView: View {
                         VStack(spacing: 12) {
                             Image(systemName: "books.vertical.circle.fill")
                                 .font(.system(size: 80))
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(palette.accent)
                                 .accessibilityHidden(true)
 
                             VStack(spacing: 4) {
@@ -137,8 +138,8 @@ struct SeriesDetailView: View {
                                         }
                                         .frame(maxWidth: .infinity)
                                         .padding()
-                                        .background(showingSuccessMessage ? Color.green : Color.accentColor)
-                                        .foregroundColor(.white)
+                                        .background(showingSuccessMessage ? Color.green : palette.accent)
+                                        .foregroundColor(showingSuccessMessage ? .black : AppPalette.onAccent)
                                         .cornerRadius(12)
                                     }
                                     .disabled(isAddingToLibrary || showingSuccessMessage)
@@ -167,7 +168,7 @@ struct SeriesDetailView: View {
                                         .frame(maxWidth: .infinity)
                                         .padding()
                                         .background(showingSuccessMessage ? Color.green : Color.red)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.black)
                                         .cornerRadius(12)
                                     }
                                     .disabled(isAddingToLibrary || showingSuccessMessage)
@@ -195,10 +196,10 @@ struct SeriesDetailView: View {
                                                     Text("Book \(sequence)")
                                                         .font(.caption2)
                                                         .fontWeight(.semibold)
-                                                        .foregroundColor(.accentColor)
+                                                        .foregroundColor(palette.accent)
                                                         .padding(.horizontal, 8)
                                                         .padding(.vertical, 4)
-                                                        .background(Color.accentColor.opacity(0.1))
+                                                        .background(palette.accent.opacity(0.1))
                                                         .cornerRadius(4)
                                                         .padding(.bottom, 8)
                                                 }
@@ -385,7 +386,7 @@ struct SeriesDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(didRequestSeriesRestore ? Color.green : Color.orange)
-                .foregroundColor(.white)
+                .foregroundColor(.black)
                 .cornerRadius(12)
             }
             .disabled(isRestoringSeries || didRequestSeriesRestore)

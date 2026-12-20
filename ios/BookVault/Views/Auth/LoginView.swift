@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct LoginView: View {
+    @Environment(\.bookPalette) private var palette
     @ObservedObject private var authManager = AuthManager.shared
     @ObservedObject private var biometricManager = BiometricAuthManager.shared
     @ObservedObject private var networkMonitor = NetworkMonitor.shared
@@ -30,7 +31,7 @@ struct LoginView: View {
             VStack(spacing: 12) {
                 Image(systemName: "books.vertical.fill")
                     .font(.system(size: 60))
-                    .foregroundColor(.blue)
+                    .foregroundColor(palette.accent)
 
                 Text("BookVault")
                     .font(.largeTitle)
@@ -132,7 +133,7 @@ struct LoginView: View {
                 Button(action: login) {
                     if authManager.isLoading {
                         ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                            .progressViewStyle(CircularProgressViewStyle(tint: AppPalette.onAccent))
                             .frame(maxWidth: .infinity)
                     } else {
                         Text("Log In")

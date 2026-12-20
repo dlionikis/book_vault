@@ -31,12 +31,22 @@ struct SettingsView: View {
             List {
                 // Appearance Section
                 Section {
-                    Picker("Theme", selection: $themeManager.selectedTheme) {
+                    Picker("Appearance", selection: $themeManager.selectedTheme) {
                         ForEach(AppTheme.allCases, id: \.self) { theme in
                             Text(theme.rawValue).tag(theme)
                         }
                     }
                     .pickerStyle(.segmented)
+
+                    Picker("Color Palette", selection: $themeManager.selectedPalette) {
+                        ForEach(AppPalette.allCases, id: \.self) { palette in
+                            Text(palette.name).tag(palette)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .accessibilityLabel("Color Palette")
+                    .accessibilityValue(themeManager.selectedPalette.name)
+                    .accessibilityIdentifier(A11y.Settings.colorPalette)
 
                     if appIconManager.supportsAlternateIcons {
                         VStack(alignment: .leading, spacing: 12) {
@@ -75,7 +85,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Appearance")
                 } footer: {
-                    Text("Choose your preferred color scheme and app icon")
+                    Text("Choose your appearance, color palette, and app icon.")
                 }
 
                 // Playback Section
@@ -94,6 +104,7 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
+                    .accessibilityIdentifier(A11y.Settings.defaultSpeed)
                 } header: {
                     Text("Playback")
                 } footer: {

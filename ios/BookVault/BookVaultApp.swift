@@ -16,6 +16,8 @@ struct BookVaultApp: App {
     // Injected into the environment below for the view tree to consume.
     @ObservedObject private var authManager = AuthManager.shared
 
+    @ObservedObject private var themeManager = ThemeManager.shared
+
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -28,12 +30,17 @@ struct BookVaultApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if UITestEnvironment.shouldShowNowPlayingHarness {
-                NowPlayingHarnessView()
-            } else {
-                ContentView()
-                    .environmentObject(authManager)
+            Group {
+                if UITestEnvironment.shouldShowNowPlayingHarness {
+                    NowPlayingHarnessView()
+                } else {
+                    ContentView()
+                        .environmentObject(authManager)
+                }
             }
+            .environment(\.bookPalette, themeManager.selectedPalette)
+            .tint(themeManager.selectedPalette.accent)
+            .preferredColorScheme(themeManager.selectedTheme.colorScheme)
         }
         .onChange(of: scenePhase) { _, newPhase in
             // The app can launch or resume while the device is locked (background

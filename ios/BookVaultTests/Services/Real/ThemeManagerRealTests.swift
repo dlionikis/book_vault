@@ -10,7 +10,7 @@ import SwiftUI
 import XCTest
 @testable import BookVault
 
-// ThemeManager is @MainActor-isolated, so the tests must be too.
+/// ThemeManager is @MainActor-isolated, so the tests must be too.
 @MainActor
 final class ThemeManagerRealTests: XCTestCase {
     // MARK: - Properties
@@ -143,6 +143,83 @@ final class ThemeManagerRealTests: XCTestCase {
         XCTAssertEqual(newThemeManager.selectedTheme, .dark)
     }
 
+    // MARK: - Palette Tests
+
+    func testUpgradeAndUnknownPalettePreserveAppearance() {
+        for theme in AppTheme.allCases {
+            testDefaults.set(theme.rawValue, forKey: "selectedTheme")
+            for savedPalette in [nil, "future-palette"] {
+                testDefaults.set(savedPalette, forKey: ThemeManager.paletteKey)
+                let manager = ThemeManager(userDefaults: testDefaults)
+                XCTAssertEqual(manager.selectedTheme, theme)
+                XCTAssertEqual(manager.selectedPalette, .classic)
+            }
+        }
+    }
+
+    func testPaletteAndAppearancePersistIndependently() {
+        let manager = ThemeManager(userDefaults: testDefaults)
+        for theme in AppTheme.allCases {
+            let previousPalette = manager.selectedPalette
+            manager.selectedTheme = theme
+            XCTAssertEqual(manager.selectedPalette, previousPalette)
+            for palette in AppPalette.allCases {
+                manager.selectedPalette = palette
+                let restored = ThemeManager(userDefaults: testDefaults)
+                XCTAssertEqual(restored.selectedPalette, palette)
+                XCTAssertEqual(restored.selectedTheme, theme)
+            }
+        }
+        testDefaults.set("Unknown", forKey: ThemeManager.themeKey)
+        let restored = ThemeManager(userDefaults: testDefaults)
+        XCTAssertEqual(restored.selectedPalette, manager.selectedPalette)
+        XCTAssertEqual(restored.selectedTheme, .system)
+    }
+
+    func testPaletteContrastInEachAppearance() {
+        for palette in AppPalette.allCases {
+            for style: UIUserInterfaceStyle in [.light, .dark] {
+                let traits = UITraitCollection(userInterfaceStyle: style)
+                let accent = UIColor(palette.accent)
+                for surface: UIColor in [
+                    .systemBackground,
+                    .secondarySystemGroupedBackground,
+                    .systemGroupedBackground
+                ] {
+                    XCTAssertGreaterThanOrEqual(contrast(accent, surface, traits), 4.5, "\(palette) / \(style)")
+                }
+                XCTAssertGreaterThanOrEqual(contrast(UIColor(AppPalette.onAccent), accent, traits), 4.5)
+                // The lightest possible track is 85% black over a pure white cover.
+                XCTAssertGreaterThanOrEqual(
+                    contrast(UIColor(palette.artworkProgress), UIColor(white: 0.15, alpha: 1), traits), 3
+                )
+            }
+        }
+    }
+
+    func testTextContrastOnColoredStatusButtons() {
+        for style: UIUserInterfaceStyle in [.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            for fill: Color in [.green, .red, .orange] {
+                XCTAssertGreaterThanOrEqual(contrast(.black, UIColor(fill), traits), 4.5, "\(fill) / \(style)")
+            }
+        }
+    }
+
+    private func contrast(_ first: UIColor, _ second: UIColor, _ traits: UITraitCollection) -> CGFloat {
+        func luminance(_ color: UIColor) -> CGFloat {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+            XCTAssertTrue(color.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: nil))
+            func linear(_ component: CGFloat) -> CGFloat {
+                component <= 0.04045 ? component / 12.92 : pow((component + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        }
+        let firstLuminance = luminance(first)
+        let secondLuminance = luminance(second)
+        return (max(firstLuminance, secondLuminance) + 0.05) / (min(firstLuminance, secondLuminance) + 0.05)
+    }
+
     // MARK: - AppTheme Enum Tests
 
     func testAppThemeRawValues() {
@@ -179,12 +256,12 @@ final class ThemeManagerRealTests: XCTestCase {
 
     // MARK: - Isolation Tests
 
-    func testDifferentUserDefaults_AreIsolated() {
+    func testDifferentUserDefaults_AreIsolated() throws {
         // Given: Two ThemeManagers with different UserDefaults
         let suite1 = "IsolationTest-1-\(UUID().uuidString)"
         let suite2 = "IsolationTest-2-\(UUID().uuidString)"
-        let defaults1 = UserDefaults(suiteName: suite1)!
-        let defaults2 = UserDefaults(suiteName: suite2)!
+        let defaults1 = try XCTUnwrap(UserDefaults(suiteName: suite1))
+        let defaults2 = try XCTUnwrap(UserDefaults(suiteName: suite2))
 
         defer {
             defaults1.removePersistentDomain(forName: suite1)

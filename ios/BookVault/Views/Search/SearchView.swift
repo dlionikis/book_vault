@@ -11,6 +11,7 @@ import SwiftUI
 
 /// Main search screen with autocomplete suggestions and results
 struct SearchView: View {
+    @Environment(\.bookPalette) private var palette
     @ObservedObject private var searchManager = SearchManager.shared
     @State private var searchText = ""
     @State private var suggestions: GetSearchSuggestions200Response?
@@ -186,7 +187,7 @@ struct SearchView: View {
                 NavigationLink(destination: destination(item)) {
                     HStack(spacing: 12) {
                         Image(systemName: icon)
-                            .foregroundColor(.accentColor)
+                            .foregroundColor(palette.accent)
                             .frame(width: 24)
 
                         Text(itemText(item))
@@ -310,7 +311,7 @@ struct SearchView: View {
     private func browseShortcut(icon: String, title: String) -> some View {
         HStack {
             Image(systemName: icon)
-                .foregroundColor(.accentColor)
+                .foregroundColor(palette.accent)
                 .frame(width: 24)
 
             Text(title)

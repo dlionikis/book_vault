@@ -24,6 +24,7 @@ class AuthManager: ObservableObject, AuthManaging {
     private let keychain: KeychainStoring
     private let networkMonitor: any NetworkMonitoring
     private var refreshTokenValue: UUID?
+    private var isPromotingOfflineSession = false
 
     /// Set when session restoration found the keychain locked rather than
     /// empty. The app retries restoration on foreground while this is true.
@@ -63,10 +64,13 @@ class AuthManager: ObservableObject, AuthManaging {
 
     // Production singleton init
     private convenience init() {
-        self.init(
-            apiClient: APIClient.shared,
-            keychain: SystemKeychain.shared
-        )
+        let keychain: any KeychainStoring
+        #if DEBUG && targetEnvironment(simulator)
+        keychain = UITestEnvironment.usesLibraryFixture ? LibraryPlaybackFixture.EmptyKeychain() : SystemKeychain.shared
+        #else
+        keychain = SystemKeychain.shared
+        #endif
+        self.init(apiClient: APIClient.shared, keychain: keychain)
         // Try to restore session from keychain
         Task {
             await restoreSession()
@@ -289,7 +293,9 @@ class AuthManager: ObservableObject, AuthManaging {
     /// token refresh and, on success, upgrades to a full online session so the
     /// online-only tabs become available again.
     func promoteToOnlineIfPossible() async {
-        guard isOfflineMode else { return }
+        guard isOfflineMode, !isPromotingOfflineSession else { return }
+        isPromotingOfflineSession = true
+        defer { isPromotingOfflineSession = false }
         DebugLogger.auth("Connectivity returned in offline mode - attempting to promote to online")
         if await refreshAccessToken() {
             isAuthenticated = true
@@ -324,11 +330,35 @@ class AuthManager: ObservableObject, AuthManaging {
         // UI tests must start at the login screen. Clear any session left in the
         // keychain by a previous run rather than just skipping restoration, so
         // state cannot leak between tests.
+        #if DEBUG && targetEnvironment(simulator)
+        if UITestEnvironment.usesLibraryFixture {
+            currentUser = User(id: UUID(uuidString: "BEEF0000-0000-4000-8000-000000000001")!, username: "Fixture Reader")
+            isOfflineMode = UITestEnvironment.startsOffline
+            isAuthenticated = !isOfflineMode
+            do {
+                try LibraryPlaybackFixture.prepare()
+            } catch {
+                assertionFailure("Unable to prepare simulator Library fixture: \(error)")
+            }
+            return
+        }
+        #endif
+
         if UITestEnvironment.shouldResetSession {
             DebugLogger.auth("UI testing: clearing keychain session")
             keychain.delete(key: accessTokenKey)
             keychain.delete(key: refreshTokenKey)
             keychain.delete(key: userDataKey)
+            #if DEBUG && targetEnvironment(simulator)
+            // Navigation tests use the real seeded localhost API. Signing in here
+            // avoids presenting the system's Save Password sheet over the tab bar.
+            let environment = ProcessInfo.processInfo.environment
+            if apiClient.baseURL.host == "localhost",
+               let username = environment["BOOKVAULT_TEST_USERNAME"],
+               let password = environment["BOOKVAULT_TEST_PASSWORD"] {
+                await login(username: username, password: password)
+            }
+            #endif
             return
         }
 
