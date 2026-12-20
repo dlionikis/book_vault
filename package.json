@@ -101,6 +101,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.3",
+    "@openapitools/openapi-generator-cli": "2.44.1",
     "@playwright/test": "^1.61.1",
     "@redocly/cli": "^2.39.0",
     "@storybook/addon-a11y": "^10.5.2",

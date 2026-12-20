@@ -9,7 +9,7 @@ Quick guide to setting up the iOS development environment.
 - macOS with Xcode 15+ installed
 - Node.js 18+ (for backend)
 - XcodeGen: `brew install xcodegen` (for project file management)
-- OpenAPI Generator: `brew install openapi-generator`
+- Java 17+ for Swift model generation. The npm wrapper uses the generator version in `openapitools.json`.
 - jq (for test fixtures): `brew install jq`
 
 **Optional (for VS Code iOS development)**:

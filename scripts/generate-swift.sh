@@ -37,6 +37,15 @@ for tmpl in Validation Models Extensions; do
   fi
 done
 
+# The npm wrapper reads the generator version from openapitools.json. Resolve it
+# before cleaning the output so a missing dependency or download leaves it intact.
+OPENAPI_GEN="./node_modules/.bin/openapi-generator-cli"
+if [ ! -x "$OPENAPI_GEN" ]; then
+  echo "❌ Install the project's OpenAPI Generator wrapper with npm ci."
+  exit 1
+fi
+"$OPENAPI_GEN" version
+
 # Clean previous generation (preserve committed files like Models.swift)
 echo "🗑️  Cleaning previous generated code..."
 # Keep the committed Models.swift if it exists (has custom validation types)
@@ -45,19 +54,6 @@ if [ -f "$OUTPUT_DIR/Models.swift" ]; then
 fi
 rm -rf "$OUTPUT_DIR"/*
 mkdir -p "$OUTPUT_DIR"
-
-# Determine which openapi-generator command to use
-# CI uses openapi-generator-cli (npm package), local may use openapi-generator (brew)
-if command -v openapi-generator-cli &> /dev/null; then
-  OPENAPI_GEN="openapi-generator-cli"
-elif command -v openapi-generator &> /dev/null; then
-  OPENAPI_GEN="openapi-generator"
-else
-  echo "❌ Error: openapi-generator not found. Install with:"
-  echo "   brew install openapi-generator  # macOS"
-  echo "   npm install -g @openapitools/openapi-generator-cli  # npm"
-  exit 1
-fi
 
 # Support files to emit. This is an explicit ALLOWLIST, not a filter: everything
 # not named here is never generated.
@@ -87,7 +83,7 @@ SUPPORTING_FILES="Models.swift:Validation.swift:Extensions.swift"
 
 # Generate Swift models
 echo "📝 Generating Swift models..."
-$OPENAPI_GEN generate \
+"$OPENAPI_GEN" generate \
   -i "$SPEC_PATH" \
   -g swift5 \
   -o "$OUTPUT_DIR" \

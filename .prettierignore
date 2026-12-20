@@ -19,3 +19,11 @@ next-env.d.ts
 
 # Prisma 7 generated client
 lib/generated/prisma
+
+# Copied runtimes and design-system assets for the exported HTML storyboards
+docs/UI/support.js
+docs/UI/ios-frame.jsx
+docs/UI/_ds/
+
+# Xcode writes this manifest when configuring Xcode Cloud
+ios/BookVault.xcodeproj/xcshareddata/xcodecloud/manifest.json
