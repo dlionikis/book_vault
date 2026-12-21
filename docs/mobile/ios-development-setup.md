@@ -80,6 +80,28 @@ In Xcode:
 - Select iPhone simulator
 - Press ⌘R to build and run
 
+## Signed ad-hoc distribution
+
+From the repository root on your Mac, run:
+
+```bash
+npm run ios:adhoc
+```
+
+This builds the **BookVault-Production** scheme for a physical iPhone in Release, archives it, and exports an IPA for registered devices. The latest successful export is available at `ios/build/adhoc/BookVault.ipa`. Each run keeps its own files under `ios/build/adhoc/`.
+
+To run individual steps:
+
+```bash
+npm run ios:build:device   # Build a signed .app
+npm run ios:archive        # Build and archive
+npm run ios:export:adhoc   # Export the latest archive from this checkout
+```
+
+To export an existing Organizer archive, use `npm run ios:export:adhoc -- "/path/to/BookVault.xcarchive"`.
+
+Install the Apple Distribution certificate and its private key in Keychain and the matching ad-hoc provisioning profile in Xcode. The default profile is `ad-hoc-2026-12-01`. When you renew it, set `IOS_ADHOC_PROFILE` to the new profile name or UUID for the build or archive command. Export uses the certificate and profile embedded in the chosen archive. The existing `npm run ios:build` builds for the simulator.
+
 ## Development Workflow
 
 ### Adding New Swift Files
