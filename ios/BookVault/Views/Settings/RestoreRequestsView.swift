@@ -91,6 +91,7 @@ struct RestoreRequestsView: View {
                 list
             }
         }
+        .paletteScreen()
         .navigationTitle("Restore Requests")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -113,11 +114,13 @@ struct RestoreRequestsView: View {
                 Section("Restoring (\(viewModel.active.count))") {
                     ForEach(viewModel.active, id: \.id) { RestoreRequestRow(request: $0) }
                 }
+                .paletteListRow()
             }
             if !viewModel.recent.isEmpty {
                 Section("Recently restored") {
                     ForEach(viewModel.recent, id: \.id) { RestoreRequestRow(request: $0) }
                 }
+                .paletteListRow()
             }
         }
     }
@@ -126,12 +129,12 @@ struct RestoreRequestsView: View {
         VStack(spacing: 12) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 44))
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
             Text("No restore requests")
                 .font(.headline)
             Text("When you request an archived audiobook, it'll show up here while it's being restored.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
         }

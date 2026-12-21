@@ -165,11 +165,11 @@ struct BookRestoreCTA: View {
             HStack {
                 ProgressView().padding(.trailing, 4)
                 Text("Restoring from archive…")
-                    .foregroundColor(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
             }
             Text(ArchiveStatusFormatter.restoringDetail(estimatedCompletion: estimatedCompletion))
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -183,7 +183,7 @@ struct BookRestoreCTA: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundColor(.green)
             Text("Ready to play — reopen this book")
-                .foregroundColor(.primary)
+                .foregroundStyle(PaletteColor.primaryText)
         }
         .frame(maxWidth: .infinity)
         .padding()

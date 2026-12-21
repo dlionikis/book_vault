@@ -60,11 +60,11 @@ struct BookDetailView: View {
                     if !book.authors.isEmpty {
                         HStack(spacing: 4) {
                             Text("By")
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                             ForEach(Array(book.authors.enumerated()), id: \.element.id) { index, author in
                                 if index > 0 {
                                     Text(",")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                                 NavigationLink(destination: AuthorDetailView(authorId: author.id.uuidString)) {
                                     Text(author.name)
@@ -79,11 +79,11 @@ struct BookDetailView: View {
                     if let narrators = book.narrators, !narrators.isEmpty {
                         HStack(spacing: 4) {
                             Text("Narrated by")
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                             ForEach(Array(narrators.enumerated()), id: \.element.id) { index, narrator in
                                 if index > 0 {
                                     Text(",")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                                 NavigationLink(destination: NarratorDetailView(narratorId: narrator.id.uuidString)) {
                                     Text(narrator.name)
@@ -132,7 +132,7 @@ struct BookDetailView: View {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("Series")
                                                 .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .foregroundStyle(PaletteColor.secondaryText)
                                             NavigationLink(destination: SeriesDetailView(seriesId: seriesInfo.id.uuidString)) {
                                                 Text("\(seriesInfo.title) #\(seriesInfo.sequence.map { String($0) } ?? "?")")
                                                     .font(.subheadline)
@@ -154,7 +154,7 @@ struct BookDetailView: View {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text("Categories")
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
 
                                     // Tappable category pills
                                     HStack(alignment: .top, spacing: 6) {
@@ -173,7 +173,7 @@ struct BookDetailView: View {
                                         if categories.count > 3 {
                                             Text("+\(categories.count - 3)")
                                                 .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .foregroundStyle(PaletteColor.secondaryText)
                                         }
                                     }
                                 }
@@ -197,12 +197,12 @@ struct BookDetailView: View {
                             ) {
                                 Text(attributedString)
                                     .font(.body)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             } else {
                                 // Fallback to plain text if markdown parsing fails
                                 Text(publisherSummary)
                                     .font(.body)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             }
                         }
                     }
@@ -229,9 +229,9 @@ struct BookDetailView: View {
                                 // Offline and not downloaded - show unavailable message
                                 HStack {
                                     Image(systemName: "wifi.slash")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                     Text("Download to play offline")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding()
@@ -251,7 +251,7 @@ struct BookDetailView: View {
                             ProgressView()
                                 .padding(.trailing, 4)
                             Text("Checking library...")
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -280,6 +280,7 @@ struct BookDetailView: View {
             }
             .padding(.vertical)
         }
+        .paletteScreen()
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier(A11y.BookDetail.root)
         .sheet(isPresented: $showingNowPlaying) {
@@ -308,7 +309,7 @@ struct BookDetailView: View {
             if let notice = noticeMessage {
                 Text(notice)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(.ultraThinMaterial)
@@ -554,7 +555,7 @@ struct MetadataRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                 Text(value)
                     .font(.subheadline)
             }
@@ -605,7 +606,7 @@ struct DownloadButton: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(Color.gray.opacity(0.2))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
@@ -619,7 +620,7 @@ struct DownloadButton: View {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(Color.gray.opacity(0.2))
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
             case let .downloading(progress):
@@ -631,7 +632,7 @@ struct DownloadButton: View {
                     HStack {
                         Text("\(Int(progress * 100))% downloaded")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Spacer()
 
@@ -657,12 +658,12 @@ struct DownloadButton: View {
                             .foregroundColor(palette.accent)
                         Text("Downloading in background...")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
 
                     Text("\(Int(lastProgress * 100))% when last checked")
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
 
                     Button("Cancel") {
                         downloadManager.cancelDownload(bookId: bookId)
@@ -683,7 +684,7 @@ struct DownloadButton: View {
                     HStack {
                         Text("Paused at \(Int(progress * 100))%")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Spacer()
 
@@ -713,7 +714,7 @@ struct DownloadButton: View {
                         if let size = downloadedSize {
                             Text(StorageManager.formatFileSize(size))
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                         }
                         Image(systemName: "trash")
                             .foregroundColor(.red)
@@ -722,7 +723,7 @@ struct DownloadButton: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(Color.green.opacity(0.1))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
@@ -738,7 +739,7 @@ struct DownloadButton: View {
 
                     Text(errorMessage)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
 
                     Button("Retry") {
@@ -759,12 +760,12 @@ struct DownloadButton: View {
                         Image(systemName: "clock.arrow.circlepath")
                             .foregroundColor(.orange)
                         Text("Restoring from archive…")
-                            .foregroundColor(.primary)
+                            .foregroundStyle(PaletteColor.primaryText)
                     }
 
                     Text(ArchiveStatusFormatter.restoringDetail(estimatedCompletion: estimatedCompletion))
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)

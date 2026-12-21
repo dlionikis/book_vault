@@ -33,7 +33,7 @@ struct BookDetailLoader: View {
 
                     Text(error)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
 
@@ -49,6 +49,7 @@ struct BookDetailLoader: View {
                 BookDetailView(book: book)
             }
         }
+        .paletteScreen()
         .navigationTitle("Book Details")
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -59,6 +59,7 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
                 contentView(detail)
             }
         }
+        .paletteScreen()
         .navigationTitle(configuration.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -105,7 +106,7 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
 
             Text(error)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 
@@ -139,7 +140,7 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
 
                         Text(headerCount(for: detail))
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -174,14 +175,14 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
         VStack(spacing: 16) {
             Image(systemName: "books.vertical")
                 .font(.system(size: 48))
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
 
             Text("No books found")
                 .font(.headline)
 
             Text(configuration.emptyBooksMessage)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

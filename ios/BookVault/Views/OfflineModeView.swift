@@ -34,7 +34,7 @@ struct OfflineModeView: View {
                 // Description
                 Text("Catalog, Browse, Search, and Restores require an internet connection.")
                     .font(.body)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
 
@@ -42,7 +42,7 @@ struct OfflineModeView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Available Offline")
                         .font(.headline)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(PaletteColor.primaryText)
 
                     VStack(alignment: .leading, spacing: 12) {
                         OfflineFeatureRow(
@@ -65,7 +65,7 @@ struct OfflineModeView: View {
                     }
                 }
                 .padding(20)
-                .background(Color(.secondarySystemBackground))
+                .background(PaletteColor.surface)
                 .cornerRadius(12)
                 .padding(.horizontal, 24)
 
@@ -132,6 +132,7 @@ struct OfflineModeView: View {
                 .animation(.easeInOut, value: networkMonitor.isConnected)
             }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Offline Mode")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -197,7 +198,7 @@ struct OfflineFeatureRow: View {
                     .fontWeight(.medium)
                 Text(description)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
         }
     }

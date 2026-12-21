@@ -197,6 +197,28 @@ final class ThemeManagerRealTests: XCTestCase {
         }
     }
 
+    func testPaletteTextContrastOnCanvasAndRows() {
+        for palette in AppPalette.allCases {
+            for scheme: ColorScheme in [.light, .dark] {
+                var environment = EnvironmentValues()
+                environment.bookPalette = palette
+                environment.colorScheme = scheme
+                let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
+                for surfaceRole: PaletteColor in [.canvas, .surface] {
+                    let surface = UIColor(surfaceRole.resolve(in: environment))
+                    let labels = [
+                        PaletteColor.primaryText.resolve(in: environment),
+                        PaletteColor.secondaryText.resolve(in: environment),
+                        palette.accent
+                    ]
+                    for label in labels {
+                        XCTAssertGreaterThanOrEqual(contrast(UIColor(label), surface, traits), 4.5, "\(palette) / \(scheme)")
+                    }
+                }
+            }
+        }
+    }
+
     func testTextContrastOnColoredStatusButtons() {
         for style: UIUserInterfaceStyle in [.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)

@@ -34,7 +34,7 @@ struct DownloadSettingsView: View {
                 // Current connection status
                 HStack {
                     Text("Current Connection")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                     Spacer()
                     HStack(spacing: 4) {
                         Circle()
@@ -48,6 +48,7 @@ struct DownloadSettingsView: View {
             } footer: {
                 Text("When enabled, downloads will only start when connected to WiFi to save cellular data.")
             }
+            .paletteListRow()
 
             // Storage settings
             Section {
@@ -64,7 +65,7 @@ struct DownloadSettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("Current Usage")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                         Spacer()
                         Text(StorageManager.formatFileSize(storageManager.totalSize))
                     }
@@ -77,7 +78,7 @@ struct DownloadSettingsView: View {
                             "\(Int(storageManager.storageUsagePercentage * 100))% of \(StorageManager.formatFileSize(storageLimit)) used"
                         )
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                     }
                 }
                 .padding(.vertical, 4)
@@ -85,7 +86,7 @@ struct DownloadSettingsView: View {
                 // Device storage info
                 HStack {
                     Text("Device Storage Available")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                     Spacer()
                     Text(StorageManager.formatFileSize(storageManager.availableDeviceSpace))
                 }
@@ -94,6 +95,7 @@ struct DownloadSettingsView: View {
             } footer: {
                 Text("Set a limit to prevent downloads from using too much device storage.")
             }
+            .paletteListRow()
 
             // Auto-delete settings
             Section {
@@ -119,6 +121,7 @@ struct DownloadSettingsView: View {
                     Text("Enable to automatically remove old downloads that haven't been played recently.")
                 }
             }
+            .paletteListRow()
 
             // Storage management
             Section {
@@ -148,6 +151,7 @@ struct DownloadSettingsView: View {
             } footer: {
                 Text("Orphaned files are downloads that exist on disk but aren't tracked in the app's database.")
             }
+            .paletteListRow()
 
             // Download statistics
             Section {
@@ -164,7 +168,9 @@ struct DownloadSettingsView: View {
             } header: {
                 Text("Statistics")
             }
+            .paletteListRow()
         }
+        .paletteScreen()
         .navigationTitle("Download Settings")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -185,7 +191,7 @@ struct StatRow: View {
     var body: some View {
         HStack {
             Text(label)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
             Spacer()
             Text(value)
         }

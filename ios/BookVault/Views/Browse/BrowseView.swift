@@ -28,17 +28,22 @@ struct BrowseView: View {
                 NavigationLink(destination: RecentlyAddedView()) {
                     Label("Recently Added", systemImage: "clock")
                         .font(.headline)
+                        .foregroundStyle(PaletteColor.primaryText)
                         .padding(.vertical, 8)
                 }
+                .paletteListRow()
 
                 if isLoading {
                     ProgressView("Loading browse categories...")
+                        .paletteListRow()
                 } else if let error = errorMessage {
                     Text(error)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .paletteListRow()
                     Button("Retry Browse Categories") {
                         Task { await loadCounts() }
                     }
+                    .paletteListRow()
                 } else {
                     BrowseCategoryRow(
                         title: "Authors",
@@ -65,6 +70,7 @@ struct BrowseView: View {
             .listStyle(.insetGrouped)
             .refreshable { await loadCounts() }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Browse")
             .navigationBarTitleDisplayMode(.large)
             .task {
@@ -132,7 +138,7 @@ private struct BrowseCategoryRow: View {
 
                     Text("\(count) \(title.lowercased())")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                 }
 
                 Spacer()
@@ -142,6 +148,7 @@ private struct BrowseCategoryRow: View {
         }
         .accessibilityLabel("\(title), \(count) \(title.lowercased())")
         .accessibilityHint("Tap to browse \(title.lowercased())")
+        .paletteListRow()
     }
 }
 
@@ -169,18 +176,19 @@ private struct RecentlyAddedView: View {
                 ProgressView("Loading books...")
             } else if let error = model.errorMessage {
                 Text(error)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                     .multilineTextAlignment(.center)
                 Button("Try Again") { Task { await model.retry() } }
             } else if model.books.isEmpty {
                 Text("No books in the catalog")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             } else if model.nextPage != nil {
                 Button("Load More Books") { Task { await model.loadMore() } }
             }
         }
         .padding(.horizontal)
         .miniPlayerInset()
+        .paletteScreen()
         .navigationTitle("Recently Added")
         .task {
             if model.books.isEmpty { await model.refresh() }

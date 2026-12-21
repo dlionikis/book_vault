@@ -33,7 +33,7 @@ struct SearchView: View {
                 HStack(spacing: 12) {
                     HStack {
                         Image(systemName: "magnifyingglass")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         TextField("Search audiobooks...", text: $searchText)
                             .textFieldStyle(.plain)
@@ -54,13 +54,13 @@ struct SearchView: View {
                                 clearSearch()
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             }
                             .accessibilityLabel("Clear search")
                         }
                     }
                     .padding(10)
-                    .background(Color(.systemGray6))
+                    .background(PaletteColor.surface)
                     .cornerRadius(10)
 
                     if isSearching {
@@ -93,7 +93,7 @@ struct SearchView: View {
 
                             Text(error)
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal)
 
@@ -116,6 +116,7 @@ struct SearchView: View {
                 }
             }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Search")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -198,7 +199,7 @@ struct SearchView: View {
 
                         Image(systemName: "chevron.right")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                     .padding(.horizontal)
                     .padding(.vertical, 8)
@@ -220,14 +221,14 @@ struct SearchView: View {
                 VStack(spacing: 16) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 48))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
 
                     Text("No Books Found")
                         .font(.headline)
 
                     Text("No results found for '\(searchText)'")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -236,7 +237,7 @@ struct SearchView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("\(results.pagination.total) results for '\(searchText)'")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .padding(.horizontal)
 
                     LazyVGrid(columns: columns, spacing: 20) {
@@ -270,7 +271,7 @@ struct SearchView: View {
         VStack(spacing: 20) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 60))
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
 
             VStack(spacing: 8) {
                 Text("Search Your Library")
@@ -279,7 +280,7 @@ struct SearchView: View {
 
                 Text("Find books by title, author, narrator, or series")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                     .multilineTextAlignment(.center)
             }
 
@@ -321,10 +322,10 @@ struct SearchView: View {
 
             Image(systemName: "chevron.right")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
         }
         .padding()
-        .background(Color(.systemGray6))
+        .background(PaletteColor.surface)
         .cornerRadius(10)
     }
 

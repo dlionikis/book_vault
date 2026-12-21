@@ -46,11 +46,11 @@ struct SeriesGridItem: View {
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .lineLimit(2)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
 
                 Text(bookCountLabel)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
             .padding(.top, 4)
         }
@@ -85,6 +85,7 @@ struct SeriesGridItem: View {
             }
             .padding()
         }
+        .paletteScreen()
         .navigationTitle("Catalog")
     }
 }

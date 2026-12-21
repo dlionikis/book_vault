@@ -51,12 +51,13 @@ struct DownloadsView: View {
 
                         Text("\(Int(storageManager.storageUsagePercentage * 100))% of limit used")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                     .padding(.vertical, 4)
                 } header: {
                     Text("Storage")
                 }
+                .paletteListRow()
 
                 // Active downloads section
                 if !downloadManager.activeDownloads.isEmpty {
@@ -67,6 +68,7 @@ struct DownloadsView: View {
                     } header: {
                         Text("Downloading")
                     }
+                    .paletteListRow()
                 }
 
                 // Downloaded books section
@@ -79,6 +81,7 @@ struct DownloadsView: View {
                     } header: {
                         Text("Downloaded Books (\(storageManager.downloads.count))")
                     }
+                    .paletteListRow()
                 } else if downloadManager.activeDownloads.isEmpty {
                     // Empty state
                     Section {
@@ -92,12 +95,13 @@ struct DownloadsView: View {
 
                             Text("Downloaded books will appear here for offline listening.")
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 40)
                     }
+                    .paletteListRow()
                 }
 
                 // Settings section
@@ -112,8 +116,10 @@ struct DownloadsView: View {
                         }
                     }
                 }
+                .paletteListRow()
             }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Downloads")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -171,7 +177,7 @@ struct StorageSummaryRow: View {
                 .frame(width: 24)
 
             Text(label)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
 
             Spacer()
 
@@ -213,7 +219,7 @@ struct ActiveDownloadRow: View {
                         .scaleEffect(0.8)
                     Text("Preparing...")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                 }
 
             case let .downloading(progress):
@@ -224,13 +230,13 @@ struct ActiveDownloadRow: View {
                     HStack {
                         Text(download.formattedProgress)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Spacer()
 
                         Text("\(Int(progress * 100))%")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                 }
 
@@ -245,13 +251,13 @@ struct ActiveDownloadRow: View {
                             .foregroundColor(palette.accent)
                         Text("Background download...")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Spacer()
 
                         Text("\(Int(lastProgress * 100))%")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                 }
 
@@ -308,21 +314,21 @@ struct DownloadedBookRow: View {
 
                 Text(download.author)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                     .lineLimit(1)
 
                 HStack {
                     Text(download.formattedSize)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
 
                     Text("•")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
 
                     Text(formatDate(download.downloadedAt))
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                 }
             }
 

@@ -42,7 +42,7 @@ struct LibraryView: View {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("Loading your library...")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.top, 100)
@@ -64,7 +64,7 @@ struct LibraryView: View {
                                 "Connect to the internet to load your library for the first time. Once loaded, it will be available offline."
                             )
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 32)
 
@@ -82,7 +82,7 @@ struct LibraryView: View {
                                         .frame(width: 8, height: 8)
                                     Text("Waiting for connection...")
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                         }
@@ -98,7 +98,7 @@ struct LibraryView: View {
                                 .font(.headline)
                             Text(error)
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                                 .multilineTextAlignment(.center)
                             Button("Try Again") {
                                 Task {
@@ -114,7 +114,7 @@ struct LibraryView: View {
                     VStack(spacing: 20) {
                         Image(systemName: "books.vertical")
                             .font(.system(size: 60))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Text("Your library is empty")
                             .font(.title2)
@@ -122,7 +122,7 @@ struct LibraryView: View {
 
                         Text("Browse the catalog to add books")
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 40)
 
@@ -159,10 +159,10 @@ struct LibraryView: View {
                                         Text("Cached")
                                             .font(.caption)
                                     }
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(Color(.secondarySystemBackground))
+                                    .background(PaletteColor.surface)
                                     .cornerRadius(8)
                                 }
                             }
@@ -183,6 +183,7 @@ struct LibraryView: View {
                 }
             }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Library")
             .refreshable {
                 // Only allow refresh when online

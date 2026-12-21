@@ -80,11 +80,11 @@ struct NowPlayingView: View {
                                         .lineLimit(2)
                                     Image(systemName: "chevron.right")
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                                 .padding(.horizontal)
                             }
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(PaletteColor.primaryText)
                             // Same propagation caveat as the sleep button
                             // below: without .combine this inherits
                             // nowPlaying.root and can't be queried by tests.
@@ -96,7 +96,7 @@ struct NowPlayingView: View {
                             if !book.authors.isEmpty {
                                 Text(book.authors.map(\.name).joined(separator: ", "))
                                     .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                                     .multilineTextAlignment(.center)
                                     .lineLimit(1)
                             }
@@ -245,7 +245,7 @@ struct NowPlayingView: View {
                                 .background(palette.accent.opacity(sleepTimer.isArmed ? 0.30 : 0.15))
                                 .cornerRadius(8)
                             }
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(PaletteColor.primaryText)
                             // Establish this as its own accessibility element
                             // before labelling it; without .combine the button
                             // inherits the container's identifier
@@ -280,7 +280,7 @@ struct NowPlayingView: View {
                                 .background(palette.accent.opacity(0.15))
                                 .cornerRadius(8)
                             }
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(PaletteColor.primaryText)
                             .accessibilityElement(children: .combine)
                             .accessibilityAddTraits(.isButton)
                             .accessibilityLabel("Playback speed, \(String(format: "%.2g", audioPlayer.playbackRate)) times")
@@ -298,16 +298,17 @@ struct NowPlayingView: View {
                         VStack(spacing: 16) {
                             Image(systemName: "music.note")
                                 .font(.system(size: 80))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                             Text("No audiobook selected")
                                 .font(.title3)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                         }
                         .frame(maxHeight: .infinity)
                     }
                 }
             }
         }
+        .paletteScreen()
         .navigationTitle("Now Playing")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier(A11y.NowPlaying.root)
@@ -453,7 +454,7 @@ struct NowPlayingView: View {
         HStack(spacing: 8) {
             Text(leading)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             remainingInBookLabel
@@ -461,7 +462,7 @@ struct NowPlayingView: View {
 
             Text(trailing)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 32)
@@ -472,7 +473,7 @@ struct NowPlayingView: View {
         if let remaining = remainingInBook {
             Text(Self.formatRemaining(remaining))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .monospacedDigit()
                 .lineLimit(1)
                 // Spells out what's counting down. VoiceOver reads this
@@ -623,21 +624,21 @@ struct PlaybackControlsView: View {
             Button(action: onSkipBackward) {
                 Image(systemName: "gobackward.30")
                     .font(.system(size: 32))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
             }
 
             // Play/Pause
             Button(action: onPlayPause) {
                 Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
                     .font(.system(size: 64))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
             }
 
             // Skip forward 30s
             Button(action: onSkipForward) {
                 Image(systemName: "goforward.30")
                     .font(.system(size: 32))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
             }
 
             // Next chapter (only show if chapters available)

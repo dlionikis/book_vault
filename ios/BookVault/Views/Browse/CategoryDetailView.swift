@@ -55,7 +55,7 @@ private struct CategoryHierarchySection: View {
                     if index > 0 {
                         Image(systemName: "chevron.right")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                             .accessibilityHidden(true)
                     }
 
@@ -96,7 +96,7 @@ private struct CategoryHierarchySection: View {
                     .buttonStyle(.plain)
                 }
             }
-            .background(Color(.secondarySystemGroupedBackground))
+            .background(PaletteColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .padding(.horizontal)
         }
@@ -139,7 +139,7 @@ private struct CategorySummaryRow: View {
 
                 Text(countLabel)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
 
             Spacer(minLength: 0)

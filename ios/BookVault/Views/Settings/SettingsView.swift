@@ -52,7 +52,7 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("App Icon")
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
 
                             HStack(spacing: 0) {
                                 ForEach(AppIconColor.allCases) { iconColor in
@@ -87,6 +87,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Choose your appearance, color palette, and app icon.")
                 }
+                .paletteListRow()
 
                 // Playback Section
                 Section {
@@ -95,13 +96,13 @@ struct SettingsView: View {
                     } label: {
                         HStack {
                             Text("Default Speed")
-                                .foregroundColor(.primary)
+                                .foregroundStyle(PaletteColor.primaryText)
                             Spacer()
                             Text(String(format: "%.2fx", playbackSettings.defaultPlaybackRate))
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                             Image(systemName: "chevron.right")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                         }
                     }
                     .accessibilityIdentifier(A11y.Settings.defaultSpeed)
@@ -110,6 +111,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("New audiobooks will start at this speed")
                 }
+                .paletteListRow()
 
                 // Security Section
                 if biometricManager.canUseBiometrics {
@@ -131,11 +133,12 @@ struct SettingsView: View {
                         if !biometricManager.isBiometricEnabled {
                             Text("Log in with your password to enable \(biometricManager.biometryName)")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                         }
                     } header: {
                         Text("Security")
                     }
+                    .paletteListRow()
                 }
 
                 // Account Section
@@ -143,7 +146,7 @@ struct SettingsView: View {
                     if let username = authManager.username {
                         HStack {
                             Text("Username")
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                             Spacer()
                             Text(username)
                         }
@@ -167,19 +170,21 @@ struct SettingsView: View {
                 } header: {
                     Text("Account")
                 }
+                .paletteListRow()
 
                 // About Section
                 Section {
                     HStack {
                         Text("Version")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                         Spacer()
                         Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                 } header: {
                     Text("About")
                 }
+                .paletteListRow()
 
                 // Storage Section
                 Section {
@@ -191,7 +196,7 @@ struct SettingsView: View {
                                     Text("Last Cached")
                                     Spacer()
                                     Text(cachedAt, style: .relative)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                             if let accessed = stats.lastAccessedAt {
@@ -199,21 +204,21 @@ struct SettingsView: View {
                                     Text("Last Accessed")
                                     Spacer()
                                     Text(accessed, style: .relative)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                             HStack {
                                 Text("Total Accesses")
                                 Spacer()
                                 Text("\(stats.totalAccessCount)")
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             }
                         } label: {
                             HStack {
                                 Label("Cover Images", systemImage: "photo.stack")
                                 Spacer()
                                 Text("\(stats.count) (\(formatBytes(stats.totalSize)))")
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             }
                         }
                     }
@@ -226,7 +231,7 @@ struct SettingsView: View {
                                     Text("Created")
                                     Spacer()
                                     Text(createdAt, style: .relative)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                             if let syncDate = stats.lastSyncDate {
@@ -234,7 +239,7 @@ struct SettingsView: View {
                                     Text("Last Synced")
                                     Spacer()
                                     Text(syncDate, style: .relative)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                             if let accessed = stats.lastAccessedAt {
@@ -242,14 +247,14 @@ struct SettingsView: View {
                                     Text("Last Accessed")
                                     Spacer()
                                     Text(accessed, style: .relative)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                             HStack {
                                 Text("Access Count")
                                 Spacer()
                                 Text("\(stats.accessCount)")
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             }
                         } label: {
                             HStack {
@@ -257,10 +262,10 @@ struct SettingsView: View {
                                 Spacer()
                                 if stats.bookCount > 0 {
                                     Text("\(stats.bookCount) books")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 } else {
                                     Text("Empty")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(PaletteColor.secondaryText)
                                 }
                             }
                         }
@@ -271,7 +276,7 @@ struct SettingsView: View {
                         Label("Downloaded Books", systemImage: "arrow.down.circle.fill")
                         Spacer()
                         Text("\(downloadedBooksCount) books (\(formatBytes(downloadedBooksSize)))")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
 
                     // Clear cache button
@@ -285,11 +290,13 @@ struct SettingsView: View {
                 } footer: {
                     Text("Cover images are cached locally for faster loading. Access counts show cache usage.")
                 }
+                .paletteListRow()
             }
             .onAppear {
                 refreshCacheStats()
             }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
             .confirmationDialog("Log Out", isPresented: $showingLogoutConfirmation) {

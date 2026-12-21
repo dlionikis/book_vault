@@ -74,6 +74,51 @@ extension EnvironmentValues {
     @Entry var bookPalette: AppPalette = .classic
 }
 
+/// Opaque colors keep the same palette on a full screen, in a sheet, and behind list rows.
+enum PaletteColor: ShapeStyle {
+    case canvas, surface, primaryText, secondaryText
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        let dark = environment.colorScheme == .dark
+        let accent = environment.bookPalette.accent.resolve(in: environment)
+        let neutral: Double
+        let accentWeight: Double
+        switch self {
+        case .canvas:
+            neutral = dark ? 0 : 1
+            accentWeight = dark ? 0.16 : 0.22
+        case .surface:
+            neutral = dark ? 0 : 1
+            accentWeight = dark ? 0.24 : 0.07
+        case .primaryText:
+            neutral = dark ? 1 : 0
+            accentWeight = dark ? 0.45 : 0.60
+        case .secondaryText:
+            neutral = dark ? 0.60 : 0.31
+            accentWeight = 0.50
+        }
+
+        func mix(_ channel: Float) -> Double {
+            neutral + (Double(channel) - neutral) * accentWeight
+        }
+        return Color(.sRGB, red: mix(accent.red), green: mix(accent.green), blue: mix(accent.blue))
+    }
+}
+
+extension View {
+    /// Apply inside the navigation stack so its native background cannot cover the palette.
+    func paletteScreen() -> some View {
+        scrollContentBackground(.hidden)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(PaletteColor.primaryText, PaletteColor.secondaryText)
+            .background(PaletteColor.canvas)
+    }
+
+    func paletteListRow() -> some View {
+        listRowBackground(Rectangle().fill(PaletteColor.surface))
+    }
+}
+
 // MARK: - ThemeManager
 
 /// Manages app theme preferences

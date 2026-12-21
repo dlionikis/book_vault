@@ -12,7 +12,7 @@ Extend the appearance settings with selectable palettes that work with System, L
 
 ## Palette choices
 
-Settings → Appearance offers the following accent colors. Links, progress fills, and selected controls use the palette. The Now Playing background blends the accent with its companion color. Errors, warnings, and completion indicators keep their semantic colors.
+Settings → Appearance offers the following palettes. Each colors screen backgrounds, list rows, cards, and primary and secondary text. Links, progress fills, and selected controls use the accent. Now Playing layers its gradient over the palette background. Errors, warnings, and completion indicators keep their semantic colors.
 
 | Palette                | Light accent | Dark accent | Player gradient companion |
 | ---------------------- | ------------ | ----------- | ------------------------- |
@@ -44,6 +44,8 @@ The local `selectedPalette` preference is independent of the existing `selectedT
 - The contrast tests cover accent text on system and grouped backgrounds, text on filled controls (4.5:1 minimum), and playback progress against its cover-art track (3:1 minimum) in light and dark appearances.
 - Five `PaletteUITests` passed. They select Copper in offline Settings, check the rendered speed-sheet button immediately, and confirm both preferences after relaunch. Separate tests sample the real button colors on the Forest and Plum speed sheets and the offline Forest book detail.
 - Reviewed eight simulator screenshots attached by the UI tests, covering Copper Settings and the Browse tab, Forest Library and book detail, and the player and speed sheet in both light and dark appearances. The Browse fixture shows the retry state for category counts because it has no backend credentials.
+- The screen background, row background, and text colors adapt to light and dark appearance. A contrast test checks primary text, secondary text, and the accent on both surfaces for every palette (4.5:1 minimum).
+- Simulator screenshot checks measure the Copper background and rows in Settings immediately after selection, Copper text and surfaces in Browse, and the Forest background in offline Library.
 
 ## Backward compatibility
 
