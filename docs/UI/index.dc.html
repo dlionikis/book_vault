@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/broadsheet-58de7594-ab32-4307-b869-fe24354b15ca/styles.css">
+<script src="_ds/broadsheet-58de7594-ab32-4307-b869-fe24354b15ca/_ds_bundle.js"></script>
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);}
+a{color:var(--color-accent);} a:hover{color:var(--color-accent-600);}
+</style>
+</helmet>
+<div style="max-width:880px;padding:80px 48px 120px;font-family:var(--font-body);display:flex;flex-direction:column;gap:var(--space-8);">
+  <div style="display:flex;flex-direction:column;gap:var(--space-3);">
+    <div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Book Vault · UI documentation · September 2026</div>
+    <h1 style="margin:0;font-family:var(--font-heading);font-size:48px;line-height:1.05;font-weight:600;">Current flows, rebuilt from the repository</h1>
+    <p style="margin:0;font-size:18px;line-height:1.5;color:var(--color-neutral-700);max-width:60ch;">Two canvases, one per platform. Every screen was reconstructed from the source in <em>app/</em>, <em>components/</em> and <em>ios/BookVault/Views</em>, not from memory or screenshots. Both canvases have a dark-mode tweak and an annotations toggle.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-6);">
+    <a href="Web%20Flows.dc.html" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:var(--space-2);">
+      <span style="font-family:var(--font-heading);font-size:28px;font-weight:600;color:var(--color-accent-700);">Web →</span>
+      <span style="font-size:15px;line-height:1.5;color:var(--color-neutral-700);">Sign in · Home/Catalog (Books + Series) · Browse · Book detail → Player · Library · Search · Settings. 17 screens at 1280px.</span>
+    </a>
+    <a href="iOS%20Flows.dc.html" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:var(--space-2);">
+      <span style="font-family:var(--font-heading);font-size:28px;font-weight:600;color:var(--color-accent-700);">iOS →</span>
+      <span style="font-size:15px;line-height:1.5;color:var(--color-neutral-700);">Login → Catalog · Book detail → Now Playing → Chapters · Browse · Library · Search · Downloads · Settings. 15 screens on a 393×852 frame.</span>
+    </a>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:var(--space-3);max-width:60ch;">
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:24px;font-weight:600;">Things the source made visible</h2>
+    <ul style="margin:0;padding-left:1.2em;font-size:16px;line-height:1.6;color:var(--color-neutral-800);display:flex;flex-direction:column;gap:6px;">
+      <li>iOS declares seven tabs; the system shows four plus “More”, so Downloads, Restores and Settings sit one level deep.</li>
+      <li>The web book detail metadata grid (Length, Release Date, Publisher, ASIN) has no dark-mode colors, so it prints dark text on a dark card.</li>
+      <li>Web chapter rows and the Settings theme buttons also lack dark variants.</li>
+      <li>Web and iOS disagree on skip lengths (15s/30s vs 30s/30s) and on where series browsing lives (a Browse button vs. the Catalog toggle).</li>
+      <li>On iOS, Play and Download only appear once a book is in the library; on the web, Play is always available.</li>
+    </ul>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

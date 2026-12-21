@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/broadsheet-58de7594-ab32-4307-b869-fe24354b15ca/styles.css">
+<script src="_ds/broadsheet-58de7594-ab32-4307-b869-fe24354b15ca/_ds_bundle.js"></script>
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);}
+a{color:var(--color-accent);} a:hover{color:var(--color-accent-600);}
+/* iOS system palette, light + dark (SwiftUI semantic colors used by the app) */
+.ios{--bg:#fff;--gbg:#f2f2f7;--cell:#fff;--g6:#f2f2f7;--lbl:#000;--sec:rgba(60,60,67,.6);--ter:rgba(60,60,67,.3);--sep:rgba(60,60,67,.29);--blue:#007aff;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--bar:rgba(249,249,249,.94);--gray:#8e8e93;--grayfill:rgba(142,142,147,.2);--grayfill1:rgba(142,142,147,.1);--bluefill:rgba(0,122,255,.1);--bluefill15:rgba(0,122,255,.15);--field:#fff;--fieldbd:rgba(60,60,67,.3);}
+.ios.dark{--bg:#000;--gbg:#000;--cell:#1c1c1e;--g6:#1c1c1e;--lbl:#fff;--sec:rgba(235,235,245,.6);--ter:rgba(235,235,245,.3);--sep:rgba(84,84,88,.6);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--bar:rgba(29,29,31,.94);--gray:#8e8e93;--grayfill:rgba(142,142,147,.24);--grayfill1:rgba(142,142,147,.12);--bluefill:rgba(10,132,255,.15);--bluefill15:rgba(10,132,255,.2);--field:#1c1c1e;--fieldbd:rgba(84,84,88,.6);}
+</style>
+</helmet>
+
+<div class="ios {{ themeClass }}" style="padding:64px 72px 120px;display:flex;flex-direction:column;gap:96px;font-family:var(--font-body);">
+
+<header style="max-width:900px;display:flex;flex-direction:column;gap:var(--space-3);">
+  <div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Book Vault · iOS · Current UI</div>
+  <h1 style="margin:0;font-family:var(--font-heading);font-size:44px;line-height:1.1;font-weight:600;">iOS flows, rebuilt from SwiftUI source</h1>
+  <p style="margin:0;font-size:17px;line-height:1.5;color:var(--color-neutral-700);max-width:64ch;">Each screen is recreated from <em>ios/BookVault/Views</em> and <em>Components</em>, on a 393×852 frame. SF Symbols are approximated. Content is placeholder. Tweaks: dark mode, annotations.</p>
+  <p style="margin:0;font-size:15px;line-height:1.5;color:var(--color-accent-2-700);max-width:64ch;">Note: ContentView declares seven tabs. iOS shows the first four plus “More”, so Downloads, Restores and Settings are reached through the More list. That is drawn as shipped below.</p>
+</header>
+
+<!-- ============ FLOW 1 · LOGIN → CATALOG ============ -->
+<section data-screen-label="iOS Login" style="display:flex;flex-direction:column;gap:var(--space-6);">
+  <div style="display:flex;align-items:baseline;gap:var(--space-4);">
+    <span style="font-family:var(--font-heading);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Flow 01</span>
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:28px;font-weight:600;">Login → Catalog</h2>
+    <span style="font-size:14px;color:var(--color-neutral-600);">LoginView.swift · ContentView.swift · CatalogView.swift · MiniPlayerView.swift</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:40px;">
+
+    <!-- Login -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Login</strong><span style="font-size:13px;color:var(--color-neutral-600);">Face ID not yet enrolled</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;gap:20px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:40px;">
+            <svg width="66" height="60" viewBox="0 0 22 20" fill="var(--blue)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg>
+            <div style="font-size:34px;line-height:41px;font-weight:700;">BookVault</div>
+            <div style="font-size:15px;line-height:20px;color:var(--sec);">Your Personal Audiobook Library</div>
+          </div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:16px;">
+            <div style="padding:7px 8px;border:1px solid var(--fieldbd);border-radius:5px;background:var(--field);font-size:17px;line-height:22px;">reader</div>
+            <div style="padding:7px 8px;border:1px solid var(--fieldbd);border-radius:5px;background:var(--field);font-size:17px;line-height:22px;letter-spacing:2px;">•••••••••</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M4 16v2a2 2 0 002 2h2M16 20h2a2 2 0 002-2v-2M9 9v1M15 9v1M12 9v4h-1M9 15c1.5 1.3 4.5 1.3 6 0"/></svg>Enable Face ID</div>
+              <div style="width:51px;height:31px;border-radius:16px;background:var(--grayfill);position:relative;"><div style="position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);"></div></div>
+            </div>
+            <div style="margin-top:8px;width:100%;padding:7px 0;box-sizing:border-box;text-align:center;background:var(--blue);color:#fff;border-radius:8px;font-size:17px;line-height:22px;font-weight:600;">Log In</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">Log In → JWT stored in Keychain → TabView</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Catalog Books -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Catalog · Books</strong><span style="font-size:13px;color:var(--color-neutral-600);">mini player auto-loads most recent book</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:180px;height:32px;background:var(--grayfill);border-radius:9px;padding:2px;box-sizing:border-box;display:flex;font-size:13px;font-weight:500;"><span style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--cell);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);">Books</span><span style="flex:1;display:flex;align-items:center;justify-content:center;">Series</span></div>
+          </div>
+          <div style="padding:8px 16px 0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Catalog</div>
+          <div style="padding:16px 16px 0;">
+            <div style="font-size:22px;line-height:28px;font-weight:700;margin-bottom:12px;">All Books</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;">
+              <sc-for list="{{ books }}" as="b" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;">
+                  <div style="position:relative;height:200px;border-radius:8px;background:{{ b.color }};box-shadow:0 0 8px rgba(0,0,0,.33);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                    <svg width="44" height="40" viewBox="0 0 22 20" fill="rgba(255,255,255,.7)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg>
+                    <sc-if value="{{ b.hasProgress }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.3);"><div style="height:4px;background:var(--blue);width:{{ b.pctW }};"></div></div></sc-if>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px;">
+                    <div style="font-size:15px;line-height:20px;font-weight:500;">{{ b.title }}</div>
+                    <div style="font-size:12px;line-height:16px;color:var(--sec);">{{ b.author }}</div>
+                    <div style="font-size:11px;line-height:13px;color:var(--sec);">{{ b.runtime }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <!-- mini player -->
+          <div style="position:absolute;left:0;right:0;bottom:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;align-items:center;gap:12px;padding:8px 16px;">
+            <div style="width:40px;height:40px;border-radius:4px;background:{{ cont.color }};flex:none;"></div>
+            <div style="flex:1;min-width:0;"><div style="font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ cont.title }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ cont.author }}</div></div>
+            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor"><path d="M2 1.5l16 9.5-16 9.5z"/></svg></div>
+          </div>
+          <!-- tab bar -->
+          <div style="position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;justify-content:space-around;padding:7px 8px 0;box-sizing:border-box;">
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Catalog</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Browse</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Search</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Library</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">More</span></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">segmented “Series” (UserDefaults)</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Catalog Series -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Catalog · Series</strong><span style="font-size:13px;color:var(--color-neutral-600);">SeriesGridItem + standalone BookGridItem</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:180px;height:32px;background:var(--grayfill);border-radius:9px;padding:2px;box-sizing:border-box;display:flex;font-size:13px;font-weight:500;"><span style="flex:1;display:flex;align-items:center;justify-content:center;">Books</span><span style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--cell);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);">Series</span></div>
+          </div>
+          <div style="padding:8px 16px 0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Catalog</div>
+          <div style="padding:16px 16px 0;">
+            <div style="font-size:22px;line-height:28px;font-weight:700;margin-bottom:12px;">All Books</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;">
+              <sc-for list="{{ seriesItems }}" as="s" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;">
+                  <div style="height:200px;border-radius:8px;background:{{ s.color }};box-shadow:0 0 8px rgba(0,0,0,.33);display:flex;align-items:center;justify-content:center;"><svg width="44" height="40" viewBox="0 0 22 20" fill="rgba(255,255,255,.7)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg></div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px;">
+                    <div style="font-size:15px;line-height:20px;font-weight:500;">{{ s.title }}</div>
+                    <div style="font-size:12px;line-height:16px;color:var(--sec);">{{ s.sub }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;align-items:center;gap:12px;padding:8px 16px;">
+            <div style="width:40px;height:40px;border-radius:4px;background:{{ cont.color }};flex:none;"></div>
+            <div style="flex:1;min-width:0;"><div style="font-size:15px;line-height:20px;font-weight:600;">{{ cont.title }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ cont.author }}</div></div>
+            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor"><path d="M2 1.5l16 9.5-16 9.5z"/></svg></div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;justify-content:space-around;padding:7px 8px 0;box-sizing:border-box;">
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Catalog</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Browse</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Search</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Library</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">More</span></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW 2 · BOOK DETAIL → NOW PLAYING ============ -->
+<section data-screen-label="iOS Book detail and player" style="display:flex;flex-direction:column;gap:var(--space-6);">
+  <div style="display:flex;align-items:baseline;gap:var(--space-4);">
+    <span style="font-family:var(--font-heading);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Flow 02</span>
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:28px;font-weight:600;">Book detail → Now Playing</h2>
+    <span style="font-size:14px;color:var(--color-neutral-600);">BookDetailView.swift · NowPlayingView.swift · ChapterListView.swift</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:40px;">
+
+    <!-- Detail not in library -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Book detail · not in library</strong><span style="font-size:13px;color:var(--color-neutral-600);">Play/Download hidden until added</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;padding-left:8px;color:var(--blue);font-size:17px;gap:4px;"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>Catalog</div>
+          <div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:20px;">
+            <div style="display:flex;justify-content:center;"><div style="width:200px;height:300px;border-radius:12px;background:{{ detail.color }};box-shadow:0 0 16px rgba(0,0,0,.33);display:flex;align-items:center;justify-content:center;"><svg width="66" height="60" viewBox="0 0 22 20" fill="rgba(255,255,255,.7)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg></div></div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="font-size:28px;line-height:34px;font-weight:700;">{{ detail.title }}</div>
+              <div style="font-size:17px;line-height:22px;display:flex;gap:4px;"><span style="color:var(--sec);">By</span><span style="color:var(--blue);font-weight:500;">{{ detail.author }}</span></div>
+              <div style="font-size:15px;line-height:20px;display:flex;gap:4px;"><span style="color:var(--sec);">Narrated by</span><span style="color:var(--blue);">{{ detail.narrator }}</span></div>
+              <div style="height:.5px;background:var(--sep);"></div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;gap:12px;align-items:center;"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);">Release Date</div><div style="font-size:15px;line-height:20px;">Mar 12, 2024</div></div></div>
+                <div style="display:flex;gap:12px;align-items:center;"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);">Runtime</div><div style="font-size:15px;line-height:20px;">11 hours 42 min</div></div></div>
+                <div style="display:flex;gap:12px;align-items:center;"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8"><path d="M3 21V5l7-2v18M10 21h11V9l-11-3M6 8h1M6 12h1M6 16h1M14 12h1M17 12h1M14 16h1M17 16h1"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);">Publisher</div><div style="font-size:15px;line-height:20px;">Harbor Lane Audio</div></div></div>
+                <div style="display:flex;gap:12px;align-items:center;"><svg width="24" height="22" viewBox="0 0 22 20" fill="none" stroke="var(--blue)" stroke-width="1.6"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);">Series</div><div style="font-size:15px;line-height:20px;color:var(--blue);">Hollow Coast #1</div></div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start;"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8"><path d="M3 4h8l10 10-7 7L4 11V4z"/><circle cx="8" cy="8" r="1.5" fill="var(--blue)"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);margin-bottom:6px;">Categories</div><div style="display:flex;gap:6px;align-items:center;font-size:12px;line-height:16px;"><span style="padding:4px 10px;border-radius:9999px;background:var(--bluefill);color:var(--blue);">Sci-Fi &amp; Fantasy</span><span style="padding:4px 10px;border-radius:9999px;background:var(--bluefill);color:var(--blue);">Fantasy</span><span style="padding:4px 10px;border-radius:9999px;background:var(--bluefill);color:var(--blue);">Epic</span></div></div></div>
+              </div>
+              <div style="height:.5px;background:var(--sep);"></div>
+              <div style="display:flex;flex-direction:column;gap:8px;"><div style="font-size:17px;line-height:22px;font-weight:600;">Description</div><p style="margin:0;font-size:17px;line-height:22px;color:var(--sec);">When the last lighthouse on the Hollow Coast goes dark, its keeper’s daughter must cross a drowned country to relight it.</p></div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:var(--blue);color:#fff;border-radius:12px;font-size:17px;line-height:22px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>Add to Library</div>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">Add to Library → confirmationDialog (series) → added</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Detail in library, scrolled to actions -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Book detail · in library</strong><span style="font-size:13px;color:var(--color-neutral-600);">scrolled to actions: Play, Download, In Library</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;padding-left:8px;color:var(--blue);font-size:17px;gap:4px;background:var(--bar);border-bottom:.5px solid var(--sep);"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>Catalog</div>
+          <div style="padding:0 16px;display:flex;flex-direction:column;gap:16px;margin-top:-40px;">
+            <div style="display:flex;gap:12px;align-items:center;"><svg width="24" height="22" viewBox="0 0 22 20" fill="none" stroke="var(--blue)" stroke-width="1.6"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);">Series</div><div style="font-size:15px;line-height:20px;color:var(--blue);">Hollow Coast #1</div></div></div>
+            <div style="display:flex;gap:12px;align-items:flex-start;"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8"><path d="M3 4h8l10 10-7 7L4 11V4z"/><circle cx="8" cy="8" r="1.5" fill="var(--blue)"/></svg><div><div style="font-size:12px;line-height:16px;color:var(--sec);margin-bottom:6px;">Categories</div><div style="display:flex;gap:6px;align-items:center;font-size:12px;line-height:16px;"><span style="padding:4px 10px;border-radius:9999px;background:var(--bluefill);color:var(--blue);">Sci-Fi &amp; Fantasy</span><span style="padding:4px 10px;border-radius:9999px;background:var(--bluefill);color:var(--blue);">Fantasy</span><span style="padding:4px 10px;border-radius:9999px;background:var(--bluefill);color:var(--blue);">Epic</span></div></div></div>
+            <div style="height:.5px;background:var(--sep);"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;"><div style="font-size:17px;line-height:22px;font-weight:600;">Description</div><p style="margin:0;font-size:17px;line-height:22px;color:var(--sec);">When the last lighthouse on the Hollow Coast goes dark, its keeper’s daughter must cross a drowned country to relight it. A slow, salt-stained fantasy about the stories towns tell to keep the sea at bay, and the people who have to live inside them.</p></div>
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:var(--blue);color:#fff;border-radius:12px;font-size:17px;line-height:22px;"><svg width="16" height="18" viewBox="0 0 20 22" fill="currentColor"><path d="M2 1.5l16 9.5-16 9.5z"/></svg>Play Audiobook</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:var(--grayfill);border-radius:12px;font-size:17px;line-height:22px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v9M8.5 12.5L12 16l3.5-3.5"/></svg>Download for Offline</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:var(--green);color:#fff;border-radius:12px;font-size:17px;line-height:22px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>In Library</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">Play Audiobook → sheet</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Now Playing -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Now Playing</strong><span style="font-size:13px;color:var(--color-neutral-600);">sheet, chapter-scoped scrubber, sleep + speed pills</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,122,255,.3),rgba(175,82,222,.3));"></div>
+          <div style="position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:8px;box-sizing:border-box;">
+            <div style="width:36px;height:5px;border-radius:3px;background:var(--ter);margin-bottom:38px;"></div>
+            <div style="width:239px;height:358px;border-radius:16px;background:{{ detail.color }};box-shadow:0 10px 40px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;"><svg width="80" height="72" viewBox="0 0 22 20" fill="rgba(255,255,255,.7)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg></div>
+            <div style="margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="display:flex;align-items:center;gap:4px;font-size:20px;line-height:25px;font-weight:700;">{{ detail.title }}<svg width="8" height="12" viewBox="0 0 8 14" fill="none" stroke="var(--sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+              <div style="font-size:15px;line-height:20px;color:var(--sec);">{{ detail.author }}</div>
+            </div>
+            <div style="flex:1;"></div>
+            <div style="width:100%;padding:0 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--sec);padding-bottom:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h7v18H6a2 2 0 01-2-2V3zm9 0h7v16a2 2 0 01-2 2h-5V3z"/></svg><span>Lamp Oil and Salt</span><span style="flex:1;"></span><span style="font-size:11px;">Chapter 3</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div style="height:20px;display:flex;align-items:center;position:relative;"><div style="width:100%;height:6px;border-radius:3px;background:var(--grayfill);"></div><div style="position:absolute;left:0;width:38%;height:6px;border-radius:3px;background:var(--blue);"></div><div style="position:absolute;left:calc(38% - 10px);width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.3);"></div></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--sec);font-variant-numeric:tabular-nums;"><span style="flex:1;">28:14</span><span>6h 47m left</span><span style="flex:1;text-align:right;">1:14:22</span></div>
+            </div>
+            <div style="height:128px;display:flex;align-items:center;justify-content:center;gap:20px;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h2v16H4zM20 4v16L7 12z"/></svg>
+              <div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8H9"/><path d="M11 1.5L8.5 4 11 6.5"/></svg><span style="position:absolute;font-size:9px;font-weight:700;top:14px;">30</span></div>
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="currentColor"><circle cx="32" cy="32" r="32"/><rect x="21" y="20" width="8" height="24" rx="2" fill="var(--bg)"/><rect x="35" y="20" width="8" height="24" rx="2" fill="var(--bg)"/></svg>
+              <div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 10-8-8h3"/><path d="M13 1.5L15.5 4 13 6.5"/></svg><span style="position:absolute;font-size:9px;font-weight:700;top:14px;">30</span></div>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M18 4h2v16h-2zM4 4v16l13-8z"/></svg>
+            </div>
+            <div style="width:100%;padding:8px 32px 0;box-sizing:border-box;display:flex;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;background:var(--bluefill15);font-size:15px;line-height:20px;font-weight:600;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3a8 8 0 107 11 7 7 0 01-7-11z"/><path d="M17 3h4l-4 4h4"/></svg>Sleep</div>
+              <div style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;background:var(--bluefill15);font-size:15px;line-height:20px;font-weight:600;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a9 9 0 0116 0"/><path d="M12 16l4-6"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg><span style="min-width:32px;">1.25x</span></div>
+            </div>
+            <div style="height:34px;"></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">tap chapter row</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Chapters sheet -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Chapters</strong><span style="font-size:13px;color:var(--color-neutral-600);">sheet over Now Playing, scrolled to current</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;line-height:22px;font-weight:600;">Chapters<svg style="position:absolute;right:16px;" width="24" height="24" viewBox="0 0 24 24" fill="var(--gray)"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+          <div style="padding:8px 16px;display:flex;flex-direction:column;gap:8px;">
+            <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="6">
+              <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:12px;background:{{ c.bg }};border:2px solid {{ c.border }};">
+                <span style="min-width:32px;box-sizing:border-box;padding:4px 8px;border-radius:9999px;background:{{ c.numBg }};color:{{ c.numColor }};font-size:11px;line-height:13px;font-weight:600;text-align:center;">{{ c.n }}</span>
+                <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;color:{{ c.titleColor }};font-weight:{{ c.weight }};">{{ c.title }}<sc-if value="{{ c.current }}" hint-placeholder-val="{{ false }}"><svg width="14" height="12" viewBox="0 0 24 20" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><path d="M2 10v0M6 6v8M10 2v16M14 5v10M18 8v4M22 10v0"/></svg></sc-if></div>
+                  <div style="font-size:12px;line-height:16px;color:var(--sec);">Start: {{ c.start }} • {{ c.dur }}</div>
+                </div>
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="var(--ter)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:6px;"><path d="M1 1l6 6-6 6"/></svg>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW 3 · BROWSE ============ -->
+<section data-screen-label="iOS Browse" style="display:flex;flex-direction:column;gap:var(--space-6);">
+  <div style="display:flex;align-items:baseline;gap:var(--space-4);">
+    <span style="font-family:var(--font-heading);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Flow 03</span>
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:28px;font-weight:600;">Browse</h2>
+    <span style="font-size:14px;color:var(--color-neutral-600);">BrowseView.swift · BrowseListView.swift — series browsing lives on the Catalog toggle, not here</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:40px;">
+
+    <!-- Browse -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Browse</strong><span style="font-size:13px;color:var(--color-neutral-600);">insetGrouped list, counts from first page</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--gbg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;"></div>
+          <div style="padding:0 16px 8px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Browse</div>
+          <div style="margin:20px 16px 0;background:var(--cell);border-radius:10px;overflow:hidden;">
+            <sc-for list="{{ browseRows }}" as="r" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:16px;padding:8px 16px;min-height:60px;position:relative;">
+                <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--blue);"><sc-if value="{{ r.isAuthors }}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0117 0z"/></svg></sc-if><sc-if value="{{ r.isNarrators }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0h-2a5 5 0 01-10 0zM11 18h2v3h3v1H8v-1h3z"/></svg></sc-if><sc-if value="{{ r.isCategories }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5l9.5 9.5-8.5 8.5L3 11.5V3zm4.5 3a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></sc-if></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:4px;"><div style="font-size:17px;line-height:22px;font-weight:600;">{{ r.title }}</div><div style="font-size:15px;line-height:20px;color:var(--sec);">{{ r.count }}</div></div>
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="var(--ter)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>
+                <sc-if value="{{ r.sep }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:76px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;align-items:center;gap:12px;padding:8px 16px;">
+            <div style="width:40px;height:40px;border-radius:4px;background:{{ cont.color }};flex:none;"></div>
+            <div style="flex:1;min-width:0;"><div style="font-size:15px;line-height:20px;font-weight:600;">{{ cont.title }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ cont.author }}</div></div>
+            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor"><path d="M2 1.5l16 9.5-16 9.5z"/></svg></div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;justify-content:space-around;padding:7px 8px 0;box-sizing:border-box;">
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Catalog</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Browse</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Search</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Library</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">More</span></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">Authors</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Authors list -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Authors</strong><span style="font-size:13px;color:var(--color-neutral-600);">BrowseListView: searchable, grouped by initial · narrators/categories identical</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--gbg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;padding-left:8px;color:var(--blue);font-size:17px;gap:4px;"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>Browse</div>
+          <div style="padding:0 16px 8px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Authors</div>
+          <div style="margin:0 16px;height:36px;border-radius:10px;background:var(--grayfill);display:flex;align-items:center;gap:6px;padding:0 8px;color:var(--sec);font-size:17px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>Search authors</div>
+          <sc-for list="{{ authorSections }}" as="sec" hint-placeholder-count="3">
+            <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">{{ sec.letter }}</div>
+            <div style="margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden;">
+              <sc-for list="{{ sec.items }}" as="a" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:12px;padding:8px 16px;position:relative;">
+                  <div style="width:32px;height:32px;border-radius:50%;background:var(--bluefill);display:flex;align-items:center;justify-content:center;color:var(--blue);"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0117 0z"/></svg></div>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:4px;"><div style="font-size:17px;line-height:22px;font-weight:500;">{{ a.name }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ a.count }}</div></div>
+                  <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="var(--ter)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>
+                  <sc-if value="{{ a.sep }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:60px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW 4 · LIBRARY ============ -->
+<section data-screen-label="iOS Library" style="display:flex;flex-direction:column;gap:var(--space-6);">
+  <div style="display:flex;align-items:baseline;gap:var(--space-4);">
+    <span style="font-family:var(--font-heading);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Flow 04</span>
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:28px;font-weight:600;">Library</h2>
+    <span style="font-size:14px;color:var(--color-neutral-600);">LibraryView.swift · same grid as Catalog, cached indicator when offline</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:40px;">
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Library · Books</strong><span style="font-size:13px;color:var(--color-neutral-600);">progress bars + Completed badge on covers</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:180px;height:32px;background:var(--grayfill);border-radius:9px;padding:2px;box-sizing:border-box;display:flex;font-size:13px;font-weight:500;"><span style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--cell);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);">Books</span><span style="flex:1;display:flex;align-items:center;justify-content:center;">Series</span></div>
+          </div>
+          <div style="padding:8px 16px 0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Library</div>
+          <div style="padding:16px 16px 0;">
+            <div style="font-size:22px;line-height:28px;font-weight:700;margin-bottom:12px;">My Library</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;">
+              <sc-for list="{{ libraryBooks }}" as="b" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;">
+                  <div style="position:relative;height:200px;border-radius:8px;background:{{ b.color }};box-shadow:0 0 8px rgba(0,0,0,.33);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                    <svg width="44" height="40" viewBox="0 0 22 20" fill="rgba(255,255,255,.7)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg>
+                    <div style="position:absolute;left:0;right:0;bottom:0;"><div style="height:4px;background:rgba(0,0,0,.3);"><div style="height:4px;background:var(--blue);width:{{ b.pctW }};"></div></div><sc-if value="{{ b.finished }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:flex-end;"><span style="display:flex;align-items:center;gap:4px;padding:4px 8px;background:var(--green);color:#fff;font-size:11px;line-height:13px;font-weight:500;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Completed</span></div></sc-if></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px;">
+                    <div style="font-size:15px;line-height:20px;font-weight:500;">{{ b.title }}</div>
+                    <div style="font-size:12px;line-height:16px;color:var(--sec);">{{ b.author }}</div>
+                    <div style="font-size:11px;line-height:13px;color:var(--sec);">{{ b.runtime }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;align-items:center;gap:12px;padding:8px 16px;">
+            <div style="width:40px;height:40px;border-radius:4px;background:{{ cont.color }};flex:none;"></div>
+            <div style="flex:1;min-width:0;"><div style="font-size:15px;line-height:20px;font-weight:600;">{{ cont.title }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ cont.author }}</div></div>
+            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><rect x="1" y="1" width="5.5" height="18" rx="1.2"/><rect x="11.5" y="1" width="5.5" height="18" rx="1.2"/></svg></div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;justify-content:space-around;padding:7px 8px 0;box-sizing:border-box;">
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Catalog</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Browse</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Search</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Library</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">More</span></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Library · empty</strong><span style="font-size:13px;color:var(--color-neutral-600);">"Browse Catalog" switches tab</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:180px;height:32px;background:var(--grayfill);border-radius:9px;padding:2px;box-sizing:border-box;display:flex;font-size:13px;font-weight:500;"><span style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--cell);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);">Books</span><span style="flex:1;display:flex;align-items:center;justify-content:center;">Series</span></div>
+          </div>
+          <div style="padding:8px 16px 0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Library</div>
+          <div style="padding:60px 40px 0;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;">
+            <svg width="66" height="60" viewBox="0 0 22 20" fill="none" stroke="var(--sec)" stroke-width="1.4"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg>
+            <div style="font-size:22px;line-height:28px;font-weight:600;">Your library is empty</div>
+            <div style="font-size:15px;line-height:20px;color:var(--sec);">Browse the catalog to add books</div>
+            <div style="margin-top:8px;padding:12px 24px;background:var(--blue);color:#fff;border-radius:10px;font-size:17px;line-height:22px;font-weight:600;">Browse Catalog</div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;justify-content:space-around;padding:7px 8px 0;box-sizing:border-box;">
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Catalog</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Browse</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Search</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Library</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">More</span></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW 5 · SEARCH ============ -->
+<section data-screen-label="iOS Search" style="display:flex;flex-direction:column;gap:var(--space-6);">
+  <div style="display:flex;align-items:baseline;gap:var(--space-4);">
+    <span style="font-family:var(--font-heading);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Flow 05</span>
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:28px;font-weight:600;">Search</h2>
+    <span style="font-size:14px;color:var(--color-neutral-600);">SearchView.swift · custom field, auto-focus on appear, suggestions while typing</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:40px;">
+
+    <!-- Search empty -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Search · empty</strong><span style="font-size:13px;color:var(--color-neutral-600);">keyboard up on appear</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" keyboard="{{ true }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:22px;font-weight:600;">Search</div>
+          <div style="padding:16px;"><div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--g6);border-radius:10px;font-size:17px;line-height:22px;color:var(--sec);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>Search audiobooks...</div></div>
+          <div style="height:.5px;background:var(--sep);"></div>
+          <div style="padding:60px 40px 0;display:flex;flex-direction:column;align-items:center;gap:20px;">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--sec)" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+            <div style="text-align:center;display:flex;flex-direction:column;gap:8px;"><div style="font-size:22px;line-height:28px;font-weight:600;">Search Your Library</div><div style="font-size:15px;line-height:20px;color:var(--sec);">Find books by title, author, narrator, or series</div></div>
+            <div style="width:100%;height:.5px;background:var(--sep);"></div>
+            <div style="width:100%;display:flex;flex-direction:column;gap:12px;"><div style="font-size:17px;line-height:22px;font-weight:600;">Browse by category:</div>
+              <div style="display:flex;align-items:center;gap:8px;padding:16px;background:var(--g6);border-radius:10px;font-size:17px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--blue)"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0117 0z"/></svg><span style="flex:1;">Authors</span><svg width="7" height="12" viewBox="0 0 8 14" fill="none" stroke="var(--sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:16px;background:var(--g6);border-radius:10px;font-size:17px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--blue)"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0h-2a5 5 0 01-10 0zM11 18h2v3h3v1H8v-1h3z"/></svg><span style="flex:1;">Narrators</span><svg width="7" height="12" viewBox="0 0 8 14" fill="none" stroke="var(--sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">typing → debounced suggestions</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Suggestions -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Search · suggestions</strong><span style="font-size:13px;color:var(--color-neutral-600);">Books / Authors / Narrators sections</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" keyboard="{{ true }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:22px;font-weight:600;">Search</div>
+          <div style="padding:16px;display:flex;align-items:center;gap:12px;"><div style="flex:1;display:flex;align-items:center;gap:8px;padding:10px;background:var(--g6);border-radius:10px;font-size:17px;line-height:22px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--sec)" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="flex:1;">hol</span><svg width="17" height="17" viewBox="0 0 24 24" fill="var(--sec)"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg></div><span style="color:var(--blue);font-size:17px;">Cancel</span></div>
+          <div style="height:.5px;background:var(--sep);"></div>
+          <div style="padding:16px 0;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;flex-direction:column;gap:12px;"><div style="padding:0 16px;font-size:17px;line-height:22px;font-weight:600;">Books</div>
+              <sc-for list="{{ suggestBooks }}" as="s" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:12px;padding:8px 16px;font-size:17px;line-height:22px;"><svg width="20" height="18" viewBox="0 0 24 24" fill="var(--blue)"><path d="M4 3h7v18H6a2 2 0 01-2-2V3zm9 0h7v16a2 2 0 01-2 2h-5V3z"/></svg><span style="flex:1;">{{ s }}</span><svg width="7" height="12" viewBox="0 0 8 14" fill="none" stroke="var(--sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;"><div style="padding:0 16px;font-size:17px;line-height:22px;font-weight:600;">Authors</div>
+              <div style="display:flex;align-items:center;gap:12px;padding:8px 16px;font-size:17px;line-height:22px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--blue)"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0117 0z"/></svg><span style="flex:1;">Holly Marchetti</span><svg width="7" height="12" viewBox="0 0 8 14" fill="none" stroke="var(--sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <sc-if value="{{ showAnn }}" hint-placeholder-val="{{ true }}">
+    <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;flex:none;">
+      <span style="font-size:13px;line-height:1.35;text-align:center;color:var(--color-neutral-700);">return → full search, keyboard dismissed</span>
+      <svg width="120" height="16" viewBox="0 0 120 16" fill="none"><path d="M0 8h112M104 1l8 7-8 7" stroke="var(--color-accent)" stroke-width="1.5"/></svg>
+    </div>
+    </sc-if>
+
+    <!-- Results -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Search · results</strong><span style="font-size:13px;color:var(--color-neutral-600);">BookGridItem grid</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--bg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:22px;font-weight:600;">Search</div>
+          <div style="padding:16px;display:flex;align-items:center;gap:12px;"><div style="flex:1;display:flex;align-items:center;gap:8px;padding:10px;background:var(--g6);border-radius:10px;font-size:17px;line-height:22px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--sec)" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="flex:1;">hollow</span><svg width="17" height="17" viewBox="0 0 24 24" fill="var(--sec)"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg></div><span style="color:var(--blue);font-size:17px;">Cancel</span></div>
+          <div style="height:.5px;background:var(--sep);"></div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:15px;line-height:20px;color:var(--sec);">3 results for 'hollow'</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;">
+              <sc-for list="{{ authorBooks }}" as="b" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column;">
+                  <div style="height:200px;border-radius:8px;background:{{ b.color }};box-shadow:0 0 8px rgba(0,0,0,.33);display:flex;align-items:center;justify-content:center;"><svg width="44" height="40" viewBox="0 0 22 20" fill="rgba(255,255,255,.7)"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg></div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px;"><div style="font-size:15px;line-height:20px;font-weight:500;">{{ b.title }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ b.author }}</div><div style="font-size:11px;line-height:13px;color:var(--sec);">{{ b.runtime }}</div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bar);border-top:.5px solid var(--sep);display:flex;justify-content:space-around;padding:7px 8px 0;box-sizing:border-box;">
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="currentColor"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0" width="5" height="19" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Catalog</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Browse</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Search</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="26" height="24" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="5" height="17" rx="1"/><rect x="8" y="0.8" width="5" height="18.2" rx="1"/><rect x="15" y="4" width="5" height="15" rx="1" transform="rotate(-8 17.5 11.5)"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">Library</span></div>
+            <div style="width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sec);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg><span style="font-size:10px;line-height:12px;font-weight:500;">More</span></div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW 6 · DOWNLOADS & SETTINGS (via More) ============ -->
+<section data-screen-label="iOS Downloads and Settings" style="display:flex;flex-direction:column;gap:var(--space-6);">
+  <div style="display:flex;align-items:baseline;gap:var(--space-4);">
+    <span style="font-family:var(--font-heading);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);">Flow 06</span>
+    <h2 style="margin:0;font-family:var(--font-heading);font-size:28px;font-weight:600;">Downloads · Settings</h2>
+    <span style="font-size:14px;color:var(--color-neutral-600);">DownloadsView.swift · SettingsView.swift — both sit behind the “More” tab</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:40px;">
+
+    <!-- Downloads -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Downloads</strong><span style="font-size:13px;color:var(--color-neutral-600);">one active, two downloaded</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--gbg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;justify-content:space-between;padding-left:8px;padding-right:16px;font-size:17px;"><span style="display:flex;align-items:center;gap:4px;color:var(--blue);"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>More</span><span style="color:var(--red);">Delete All</span></div>
+          <div style="padding:0 16px 8px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Downloads</div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Storage</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden;font-size:17px;line-height:22px;">
+            <div style="display:flex;align-items:center;gap:8px;padding:11px 16px;position:relative;"><svg width="24" height="22" viewBox="0 0 24 24" fill="var(--blue)"><circle cx="12" cy="12" r="11"/><path d="M12 6v10M8 12.5l4 4 4-4" fill="none" stroke="var(--cell)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="flex:1;color:var(--sec);">Total Downloads</span><span style="font-weight:500;">812 MB</span><div style="position:absolute;left:48px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></div>
+            <div style="display:flex;align-items:center;gap:8px;padding:11px 16px;position:relative;"><svg width="24" height="22" viewBox="0 0 24 24" fill="var(--gray)"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="17" cy="12" r="1.5" fill="var(--cell)"/></svg><span style="flex:1;color:var(--sec);">Storage Limit</span><span style="font-weight:500;">5 GB</span><div style="position:absolute;left:48px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></div>
+            <div style="display:flex;align-items:center;gap:8px;padding:11px 16px;position:relative;"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 19h4"/></svg><span style="flex:1;color:var(--sec);">Available Space</span><span style="font-weight:500;">41.2 GB</span><div style="position:absolute;left:48px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></div>
+            <div style="padding:15px 16px;display:flex;flex-direction:column;gap:4px;"><div style="height:4px;border-radius:2px;background:var(--grayfill);"><div style="height:4px;width:16%;border-radius:2px;background:var(--blue);"></div></div><div style="font-size:12px;line-height:16px;color:var(--sec);">16% of limit used</div></div>
+          </div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Downloading</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;padding:15px 16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:17px;line-height:22px;font-weight:600;">Winter Cartography<svg width="22" height="22" viewBox="0 0 24 24" fill="var(--red)"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8" stroke="var(--cell)" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <div style="height:4px;border-radius:2px;background:var(--grayfill);"><div style="height:4px;width:63%;border-radius:2px;background:var(--blue);"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--sec);"><span>261 MB of 414 MB</span><span>63%</span></div>
+          </div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Downloaded Books (2)</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden;">
+            <sc-for list="{{ downloads }}" as="d" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;position:relative;">
+                <div style="width:50px;height:50px;border-radius:6px;background:var(--grayfill);display:flex;align-items:center;justify-content:center;"><svg width="20" height="18" viewBox="0 0 24 24" fill="var(--gray)"><path d="M4 3h7v18H6a2 2 0 01-2-2V3zm9 0h7v16a2 2 0 01-2 2h-5V3z"/></svg></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:4px;"><div style="font-size:17px;line-height:22px;font-weight:600;">{{ d.title }}</div><div style="font-size:15px;line-height:20px;color:var(--sec);">{{ d.author }}</div><div style="font-size:12px;line-height:16px;color:var(--sec);">{{ d.meta }}</div></div>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--green)"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="var(--cell)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <sc-if value="{{ d.sep }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:78px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin:35px 16px 0;background:var(--cell);border-radius:10px;display:flex;align-items:center;gap:8px;padding:11px 16px;font-size:17px;line-height:22px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span style="flex:1;">Download Settings</span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="var(--ter)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+        </div>
+      </x-import>
+    </div>
+
+    <!-- Settings -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:baseline;"><strong style="font-size:15px;">Settings</strong><span style="font-size:13px;color:var(--color-neutral-600);">Appearance · Playback · Security · Account · About · Storage</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ w }}" height="{{ h }}" dark="{{ isDark }}" hint-size="393px,852px">
+        <div style="height:100%;position:relative;background:var(--gbg);color:var(--lbl);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;overflow:hidden;">
+          <div style="padding-top:59px;height:44px;display:flex;align-items:center;padding-left:8px;color:var(--blue);font-size:17px;gap:4px;"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>More</div>
+          <div style="padding:0 16px 8px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;">Settings</div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Appearance</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden;font-size:17px;line-height:22px;">
+            <div style="padding:8px 16px;position:relative;"><div style="height:32px;background:var(--grayfill);border-radius:9px;padding:2px;box-sizing:border-box;display:flex;font-size:13px;font-weight:500;"><span style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);">System</span><span style="flex:1;display:flex;align-items:center;justify-content:center;">Light</span><span style="flex:1;display:flex;align-items:center;justify-content:center;">Dark</span></div><div style="position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></div>
+            <div style="padding:15px 16px;display:flex;flex-direction:column;gap:12px;"><div style="font-size:15px;line-height:20px;color:var(--sec);">App Icon</div><div style="display:flex;justify-content:space-between;"><span style="width:32px;height:32px;border-radius:50%;background:#007aff;display:flex;align-items:center;justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span style="width:32px;height:32px;border-radius:50%;background:#636366;"></span><span style="width:32px;height:32px;border-radius:50%;background:#34c759;"></span><span style="width:32px;height:32px;border-radius:50%;background:#5856d6;"></span><span style="width:32px;height:32px;border-radius:50%;background:#ff9500;"></span><span style="width:32px;height:32px;border-radius:50%;background:#af52de;"></span><span style="width:32px;height:32px;border-radius:50%;background:#ff3b30;"></span><span style="width:32px;height:32px;border-radius:50%;background:#30b0c7;"></span></div></div>
+          </div>
+          <div style="padding:7px 32px 0;font-size:13px;line-height:18px;color:var(--sec);">Choose your preferred color scheme and app icon</div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Playback</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;display:flex;align-items:center;gap:8px;padding:11px 16px;font-size:17px;line-height:22px;"><span style="flex:1;">Default Speed</span><span style="color:var(--sec);">1.00x</span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="var(--sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></div>
+          <div style="padding:7px 32px 0;font-size:13px;line-height:18px;color:var(--sec);">New audiobooks will start at this speed</div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Security</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;display:flex;align-items:center;gap:8px;padding:6px 16px;font-size:17px;line-height:22px;"><span style="flex:1;">Face ID Login</span><div style="width:51px;height:31px;border-radius:16px;background:var(--green);position:relative;"><div style="position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);"></div></div></div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">Account</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden;font-size:17px;line-height:22px;">
+            <div style="display:flex;padding:11px 16px;position:relative;"><span style="flex:1;color:var(--sec);">Username</span><span>reader</span><div style="position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep);"></div></div>
+            <div style="display:flex;align-items:center;gap:8px;padding:11px 16px;color:var(--red);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H6a2 2 0 00-2 2v14a2 2 0 002 2h7M16 8l4 4-4 4M20 12H10"/></svg>Log Out</div>
+          </div>
+          <div style="padding:22px 32px 7px;font-size:13px;line-height:18px;color:var(--sec);text-transform:uppercase;">About</div>
+          <div style="margin:0 16px;background:var(--cell);border-radius:10px;display:flex;padding:11px 16px;font-size:17px;line-height:22px;color:var(--sec);"><span style="flex:1;">Version</span><span>1.0</span></div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;annotations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Display&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const isDark = theme === 'dark';
+    const showAnn = this.props.annotations ?? true;
+    const books = [
+      { title: 'The Lantern Keepers', author: 'Mara Ellison', narrator: 'Julian Reyes', runtime: '11h 42m', color: '#7c5c9e', hasProgress: true, pctW: '42%' },
+      { title: 'Salt and Cinder', author: 'Mara Ellison', narrator: 'Julian Reyes', runtime: '12h 8m', color: '#c0654a' },
+      { title: 'A Quiet Machine', author: 'Theo Anand', narrator: 'Priya Nair', runtime: '9h 15m', color: '#3f7d8c' },
+      { title: 'Winter Cartography', author: 'Mara Ellison', narrator: 'Julian Reyes', runtime: '13h 30m', color: '#4a6b8a' },
+      { title: 'The Orchard at Dusk', author: 'Dana Whitlock', narrator: 'Samuel Okafor', runtime: '8h 50m', color: '#8a7a3f' },
+      { title: 'Iron Meridian', author: 'Kwame Asante', narrator: 'Elena Voss', runtime: '15h 5m', color: '#5b5f66', hasProgress: true, pctW: '12%' },
+    ];
+    const cont = books[0];
+    const detail = { ...books[0] };
+    const libraryBooks = [
+      { ...books[0], pctW: '42%' }, { ...books[5], pctW: '12%' },
+      { ...books[2], pctW: '100%', finished: true }, { title: 'Small Hours', author: 'Lena Marsh', runtime: '6h 45m', color: '#a04a6e', pctW: '68%' },
+    ];
+    const seriesItems = [
+      { title: 'Hollow Coast', sub: '3 books', color: '#7c5c9e' }, { title: 'Meridian Cycle', sub: '2 books', color: '#5b5f66' },
+      { title: 'A Quiet Machine', sub: 'Theo Anand', color: '#3f7d8c' }, { title: 'The Orchard at Dusk', sub: 'Dana Whitlock', color: '#8a7a3f' },
+    ];
+    const blueFill = isDark ? 'rgba(10,132,255,.1)' : 'rgba(0,122,255,.1)';
+    const blue = isDark ? '#0a84ff' : '#007aff';
+    const lbl = isDark ? '#fff' : '#000';
+    const ch = (n, title, start, dur, current) => ({
+      n, title, start, dur, current,
+      bg: current ? blueFill : 'rgba(142,142,147,.05)', border: current ? (isDark ? 'rgba(10,132,255,.3)' : 'rgba(0,122,255,.3)') : 'transparent',
+      numBg: current ? blue : 'rgba(142,142,147,.2)', numColor: current ? '#fff' : lbl, titleColor: current ? blue : lbl, weight: current ? 600 : 400,
+    });
+    const chapters = [
+      ch(1, 'Opening Credits', '0:00', '0:48', false), ch(2, 'The Drowned Road', '0:48', '52:10', false),
+      ch(3, 'Lamp Oil and Salt', '52:58', '1:14:22', true), ch(4, 'What the Tide Keeps', '2:07:20', '58:03', false),
+      ch(5, 'The Keeper\u2019s Ledger', '3:05:23', '1:02:40', false), ch(6, 'A Signal Across the Bay', '4:08:03', '47:11', false),
+      ch(7, 'Harbor Lights', '4:55:14', '55:30', false),
+    ];
+    const browseRows = [
+      { title: 'Authors', count: '112 authors', isAuthors: true, sep: true },
+      { title: 'Narrators', count: '87 narrators', isNarrators: true, sep: true },
+      { title: 'Categories', count: '41 categories', isCategories: true, sep: false },
+    ];
+    const authorSections = [
+      { letter: 'A', items: [{ name: 'Kwame Asante', count: '2 books', sep: true }, { name: 'Theo Anand', count: '1 book', sep: false }] },
+      { letter: 'C', items: [{ name: 'Ines Calder', count: '4 books', sep: false }] },
+      { letter: 'E', items: [{ name: 'Mara Ellison', count: '3 books', sep: false }] },
+      { letter: 'M', items: [{ name: 'Holly Marchetti', count: '2 books', sep: true }, { name: 'Lena Marsh', count: '1 book', sep: false }] },
+    ];
+    const downloads = [
+      { title: 'The Lantern Keepers', author: 'Mara Ellison', meta: '398 MB • 9/2/26', sep: true },
+      { title: 'Small Hours', author: 'Lena Marsh', meta: '414 MB • 8/28/26', sep: false },
+    ];
+    return {
+      w: 393, h: 852, isDark, themeClass: isDark ? 'dark' : '', showAnn,
+      books, cont, detail, libraryBooks, seriesItems, chapters, browseRows, authorSections, downloads,
+      authorBooks: [books[0], books[1], books[3]], suggestBooks: ['The Lantern Keepers', 'Hollow Coast: Salt and Cinder'],
+    };
+  }
+}
+</script>
+</body>
+</html>
