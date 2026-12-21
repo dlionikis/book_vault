@@ -35,6 +35,7 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
                 listView
             }
         }
+        .paletteScreen()
         .navigationTitle(configuration.navigationTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {
@@ -55,7 +56,7 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
 
             Text(error)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 
@@ -75,14 +76,14 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
         VStack(spacing: 16) {
             Image(systemName: configuration.emptyIcon)
                 .font(.system(size: 48))
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
 
             Text("No \(configuration.navigationTitle) Found")
                 .font(.headline)
 
             Text(configuration.emptyMessage)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
         }
         .padding()
     }
@@ -99,6 +100,7 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
                         }
                     }
                 }
+                .paletteListRow()
             }
 
             if hasMorePages {
@@ -137,14 +139,14 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
                 if let subtitle = item.displaySubtitle {
                     Text("in \(subtitle)")
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
 
                 Text("\(item.displayBookCount) \(item.displayBookCount == 1 ? "book" : "books")")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
 
             if item.indicatesDrillDown {
@@ -154,7 +156,7 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
                 // straight away. Decorative — the label already says "subcategories".
                 Image(systemName: "chevron.right.2")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                     .accessibilityHidden(true)
             }
         }

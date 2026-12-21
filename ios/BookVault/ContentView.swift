@@ -62,7 +62,7 @@ struct ContentView: View {
                     .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.systemBackground))
+            .paletteScreen()
         } else if authManager.isAuthenticated || authManager.isOfflineMode {
             TabView(selection: $selectedTab) {
                 if showsOnlineTabs {

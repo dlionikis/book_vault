@@ -42,11 +42,11 @@ struct MiniPlayerView: View {
                                 .font(.subheadline)
                                 .fontWeight(.semibold)
                                 .lineLimit(1)
-                                .foregroundColor(.primary)
+                                .foregroundStyle(PaletteColor.primaryText)
 
                             Text(book.authors.map(\.name).joined(separator: ", "))
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(PaletteColor.secondaryText)
                                 .lineLimit(1)
                         }
 
@@ -67,7 +67,7 @@ struct MiniPlayerView: View {
                         label: {
                             Image(systemName: audioManager.isPlaying ? "pause.fill" : "play.fill")
                                 .font(.title2)
-                                .foregroundColor(.primary)
+                                .foregroundStyle(PaletteColor.primaryText)
                                 // ≥44x44pt hit target (A2).
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())

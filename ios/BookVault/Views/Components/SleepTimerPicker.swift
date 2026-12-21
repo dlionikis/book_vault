@@ -56,6 +56,7 @@ struct SleepTimerPicker: View {
                                 Label("Turn Off Sleep Timer", systemImage: "moon.slash")
                             }
                         }
+                        .paletteListRow()
                     }
 
                     Section {
@@ -65,6 +66,7 @@ struct SleepTimerPicker: View {
                     } header: {
                         Text(isArmed ? "Change To" : "Pause After")
                     }
+                    .paletteListRow()
 
                     Section {
                         endOfChapterRow
@@ -73,9 +75,11 @@ struct SleepTimerPicker: View {
                             Text("This book has no chapter information.")
                         }
                     }
+                    .paletteListRow()
                 }
                 .listStyle(.insetGrouped)
             }
+            .paletteScreen()
             .navigationTitle("Sleep Timer")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -98,7 +102,7 @@ struct SleepTimerPicker: View {
 
             Text("until playback pauses")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
 
             Button {
                 onExtend()
@@ -111,7 +115,7 @@ struct SleepTimerPicker: View {
                     .background(palette.accent.opacity(0.15))
                     .cornerRadius(8)
             }
-            .foregroundStyle(.primary)
+            .foregroundStyle(PaletteColor.primaryText)
         }
         .padding(.top, 20)
         .padding(.bottom, 8)
@@ -124,7 +128,7 @@ struct SleepTimerPicker: View {
         } label: {
             HStack {
                 Text(label(for: preset))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
                 Spacer()
                 if isSelected(preset) {
                     Image(systemName: "checkmark")

@@ -40,7 +40,7 @@ struct PlaybackSpeedPicker: View {
                         .monospacedDigit()
                     Text("Playback Speed")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                 }
                 .padding(.top, 20)
 
@@ -86,7 +86,7 @@ struct PlaybackSpeedPicker: View {
                 VStack(spacing: 12) {
                     Text("Quick Presets")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .textCase(.uppercase)
 
                     HStack(spacing: 12) {
@@ -128,6 +128,7 @@ struct PlaybackSpeedPicker: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 20)
             }
+            .paletteScreen()
             .navigationTitle("Playback Speed")
             .navigationBarTitleDisplayMode(.inline)
         }

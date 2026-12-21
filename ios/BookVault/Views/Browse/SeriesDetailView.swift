@@ -49,7 +49,7 @@ struct SeriesDetailView: View {
 
                     Text(error)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
 
@@ -79,7 +79,7 @@ struct SeriesDetailView: View {
 
                                 Text("\(detail.books.count) \(detail.books.count == 1 ? "book" : "books")")
                                     .font(.subheadline)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -92,14 +92,14 @@ struct SeriesDetailView: View {
                             VStack(spacing: 16) {
                                 Image(systemName: "books.vertical")
                                     .font(.system(size: 48))
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
 
                                 Text("No books found")
                                     .font(.headline)
 
                                 Text("This series doesn't have any books in your library")
                                     .font(.subheadline)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(PaletteColor.secondaryText)
                                     .multilineTextAlignment(.center)
                             }
                             .frame(maxWidth: .infinity)
@@ -112,7 +112,7 @@ struct SeriesDetailView: View {
                                         ProgressView()
                                             .progressViewStyle(CircularProgressViewStyle())
                                         Text("Checking library status...")
-                                            .foregroundColor(.secondary)
+                                            .foregroundStyle(PaletteColor.secondaryText)
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding()
@@ -221,6 +221,7 @@ struct SeriesDetailView: View {
                 }
             }
         }
+        .paletteScreen()
         .navigationTitle("Series")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -398,7 +399,7 @@ struct SeriesDetailView: View {
             } else {
                 Text("Restoring takes about 3–5 hours. We'll notify you when books are ready.")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
         }
         .padding(.horizontal)

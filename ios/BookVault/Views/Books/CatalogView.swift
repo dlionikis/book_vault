@@ -51,7 +51,7 @@ struct CatalogView: View {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("Loading books...")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.top, 100)
@@ -65,7 +65,7 @@ struct CatalogView: View {
                             .font(.headline)
                         Text(error)
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                             .multilineTextAlignment(.center)
                         Button("Try Again") {
                             Task {
@@ -80,12 +80,12 @@ struct CatalogView: View {
                     VStack(spacing: 16) {
                         Image(systemName: "books.vertical")
                             .font(.system(size: 50))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                         Text("No Books Found")
                             .font(.headline)
                         Text("No books in catalog")
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                     .padding()
                 } else {
@@ -141,6 +141,7 @@ struct CatalogView: View {
                 }
             }
             .miniPlayerInset()
+            .paletteScreen()
             .navigationTitle("Catalog")
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -230,19 +231,19 @@ struct BookGridItem: View {
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .lineLimit(2)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(PaletteColor.primaryText)
 
                 if let firstAuthor = book.authors.first {
                     Text(firstAuthor.name)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                         .lineLimit(1)
                 }
 
                 // Runtime
                 Text(formatRuntime(book.runtimeMinutes ?? 0))
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
         }
         .task {
@@ -642,6 +643,7 @@ struct ProgressIndicator: View {
             }
             .padding()
         }
+        .paletteScreen()
         .navigationTitle("Catalog")
     }
 }
@@ -659,6 +661,7 @@ struct ProgressIndicator: View {
             }
             .padding()
         }
+        .paletteScreen()
         .navigationTitle("Catalog")
     }
     .preferredColorScheme(.dark)

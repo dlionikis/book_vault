@@ -31,6 +31,7 @@ struct ChapterListView: View {
                     chapterList
                 }
             }
+            .paletteScreen()
             .navigationTitle("Chapters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -60,7 +61,7 @@ struct ChapterListView: View {
 
             Text("This audiobook doesn't have chapter information")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(PaletteColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
         }
@@ -80,6 +81,7 @@ struct ChapterListView: View {
                     )
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     .listRowSeparator(.hidden)
+                    .paletteListRow()
                 }
             }
             .listStyle(.plain)
@@ -148,19 +150,19 @@ private struct ChapterRow: View {
                     HStack(spacing: 4) {
                         Text("Start:")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Text(formatTime(chapter.startTime))
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Text("•")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
 
                         Text(formatTime(chapter.duration))
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(PaletteColor.secondaryText)
                     }
                 }
 

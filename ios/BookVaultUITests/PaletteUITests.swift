@@ -43,7 +43,10 @@ final class PaletteUITests: XCTestCase {
         app.buttons["Light"].tap()
         selectPalette("Classic Blue", in: app)
         selectPalette("Copper", in: app)
-        attach(app.screenshot(), "copper-offline-settings")
+        let settings = app.screenshot()
+        try verifyColor([229, 214, 204], coversAtLeast: 0.05, of: settings)
+        try verifyColor([247, 242, 239], coversAtLeast: 0.05, of: settings)
+        attach(settings, "copper-offline-settings")
         app.buttons[A11yID.Settings.defaultSpeed].tap()
         let apply = app.buttons["Apply"]
         XCTAssertTrue(apply.waitForExistence(timeout: 5))
@@ -71,7 +74,9 @@ final class PaletteUITests: XCTestCase {
         library.tap()
         let book = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", A11yID.bookCellPrefix)).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 10))
-        attach(app.screenshot(), "forest-Dark-library")
+        let libraryScreen = app.screenshot()
+        try verifyColor([21, 35, 28], coversAtLeast: 0.10, of: libraryScreen)
+        attach(libraryScreen, "forest-Dark-library")
         book.tap()
         let play = app.buttons[A11yID.BookDetail.play]
         XCTAssertTrue(play.waitForExistence(timeout: 10))
@@ -80,7 +85,7 @@ final class PaletteUITests: XCTestCase {
         attach(app.screenshot(), "forest-Dark-book-detail")
     }
 
-    func testCopperBrowseAndSelectedTab() {
+    func testCopperBrowseAndSelectedTab() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--uitesting", "--harness-library", "-selectedTheme", "Light", "-selectedPalette", "copper"]
         app.launch()
@@ -89,7 +94,11 @@ final class PaletteUITests: XCTestCase {
         browse.tap()
         XCTAssertTrue(app.navigationBars["Browse"].waitForExistence(timeout: 10))
         XCTAssertTrue(browse.isSelected)
-        attach(app.screenshot(), "copper-Light-browse")
+        let screen = app.screenshot()
+        try verifyColor([229, 214, 204], coversAtLeast: 0.15, of: screen)
+        try verifyColor([247, 242, 239], coversAtLeast: 0.01, of: screen)
+        try verifyColor([81, 41, 15], coversAtLeast: 0.0001, of: screen)
+        attach(screen, "copper-Light-browse")
     }
 
     private func openSettings(in app: XCUIApplication) {
@@ -120,6 +129,22 @@ final class PaletteUITests: XCTestCase {
         for (actual, wanted) in zip(pixel, expected) {
             XCTAssertEqual(Double(actual), Double(wanted), accuracy: 5, "Rendered fill \(pixel), expected \(expected)")
         }
+    }
+
+    /// Measure area instead of a fixed coordinate so different safe areas and font sizes work.
+    private func verifyColor(_ rgb: [UInt8], coversAtLeast fraction: Double, of screenshot: XCUIScreenshot) throws {
+        let image = try CIImage(cgImage: XCTUnwrap(screenshot.image.cgImage))
+            .transformed(by: CGAffineTransform(scaleX: 0.5, y: 0.5))
+        let bounds = image.extent.integral
+        let width = Int(bounds.width)
+        let count = width * Int(bounds.height)
+        var pixels = [UInt8](repeating: 0, count: count * 4)
+        CIContext().render(image, toBitmap: &pixels, rowBytes: width * 4, bounds: bounds,
+                           format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+        let matches = stride(from: 0, to: pixels.count, by: 4).count { offset in
+            (0 ..< 3).allSatisfy { abs(Int(pixels[offset + $0]) - Int(rgb[$0])) <= 4 }
+        }
+        XCTAssertGreaterThanOrEqual(Double(matches) / Double(count), fraction, "Expected visible RGB \(rgb)")
     }
 
     private func attach(_ screenshot: XCUIScreenshot, _ name: String) {

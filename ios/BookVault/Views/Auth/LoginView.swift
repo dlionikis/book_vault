@@ -39,7 +39,7 @@ struct LoginView: View {
 
                 Text("Your Personal Audiobook Library")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
             .padding(.bottom, 40)
 
@@ -73,7 +73,7 @@ struct LoginView: View {
 
                     Text("or sign in with password")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(PaletteColor.secondaryText)
                 }
                 .padding(.horizontal, 32)
                 .padding(.bottom, 8)
@@ -176,14 +176,15 @@ struct LoginView: View {
             VStack(spacing: 4) {
                 Text("Development Credentials")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
                 Text("test@example.com / password123")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(PaletteColor.secondaryText)
             }
             .padding(.bottom, 20)
             #endif
         }
+        .paletteScreen()
     }
 
     // MARK: - Private Methods
