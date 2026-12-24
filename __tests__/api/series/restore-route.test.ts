@@ -156,7 +156,12 @@ describe('POST /api/series/[id]/restore', () => {
     expect(response.status).toBe(200);
     expect(body.total).toBe(2);
     const byId = Object.fromEntries(body.results.map((r: { bookId: string }) => [r.bookId, r]));
-    expect(byId['book-1'].status).toBe('failed');
+    expect(byId['book-1']).toEqual({
+      bookId: 'book-1',
+      title: 'One',
+      status: 'failed',
+      error: 'Failed to request restore',
+    });
     expect(byId['book-2'].status).toBe('initiated');
   });
 });

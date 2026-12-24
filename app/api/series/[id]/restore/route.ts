@@ -81,7 +81,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
           bookId: sb.book.id,
           title: sb.book.title,
           status: 'failed',
-          error: String(error),
+          error: 'Failed to request restore',
         });
       }
     }
