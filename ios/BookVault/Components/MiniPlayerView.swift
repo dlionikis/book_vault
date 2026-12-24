@@ -108,7 +108,7 @@ struct MiniPlayerView: View {
 
 // MARK: - MiniPlayerPreviewHost
 
-/// Preview the inset layout used on iOS 17 through 26.0.
+/// Preview the inset layout used on iOS 17 through 26.x.
 private struct MiniPlayerPreviewHost<Content: View>: View {
     @ViewBuilder var configure: () -> Content
 

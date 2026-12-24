@@ -2,7 +2,7 @@
 
 ## Tab accessory (IOS-02)
 
-Book Vault uses the native tab bottom accessory on iOS 26.1 and later. A single accessory follows the four tabs and their pushed destinations. The conditional `isEnabled:` overload lets the first book appear without replacing the tab view or resetting a navigation stack. iOS 17 through 26.0 use the existing insets inside scrollable destinations. The original accessory API shipped in 26.0 and the conditional overload shipped in 26.1.
+Book Vault uses the native tab bottom accessory on iOS 27 and later. A single accessory follows the four tabs and their pushed destinations. The conditional `isEnabled:` overload lets the first book appear without replacing the tab view or resetting a navigation stack. iOS 17 through 26.x use the existing insets inside scrollable destinations. The original accessory API shipped in 26.0 and the conditional overload shipped in 26.1.
 
 The expanded accessory shows cover, title, author and a separate play/pause button. At accessibility text sizes it gives the title the available line. The inline layout omits artwork and author. The full title remains the accessible name of the Now Playing button.
 
@@ -44,3 +44,7 @@ xcodebuild test -project ios/BookVault.xcodeproj -scheme BookVault-UITests \
 ```
 
 Manual checks remain for a spoken VoiceOver traversal and long-press or switch activation, an actual iOS 17 device and an iOS 26.1 runtime. The simulator exercises a local playback session. Lock Screen controls and Bluetooth route continuity need a phone.
+
+### iOS 26.2 compatibility
+
+On an iPhone 16e running iOS 26.2, chapter seeking and sign-in controls passed. Pressing and holding the native accessory's title did not expose the Hide Mini Player menu. A second trial with a standard Menu primary action also failed to open book details. The inset on that same runtime opened cached details, hid and restored the controls, and preserved playback. Use the inset throughout iOS 26 and the native accessory starting with the verified iOS 27 family.

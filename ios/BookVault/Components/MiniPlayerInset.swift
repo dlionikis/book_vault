@@ -41,7 +41,8 @@ private struct MiniPlayerAccessory: View {
 extension View {
     @ViewBuilder
     func miniPlayerInset() -> some View {
-        if #available(iOS 26.1, *) {
+        // On iOS 26.2 the native accessory swallows the title’s context-menu gesture.
+        if #available(iOS 27.0, *) {
             self
         } else {
             modifier(MiniPlayerInset())
@@ -50,7 +51,7 @@ extension View {
 
     @ViewBuilder
     func miniPlayerTabAccessory(isVisible: Bool) -> some View {
-        if #available(iOS 26.1, *) {
+        if #available(iOS 27.0, *) {
             // The conditional accessory overload preserves the TabView's identity
             // when the first book loads, and reserves no space before then.
             tabViewBottomAccessory(isEnabled: isVisible) {
