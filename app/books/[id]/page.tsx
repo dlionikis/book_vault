@@ -253,28 +253,30 @@ export default async function BookDetailPage(props: { params: Promise<{ id: stri
               <div className="grid grid-cols-2 gap-4 mb-6 pb-6 border-b dark:border-gray-700">
                 {book.runtimeMinutes && (
                   <div>
-                    <p className="text-sm text-gray-600">Length</p>
-                    <p className="font-medium text-gray-900">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Length</p>
+                    <p className="font-medium text-gray-900 dark:text-white">
                       {formatRuntime(book.runtimeMinutes)}
                     </p>
                   </div>
                 )}
                 {book.releaseDate && (
                   <div>
-                    <p className="text-sm text-gray-600">Release Date</p>
-                    <p className="font-medium text-gray-900">{formatDate(book.releaseDate)}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Release Date</p>
+                    <p className="font-medium text-gray-900 dark:text-white">
+                      {formatDate(book.releaseDate)}
+                    </p>
                   </div>
                 )}
                 {book.publisher && (
                   <div>
-                    <p className="text-sm text-gray-600">Publisher</p>
-                    <p className="font-medium text-gray-900">{book.publisher}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Publisher</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{book.publisher}</p>
                   </div>
                 )}
                 {book.asin && (
                   <div>
-                    <p className="text-sm text-gray-600">ASIN</p>
-                    <p className="font-medium text-gray-900">{book.asin}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">ASIN</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{book.asin}</p>
                   </div>
                 )}
               </div>

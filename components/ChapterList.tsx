@@ -46,14 +46,19 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div
+          role="status"
+          className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"
+        >
+          <span className="sr-only">Loading chapters</span>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-8 text-center text-gray-500">
+      <div className="p-8 text-center text-gray-600 dark:text-gray-300">
         <p>{error}</p>
       </div>
     );
@@ -61,7 +66,7 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
 
   if (chapters.length === 0) {
     return (
-      <div className="p-8 text-center text-gray-500">
+      <div className="p-8 text-center text-gray-600 dark:text-gray-300">
         <svg
           className="w-16 h-16 mx-auto mb-4 text-gray-400"
           fill="none"
@@ -89,7 +94,9 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">Chapters ({chapters.length})</h3>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+          Chapters ({chapters.length})
+        </h3>
       </div>
 
       <div className="space-y-1 max-h-[600px] overflow-y-auto">
@@ -99,11 +106,12 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
           return (
             <button
               key={chapter.id}
+              aria-current={isCurrentChapter ? 'true' : undefined}
               onClick={() => onChapterClick(chapter.startTime)}
-              className={`w-full text-left p-3 rounded-lg transition-colors ${
+              className={`w-full text-left p-3 rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300 ${
                 isCurrentChapter
-                  ? 'bg-blue-50 border-2 border-blue-500'
-                  : 'bg-gray-50 hover:bg-gray-100 border-2 border-transparent'
+                  ? 'bg-blue-50 dark:bg-blue-950 border-2 border-blue-500 dark:border-blue-400'
+                  : 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-700 border-2 border-transparent'
               }`}
             >
               <div className="flex items-start justify-between gap-4">
@@ -111,13 +119,15 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
                   <div className="flex items-center gap-2 mb-1">
                     <span
                       className={`text-xs font-medium px-2 py-0.5 rounded ${
-                        isCurrentChapter ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'
+                        isCurrentChapter
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
                       }`}
                     >
                       {chapter.chapterNumber}
                     </span>
                     {isCurrentChapter && (
-                      <span className="flex items-center gap-1 text-xs text-blue-600 font-medium">
+                      <span className="flex items-center gap-1 text-xs text-blue-700 dark:text-blue-300 font-medium">
                         <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fillRule="evenodd"
@@ -131,15 +141,21 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
                   </div>
                   <p
                     className={`text-sm font-medium truncate ${
-                      isCurrentChapter ? 'text-blue-900' : 'text-gray-900'
+                      isCurrentChapter
+                        ? 'text-blue-900 dark:text-blue-100'
+                        : 'text-gray-900 dark:text-white'
                     }`}
                   >
                     {chapter.title}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                  <span className="text-xs text-gray-500">{formatTime(chapter.startTime)}</span>
-                  <span className="text-xs text-gray-400">{formatTime(chapter.duration)}</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">
+                    {formatTime(chapter.startTime)}
+                  </span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">
+                    {formatTime(chapter.duration)}
+                  </span>
                 </div>
               </div>
             </button>

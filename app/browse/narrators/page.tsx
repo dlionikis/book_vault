@@ -84,8 +84,12 @@ export default async function BrowseNarratorsPage() {
                 d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
               />
             </svg>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">No narrators found</h3>
-            <p className="mt-2 text-gray-500">Add some audiobooks to see narrators here</p>
+            <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">
+              No narrators found
+            </h3>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Add some audiobooks to see narrators here
+            </p>
           </div>
         )}
       </main>
