@@ -144,6 +144,15 @@ final class NowPlayingLayoutUITests: XCTestCase {
         let endOfChapter = app.buttons["End of Chapter"]
         XCTAssertTrue(endOfChapter.waitForExistence(timeout: 5))
         XCTAssertFalse(endOfChapter.isEnabled)
+        let footer = app.staticTexts["This book has no chapter information."]
+        for _ in 0 ..< 3 where !footer.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(footer.isHittable)
+        let sheet = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        sheet.name = "chapterless-disabled-sleep-option"
+        sheet.lifetime = .keepAlways
+        add(sheet)
     }
 
     /// The controls block should sit against the bottom of the sheet rather

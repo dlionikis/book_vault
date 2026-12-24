@@ -204,15 +204,17 @@ final class ThemeManagerRealTests: XCTestCase {
                 environment.bookPalette = palette
                 environment.colorScheme = scheme
                 let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
-                for surfaceRole: PaletteColor in [.canvas, .surface] {
-                    let surface = UIColor(surfaceRole.resolve(in: environment))
-                    let labels = [
-                        PaletteColor.primaryText.resolve(in: environment),
-                        PaletteColor.secondaryText.resolve(in: environment),
-                        palette.accent
-                    ]
-                    for label in labels {
-                        XCTAssertGreaterThanOrEqual(contrast(UIColor(label), surface, traits), 4.5, "\(palette) / \(scheme)")
+                let accent = palette.accent.resolve(in: environment)
+                for level in ColorSchemeContrast.allCases {
+                    let labels = [PaletteColor.primaryText, .secondaryText].map {
+                        $0.color(accent: accent, scheme: scheme, contrast: level)
+                    } + [palette.accent]
+                    for role: PaletteColor in [.canvas, .surface] {
+                        let surface = UIColor(role.color(accent: accent, scheme: scheme, contrast: level))
+                        for label in labels {
+                            XCTAssertGreaterThanOrEqual(contrast(UIColor(label), surface, traits), 4.5,
+                                                        "\(palette) / \(scheme) / \(level) / \(role)")
+                        }
                     }
                 }
             }
