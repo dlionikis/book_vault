@@ -1133,7 +1133,22 @@ export interface components {
             series?: components["schemas"]["SeriesInfo"][];
             categories?: components["schemas"]["Category"][];
         };
+        GetProgress200Response: {
+            /**
+             * Format: double
+             * @example 3612.5
+             */
+            positionSeconds: number;
+            /** @example false */
+            completed: boolean;
+            /**
+             * Format: date-time
+             * @example 2025-12-25T10:30:00Z
+             */
+            lastPlayed?: string | null;
+        };
         LibraryBook: components["schemas"]["Book"] & {
+            progress?: components["schemas"]["GetProgress200Response"];
             /**
              * Format: date-time
              * @description Timestamp when book was added to library
@@ -2095,20 +2110,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /**
-                         * Format: double
-                         * @example 3612.5
-                         */
-                        positionSeconds: number;
-                        /** @example false */
-                        completed: boolean;
-                        /**
-                         * Format: date-time
-                         * @example 2025-12-25T10:30:00Z
-                         */
-                        lastPlayed?: string | null;
-                    };
+                    "application/json": components["schemas"]["GetProgress200Response"];
                 };
             };
             /** @description Missing book ID */
@@ -2149,20 +2151,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /**
-                         * Format: double
-                         * @example 0
-                         */
-                        positionSeconds: number;
-                        /** @example true */
-                        completed: boolean;
-                        /**
-                         * Format: date-time
-                         * @example 2025-12-25T10:30:00Z
-                         */
-                        lastPlayed?: string | null;
-                    };
+                    "application/json": components["schemas"]["GetProgress200Response"];
                 };
             };
             /** @description Invalid request (missing bookId or invalid status) */

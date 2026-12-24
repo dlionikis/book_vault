@@ -51,7 +51,13 @@ export const GET = withLogging(async (request: NextRequest) => {
       },
       include: {
         book: {
-          include: BOOK_INCLUDE,
+          include: {
+            ...BOOK_INCLUDE,
+            progress: {
+              where: { userId: user.id },
+              select: { positionSeconds: true, completed: true, lastPlayed: true },
+            },
+          },
         },
       },
       orderBy: {
@@ -61,7 +67,16 @@ export const GET = withLogging(async (request: NextRequest) => {
 
     // Transform using centralized library book transformer
     // Note: transformLibraryBook is async (generates presigned URLs in production)
-    const books = await Promise.all(libraryBooks.map(transformLibraryBook));
+    const books = await Promise.all(
+      libraryBooks.map(async (row) => ({
+        ...(await transformLibraryBook(row)),
+        progress: row.book.progress[0] ?? {
+          positionSeconds: 0,
+          completed: false,
+          lastPlayed: null,
+        },
+      }))
+    );
 
     return NextResponse.json({ books, total: books.length });
   } catch (error) {

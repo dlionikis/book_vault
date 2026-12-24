@@ -1448,6 +1448,13 @@ describe('OpenAPI Contract Tests', () => {
         expect(response.data).toHaveProperty('books');
         expect(response.data).toHaveProperty('total');
         expect(Array.isArray(response.data.books)).toBe(true);
+        for (const book of response.data.books) {
+          expect(book.progress).toMatchObject({
+            positionSeconds: expect.any(Number),
+            completed: expect.any(Boolean),
+          });
+          expect(book.progress).toHaveProperty('lastPlayed');
+        }
         expect(typeof response.data.total).toBe('number');
       });
     });
