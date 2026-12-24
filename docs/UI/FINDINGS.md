@@ -29,7 +29,7 @@ The table gives WCAG text contrast ratios measured from computed foreground and 
 - Settings exposes Light, Dark and System as named choices with a pressed state. Chrome verified that selecting Light from Dark updates the selected button and the document theme. The back link now reads “Back to Home” and opens `/`.
 - Book detail and Library still have a Back header below the global header. The Back button drops its trailing margin when it is the only child. Consolidating navigation headers is a separate layout decision.
 
-The web checks cover the listed states in Chrome. Screen-reader announcements and Safari rendering remain unverified.
+The combined branch also passed the seeded sign-in → search → detail → player → library flow in Chromium and Playwright WebKit. That run exposed local cover requests returning HTTP 401 when fetched by the server-side image optimizer. Local cover URLs now load in the authenticated browser session. Both engines decoded a 2560 × 2560 cover from the local image endpoint in the search results for _A Darker Shade of Magic_. Presigned S3 covers retain image optimization. Desktop Safari itself and screen-reader announcements remain device checks.
 
 ## Downloaded artwork on iOS
 
