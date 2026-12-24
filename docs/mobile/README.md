@@ -1,6 +1,6 @@
 # iOS Mobile Documentation
 
-> **Main documentation**: See [../mobile-ios-plan.md](../mobile-ios-plan.md) for complete iOS development guide.
+> **Current development**: Start with [environment setup](ios-development-setup.md), the [architecture reference](architecture.md), and the [current iOS review](../plans/ios-current-standards-review.md). The [original implementation plan](../archive/ios-phases/mobile-ios-plan.md) is historical.
 
 ---
 

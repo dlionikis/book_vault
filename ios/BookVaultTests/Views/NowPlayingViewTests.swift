@@ -10,6 +10,27 @@ import XCTest
 
 @MainActor
 final class NowPlayingViewTests: XCTestCase {
+    func testAccessibleSeekingMovesThirtySecondsAndClampsAtBoundaries() {
+        var seeks: [TimeInterval] = []
+        for position in [5.0, 50, 95] {
+            let bar = ProgressBarView(label: "Book position", currentTime: position, duration: 100) {
+                seeks.append($0)
+            }
+            bar.adjust(.increment)
+            bar.adjust(.decrement)
+        }
+        XCTAssertEqual(seeks, [35, 0, 80, 20, 100, 65])
+    }
+
+    func testAccessibleSeekingWaitsForKnownDuration() {
+        for duration in [0, -1, .infinity, Double.nan] {
+            let bar = ProgressBarView(label: "Book position", currentTime: 0, duration: duration) { _ in
+                XCTFail("Seeking should be unavailable")
+            }
+            bar.adjust(.increment)
+        }
+    }
+
     // MARK: - formatRemaining
 
     func testFormatsHoursAndMinutes() {

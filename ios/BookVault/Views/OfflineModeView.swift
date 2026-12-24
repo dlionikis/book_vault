@@ -13,123 +13,110 @@ import SwiftUI
 /// Informational view shown in the "Offline" tab when device is offline
 /// Explains what features are available and unavailable
 struct OfflineModeView: View {
-    @ObservedObject private var networkMonitor = NetworkMonitor.shared
+    private let networkMonitor = NetworkMonitor.shared
     @Binding var selectedTab: Tab
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                Spacer()
+            ScrollView {
+                VStack(spacing: 20) {
+                    // Offline icon
+                    Image(systemName: "wifi.slash")
+                        .font(.system(size: 56))
+                        .foregroundColor(.orange)
 
-                // Offline icon
-                Image(systemName: "wifi.slash")
-                    .font(.system(size: 70))
-                    .foregroundColor(.orange)
+                    // Title
+                    Text("You're Offline")
+                        .font(.title)
+                        .fontWeight(.bold)
 
-                // Title
-                Text("You're Offline")
-                    .font(.title)
-                    .fontWeight(.bold)
+                    // Description
+                    Text("Catalog, Browse, Search, and Restores require an internet connection.")
+                        .font(.body)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
 
-                // Description
-                Text("Catalog, Browse, Search, and Restores require an internet connection.")
-                    .font(.body)
-                    .foregroundStyle(PaletteColor.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                    // Available features card
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("Available Offline")
+                            .font(.headline)
+                            .foregroundStyle(PaletteColor.primaryText)
 
-                // Available features card
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Available Offline")
-                        .font(.headline)
-                        .foregroundStyle(PaletteColor.primaryText)
+                        VStack(alignment: .leading, spacing: 12) {
+                            OfflineFeatureRow(
+                                icon: "books.vertical",
+                                title: "Your Library",
+                                description: "Browse your cached library books"
+                            )
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        OfflineFeatureRow(
-                            icon: "books.vertical",
-                            title: "Your Library",
-                            description: "Browse your cached library books"
-                        )
+                            OfflineFeatureRow(
+                                icon: "arrow.down.circle.fill",
+                                title: "Downloads",
+                                description: "Play downloaded audiobooks"
+                            )
 
-                        OfflineFeatureRow(
-                            icon: "arrow.down.circle.fill",
-                            title: "Downloads",
-                            description: "Play downloaded audiobooks"
-                        )
-
-                        OfflineFeatureRow(
-                            icon: "clock",
-                            title: "Playback Progress",
-                            description: "Syncs when you're back online"
-                        )
-                    }
-                }
-                .padding(20)
-                .background(PaletteColor.surface)
-                .cornerRadius(12)
-                .padding(.horizontal, 24)
-
-                // Action buttons
-                VStack(spacing: 12) {
-                    // Retry connection button - refreshes network status and switches tab if connected
-                    Button {
-                        Task {
-                            await retryConnection()
+                            OfflineFeatureRow(
+                                icon: "clock",
+                                title: "Playback Progress",
+                                description: "Syncs when you're back online"
+                            )
                         }
-                    } label: {
-                        HStack {
-                            Image(systemName: "arrow.clockwise")
-                            Text("Retry Connection")
-                        }
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .padding(20)
+                    .background(PaletteColor.surface)
+                    .cornerRadius(12)
                     .padding(.horizontal, 24)
 
-                    Button {
-                        selectedTab = .library
-                    } label: {
-                        HStack {
-                            Image(systemName: "books.vertical")
-                            Text("Go to Library")
+                    // Action buttons
+                    VStack(spacing: 12) {
+                        // Retry connection button - refreshes network status and switches tab if connected
+                        Button {
+                            Task {
+                                await retryConnection()
+                            }
+                        } label: {
+                            HStack {
+                                Image(systemName: "arrow.clockwise")
+                                Text("Retry Connection")
+                            }
+                            .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
                         }
-                        .fontWeight(.medium)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                    }
-                    .buttonStyle(.bordered)
-                    .padding(.horizontal, 24)
+                        .buttonStyle(.borderedProminent)
+                        .padding(.horizontal, 24)
 
-                    Button {
-                        selectedTab = .downloads
-                    } label: {
-                        HStack {
-                            Image(systemName: "arrow.down.circle")
-                            Text("Go to Downloads")
+                        Button {
+                            selectedTab = .library
+                        } label: {
+                            HStack {
+                                Image(systemName: "books.vertical")
+                                Text("Go to Library")
+                            }
+                            .fontWeight(.medium)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
                         }
-                        .fontWeight(.medium)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .buttonStyle(.bordered)
+                        .padding(.horizontal, 24)
+
+                        Button {
+                            selectedTab = .downloads
+                        } label: {
+                            HStack {
+                                Image(systemName: "arrow.down.circle")
+                                Text("Go to Downloads")
+                            }
+                            .fontWeight(.medium)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                        }
+                        .buttonStyle(.bordered)
+                        .padding(.horizontal, 24)
                     }
-                    .buttonStyle(.bordered)
-                    .padding(.horizontal, 24)
                 }
-
-                Spacer()
-
-                // Connection status with live indicator
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(networkMonitor.isConnected ? Color.green : Color.red)
-                        .frame(width: 8, height: 8)
-                    Text(networkMonitor.isConnected ? "Connected - Tap Retry" : "No Connection")
-                        .font(.caption)
-                        .foregroundColor(networkMonitor.isConnected ? .green : .secondary)
-                }
-                .padding(.bottom, 20)
-                .animation(.easeInOut, value: networkMonitor.isConnected)
+                .padding(.vertical, 16)
             }
             .miniPlayerInset()
             .paletteScreen()

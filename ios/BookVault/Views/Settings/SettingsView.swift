@@ -59,18 +59,21 @@ struct SettingsView: View {
                                     Button {
                                         appIconManager.selectedIcon = iconColor
                                     } label: {
-                                        ZStack {
-                                            Circle()
-                                                .fill(iconColor.displayColor)
-                                                .frame(width: 32, height: 32)
-
-                                            if appIconManager.selectedIcon == iconColor {
-                                                Image(systemName: "checkmark")
-                                                    .font(.system(size: 13, weight: .bold))
-                                                    .foregroundColor(.white)
+                                        Image("IconPreview-\(iconColor.rawValue)")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(maxWidth: 32, maxHeight: 32)
+                                            .clipShape(RoundedRectangle(cornerRadius: 7))
+                                            .overlay(alignment: .bottomTrailing) {
+                                                if appIconManager.selectedIcon == iconColor {
+                                                    Image(systemName: "checkmark.circle.fill")
+                                                        .symbolRenderingMode(.palette)
+                                                        .foregroundStyle(.white, .black)
+                                                        .font(.system(size: 14, weight: .bold))
+                                                }
                                             }
-                                        }
-                                        .frame(maxWidth: .infinity)
+                                            .frame(maxWidth: .infinity, minHeight: 44)
+                                            .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("\(iconColor.rawValue) icon")

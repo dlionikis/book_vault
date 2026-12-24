@@ -958,6 +958,6 @@ Zero additional AWS cost. S3 upload uses your existing bucket and `aws s3 sync`.
 
 ## Related Documents
 
-- [scripts/import-libation.ts](../scripts/import-libation.ts) — Existing import script this feeds into
-- [docs/media-configuration.md](../docs/media-configuration.md) — S3 and media path configuration
-- [docs/architecture.md](../docs/architecture.md) — Import workflow documentation
+- [scripts/import-libation.ts](../../scripts/import-libation.ts) — Existing import script this feeds into
+- [docs/media-configuration.md](../media-configuration.md) — S3 and media path configuration
+- [docs/architecture.md](../architecture.md) — Import workflow documentation

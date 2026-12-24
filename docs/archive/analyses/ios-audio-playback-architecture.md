@@ -1,5 +1,7 @@
 # iOS Audio Playback Architecture Analysis
 
+> **Archived December 23, 2026:** Historical analysis, superseded by the [current iOS review](../../plans/ios-current-standards-review.md) and [reconciled documentation backlog](../../plans/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
+
 **Date**: January 3, 2026
 **Status**: Production-ready (no issues found)
 
@@ -360,6 +362,6 @@ No architectural flaws, concurrency issues, or state management problems detecte
 
 ## Related Documentation
 
-- [Cover Image Caching](../architecture/cover-caching.md) - How cover images flow to Now Playing
-- [Offline Downloads](../mobile-ios-plan.md#phase-7-offline-downloads) - Local file playback
-- [Progress Sync](../data-flows.md#progress-sync) - How playback position persists
+- [Cover Image Caching](../../../ios/BookVault/Services/CoverCacheManager.swift) - How cover images flow to Now Playing
+- [Offline Downloads](../ios-phases/mobile-ios-plan.md) - Local file playback
+- [Progress Sync](../../data-flows.md#upserting-progress-create-or-update) - How playback position persists

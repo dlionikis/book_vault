@@ -1,6 +1,6 @@
 # iOS Development Archive
 
-Historical documentation from iOS app development (December 2025).
+Historical iOS phase and feature records. CarPlay and sleep-timer follow-ups were closed per maintainer direction on December 23, 2026; earlier pending statements are historical snapshots.
 
 **Status**: All 8 phases completed. iOS app is production-ready.
 
@@ -19,4 +19,4 @@ Historical documentation from iOS app development (December 2025).
 
 Only if investigating historical iOS implementation decisions.
 
-For current iOS development, see [mobile-ios-plan.md](../../mobile-ios-plan.md).
+For current iOS development, see the [mobile documentation](../../mobile/README.md) and [current review plan](../../plans/ios-current-standards-review.md).

@@ -41,7 +41,7 @@ Native iOS app for Book Vault audiobook library with full feature parity to web 
 - **Face ID / Touch ID Login**: Biometric authentication after initial password login
   - Reason: Enhancement for convenience, not core functionality
   - Priority: Post-launch UX improvement
-  - Plan: See [mobile/face-id-implementation-plan.md](mobile/face-id-implementation-plan.md)
+  - Plan: See [mobile/face-id-implementation-plan.md](face-id-implementation-plan.md)
 
 ---
 
@@ -89,7 +89,7 @@ book-vault/
 
 - VS Code for both backend and iOS
 - Xcode only for SwiftUI Previews or App Store submission
-- See [mobile/vscode-ios-setup.md](mobile/vscode-ios-setup.md)
+- See [mobile/vscode-ios-setup.md](../../mobile/vscode-ios-setup.md)
 
 ### API Contract Management
 
@@ -186,19 +186,19 @@ cd ios && xcodegen generate
 
 **Setup & Workflow:**
 
-- [mobile/ios-development-setup.md](mobile/ios-development-setup.md) - Environment setup
-- [mobile/xcodegen-guide.md](mobile/xcodegen-guide.md) - XcodeGen usage
-- [mobile/vscode-ios-setup.md](mobile/vscode-ios-setup.md) - VS Code iOS development
+- [mobile/ios-development-setup.md](../../mobile/ios-development-setup.md) - Environment setup
+- [mobile/xcodegen-guide.md](../../mobile/xcodegen-guide.md) - XcodeGen usage
+- [mobile/vscode-ios-setup.md](../../mobile/vscode-ios-setup.md) - VS Code iOS development
 
 **Implementation Reference** (patterns from completed phases):
 
-- [mobile/architecture.md](mobile/architecture.md) - MVVM patterns, file structure
-- [mobile/api-integration.md](mobile/api-integration.md) - API client examples
-- [mobile/ios-features.md](mobile/ios-features.md) - Background audio, lock screen
+- [mobile/architecture.md](../../mobile/architecture.md) - MVVM patterns, file structure
+- [mobile/api-integration.md](../../mobile/api-integration.md) - API client examples
+- [mobile/ios-features.md](../../mobile/ios-features.md) - Background audio, lock screen
 
 **Archived:**
 
-- [archive/completed-plans/ios-implementation-phases.md](archive/completed-plans/ios-implementation-phases.md) - Original phase plan with acceptance criteria
+- [archive/completed-plans/ios-implementation-phases.md](../completed-plans/ios-implementation-phases.md) - Original phase plan with acceptance criteria
 
 ---
 

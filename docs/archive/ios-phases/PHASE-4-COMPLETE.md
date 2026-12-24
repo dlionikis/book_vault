@@ -161,7 +161,7 @@ However, the generated Swift models don't include `LibraryBook`. The `GetLibrary
 - Check library status on appear
 - Handle series add dialog
 
-See [library-ux-alignment-plan.md](library-ux-alignment-plan.md) for full implementation plan.
+See library-ux-alignment-plan.md (historical document not retained) for full implementation plan.
 
 ---
 

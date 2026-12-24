@@ -1,5 +1,7 @@
 # Architecture & Test Review — July 2026
 
+> **Archived December 23, 2026:** Historical analysis, superseded by the [current iOS review](../../plans/ios-current-standards-review.md) and [reconciled documentation backlog](../../plans/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
+
 > **Original**: July 12, 2026 — full application review conducted before the S3 archive/restore feature.
 > **Refreshed**: July 19, 2026 — every finding below was **independently re-verified against current code** (three parallel verification passes with file:line evidence). Status tags reflect the July 19 state.
 > **Scope**: backend (app/api, lib), web frontend, iOS app, schema, test suites, validation/CI tooling.
@@ -11,7 +13,7 @@
 Two large bodies of work landed after the original review and substantially closed its gaps:
 
 1. **Pre-restore hardening (PRs #75–#79)** — fixed the P0 security holes and the test-infrastructure defects.
-2. **Dependency major-upgrade ladder (PRs #88–#101)** — see [archive/completed-plans/dependency-major-upgrades.md](../archive/completed-plans/dependency-major-upgrades.md). Net result:
+2. **Dependency major-upgrade ladder (PRs #88–#101)** — see [archive/completed-plans/dependency-major-upgrades.md](../completed-plans/dependency-major-upgrades.md). Net result:
    - **Next 14 → 16**, **React 18 → 19**, **Prisma 5 → 6**, **Storybook → 10.5**, **zod 3 → 4**, **undici → 8**; **`node-fetch` removed** (was unused).
    - **Runtime Node 20 → 24 (Active LTS)** across Docker + CI; the AWS SDK `NodeVersionSupportWarning` is gone.
    - **Deploy build fixed**: cross-arch amd64 (qemu segfault on the Next 16 SWC binary) → **native arm64 / Graviton** (`book-vault:5` task def, healthy in prod).

@@ -42,6 +42,39 @@ final class NowPlayingLayoutUITests: XCTestCase {
         add(shot)
     }
 
+    func testChapterTimelineExposesPositionAndSupportsScrubbing() {
+        let timeline = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Chapter position")
+        ).firstMatch
+        XCTAssertTrue(timeline.waitForExistence(timeout: 8))
+        XCTAssertEqual(timeline.value as? String, "3 minutes, 13 seconds of 30 minutes, 5 seconds")
+        XCTAssertGreaterThanOrEqual(timeline.frame.height, 44)
+
+        // A quarter of chapter two is 7:31 into the chapter. Applying that as a
+        // book timestamp would jump back to chapter one.
+        timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.12)).tap()
+        XCTAssertTrue(app.staticTexts["Chapter 2"].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "7:[23][0-9]")).firstMatch.waitForExistence(timeout: 3))
+    }
+
+    func testBookTimelineExposesPositionAndSupportsDragging() {
+        app.terminate()
+        app.launchArguments.append("--without-chapters")
+        app.launch()
+
+        let timeline = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Book position")
+        ).firstMatch
+        XCTAssertTrue(timeline.waitForExistence(timeout: 8))
+        XCTAssertEqual(timeline.value as? String, "33 minutes, 20 seconds of 8 hours, 12 minutes")
+        XCTAssertGreaterThanOrEqual(timeline.frame.height, 44)
+        let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+        let end = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.2, thenDragTo: end)
+        let halfway = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "4:0[56]:[0-5][0-9]"))
+        XCTAssertTrue(halfway.firstMatch.waitForExistence(timeout: 3))
+    }
+
     /// The controls block should sit against the bottom of the sheet rather
     /// than directly under the title, which is what leaves a visible gap.
     func testControlsAreAnchoredToTheBottom() throws {

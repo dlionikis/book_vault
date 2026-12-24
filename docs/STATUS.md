@@ -1,6 +1,6 @@
 # Project Status & Roadmap
 
-**Last Updated**: August 1, 2026 _(Recent Merges table reflects PRs through #152; update when new PRs land)_
+**Last Updated**: December 23, 2026 _(documentation/source reconciliation; Recent Merges remains a July 2026 historical snapshot)_
 
 ---
 
@@ -15,7 +15,9 @@
 | Backend API | ✅ Complete - OpenAPI spec, contract tests, dual auth         |
 | AWS         | ✅ Live - ECS Fargate, RDS PostgreSQL, S3 (514 GB, 691 books) |
 
-**Known Issues**: See [analysis/architecture-review-2026-07.md](analysis/architecture-review-2026-07.md) — **refreshed July 19, 2026** (every finding re-verified against current code). All P0 security holes and all test-infrastructure defects from the original review are **resolved** (hardening PRs #75–#79 + the dependency-upgrade ladder PRs #88–#101). Remaining, lower-severity backlog: **SEC-2** (mobile bearer path doesn't re-check the DB for deleted users), **SEC-4** (ffprobe still `exec` + no timeout), the `api-helpers.ts` limit cap and the POST /chapters leak (both fixed in #103), and a few low-value component tests. **D-5 resolved** (error/loading/not-found boundaries + AudioPlayer `dark:` variants shipped with the restore UI in #106). Dependency state: Node 24 LTS, Next 16 / React 19 / Prisma 6, `npm audit` 0 high/critical; only **Prisma 6 → 7** remains on the upgrade ladder. Current product notable: **~91% of the S3 library is in the Intelligent-Tiering Archive Access tier** (695 of 764 audio files, per the July 20 sync). The restore workflow is now **fully live across web + iOS** (Phases 0–8): archived books show a badge and auto-initiate a restore on play; a 5-min poller + nightly sync keep state current; SNS→APNs push notifies when a restore completes (validated on-device); series-level "Restore All Archived"; and an admin Health/Restores dashboard for infra observability ([archive/completed-plans/s3-archive-restore-workflow-v2.md](archive/completed-plans/s3-archive-restore-workflow-v2.md) → "Deployed Infrastructure").
+**Current review and remaining work**: See the [documentation audit](plans/documentation-audit-2026-12.md) for the active backlog and completed archive cleanup. Next work is the [iOS code/design review](plans/ios-current-standards-review.md), deleted-user bearer access semantics, shared-state expectations, remaining web UI findings, dependency deferrals, conditional S3 legacy-client cleanup, mini-player dismissal, and maintained architecture documentation. Diagnostics, CarPlay verification, sleep-timer/authenticated-playback device checks, and Recently Added rollout follow-ups are closed per maintainer direction on December 23, 2026.
+
+**Verification boundary**: This refresh reviewed repository source and existing validation records; it did not verify live AWS inventory, current production deployment, installed iOS builds, or physical-device acceptance. The platform table above summarizes project capabilities, not a new production health check.
 
 ---
 
@@ -45,45 +47,31 @@
 
 ### Next Up
 
-- [x] **Pre-restore hardening (P0+P1)** - Security fixes + test infrastructure ([archive/completed-plans/pre-restore-hardening-plan.md](archive/completed-plans/pre-restore-hardening-plan.md)) — ✅ complete (PRs #75–#79)
-- [x] **S3 archive restore workflow** - Restore pipeline + push notifications ([archive/completed-plans/s3-archive-restore-workflow-v2.md](archive/completed-plans/s3-archive-restore-workflow-v2.md)) — ✅ **complete (Phases 0–8, July 2026)**: backend + web + iOS, SNS→APNs push (validated on-device), series-level restore, and the admin Health/Restores dashboard tabs (PRs #88, #98–#121)
-- [x] **Series view toggle (web + iOS)** - Books/Series toggle on Catalog and Library, with series tiles, derived covers, and "N of M in your library" ownership ([archive/completed-plans/series-view-toggle-implementation.md](archive/completed-plans/series-view-toggle-implementation.md)) — ✅ **complete (all phases, July 26, 2026)**, PRs #123–#129. iOS `SeriesListView` retired in favor of the Catalog toggle.
-- [x] **iOS ~2-hour logout + audio stop** - Shared token-refresh coordinator across the API and AVPlayer streaming paths ([plans/ios-audio-session-persistence-plan.md](archive/completed-plans/ios-audio-session-persistence-plan.md)) — ✅ **complete (July 30, 2026)**, PR #131, verified on device
-- [x] **Mini player → bottom bar (iOS)** - Full-width persistent bar above the tab bar, with XCUITest occlusion coverage ([plans/ios-mini-player-bottom-bar-plan.md](archive/completed-plans/ios-mini-player-bottom-bar-plan.md)) — ✅ **complete (July 30, 2026)**, PR #140
-- [x] **iOS Swift 6 language mode** - `SWIFT_VERSION: 6.0` + `SWIFT_STRICT_CONCURRENCY: complete` on all three targets ([archive/completed-plans/ios-modernization-sequencing.md](archive/completed-plans/ios-modernization-sequencing.md)) — ✅ **complete (July 31, 2026)**, PR #144. Completes Plan A (A0–A6).
-- [🧪] **CarPlay (v1: browse + play)** - Scene, browse templates, Now Playing with chapter navigation ([plans/carplay-implementation-plan.md](archive/ios-phases/carplay-implementation-plan.md)) — **all code done** (PRs #145–#148, entitlement wired Aug 1); awaiting the manual CarPlay Simulator + head-unit passes. See below.
-- [ ] **Remove volume slider (iOS)** - Remove the volume slider from the iOS audio playback view
-- [ ] **Duration remaining (iOS)** - Add remaining time display to the audio playback view
-- [ ] **Dismiss mini-player** - Add ability to close the recent playback mini-player
-- [ ] **Add sleep functionality** - Add ability to select a duration for listening where the app will fade-out and pause the audio.
-- [x] **Cold storage retrieval warning** - Warn users when audiobooks are in S3 cold storage and will take time to become available — ✅ shipped as part of the restore workflow ([archive/completed-plans/s3-archive-restore-workflow-v2.md](archive/completed-plans/s3-archive-restore-workflow-v2.md))
-- [x] **Dependency major upgrades** - Next 16, React 19, Prisma 7 (+ ESM), Storybook, Node 24, native arm64/Graviton — ✅ all phases landed ([archive/completed-plans/dependency-major-upgrades.md](archive/completed-plans/dependency-major-upgrades.md)). Four majors deliberately held back (Tailwind 4, TS 7, ESLint 10, sharp) — tracked in [plans/dependency-deferrals.md](plans/dependency-deferrals.md)
+- [ ] Execute the [current iOS code/design review](plans/ios-current-standards-review.md).
+- [ ] Address remaining backend/web/dependency decisions in the [reconciled backlog](plans/documentation-audit-2026-12.md#work-that-must-remain-visible).
+- [ ] Define and implement mini-player dismissal behavior.
+- [ ] Refresh maintained mobile architecture and source examples.
 
-### 🧪 Awaiting manual verification
+### Completed features and closed follow-ups
 
-**CarPlay — all code is done.** The CarPlay scene, Library/Series/Downloaded
-browse templates, auth-state switching, offline/error states, the Now Playing
-template with chapter navigation, and 29 unit tests. Shipped across PRs
-#145–#148. Apple granted the audio entitlement and it is wired (A0/A4, Aug 1).
+Closed for tracking per maintainer direction, December 23, 2026:
 
-What remains is not code:
+- [x] Slow-download diagnostics ([archived investigation](archive/analyses/download-diagnostics.md)).
+- [x] CarPlay verification ([archived implementation](archive/ios-phases/carplay-implementation-plan.md)).
+- [x] Sleep-timer and authenticated-playback device checks ([sleep timer](archive/ios-phases/sleep-timer-plan.md), [testing hardening](archive/completed-plans/testing-hardening-implementation.md)).
+- [x] Recently Added implementation and rollout ([archived record](archive/completed-plans/ios-browse-recently-added.md)).
+- [x] Sleep timer, whole-book remaining time, volume-slider removal, and biometric login.
+- [x] Additional palettes, offline Restores visibility, and offline Now Playing book details ([completed tasks](tasks/README.md)).
+- [x] Swift 6/strict concurrency, NavigationStack modernization, mini-player bottom bar, shared token refresh, and offline login.
+- [x] S3 archive restore, series view toggle, pre-restore hardening, and dependency major-upgrade ladder. [Implementation history](archive/completed-plans/README.md).
 
-| Remaining                        | What it needs                                                                                                                                        |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Provisioning** (A4)            | The App ID needs the CarPlay Audio capability enabled and the profile refreshed. The entitlement key alone does not sign.                            |
-| **Device verification** (C4, C5) | A CarPlay Simulator pass, then one real head-unit pass. **C4 needs no entitlement or provisioning and can be done today** — it is the critical path. |
-
-⚠️ **Nothing in the CarPlay feature has run against a live CarPlay connection.**
-The templates compile and the logic is unit-tested, but only the Simulator pass
-(C4) can confirm the scene connects, rows and artwork render at a real trait
-collection, and phone↔CarPlay playback stays in sync.
+These closure decisions preserve the original test/deployment history; no new runtime validation was performed during documentation cleanup.
 
 ### Future Ideas
 
 - **User Lists** - Custom collections ("Favorites", "Want to Listen", etc.)
 - **Enhanced Search** - Filters, advanced syntax, saved searches
 - **Analytics** - Listening stats, most played, streaks
-- **Face ID** - Biometric login for iOS
 
 ---
 
@@ -112,9 +100,9 @@ collection, and phone↔CarPlay playback stays in sync.
 docker-compose up -d && npm run dev
 
 # Testing
-npm test                    # All tests
+npm test                    # Unit tests only
 npm run test:contract       # API contract tests
-npm run validate            # Full validation
+npm run validate:full       # Complete repository gate
 
 # iOS
 npm run api:generate:swift  # Regenerate Swift models

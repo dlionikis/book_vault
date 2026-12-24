@@ -1,7 +1,9 @@
 # Testing Hardening — Implementation Plan
 
+> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [current backlog and closures](../../plans/documentation-audit-2026-12.md).
+
 > **Date**: July 13, 2026
-> **Status**: ✅ **Substantially complete (July 2026)** — Phases 0, 2, 4, 6 done; Phase 3 intentionally reverted; Phase 1 (iOS placeholder cleanup) folded into ongoing iOS test coverage. **One deliberate open item:** Phase 5's real-device AVFoundation playback smoke (unit tests + refactor are green in CI via PR #86; only the on-device shim check remains — do it on the next device pass). Archived for reference with that caveat.
+> **Status**: Complete / archived. Phases 0, 2, 4, 6 implemented; Phase 3 intentionally reverted; Phase 1 folded into ongoing test coverage. The Phase-5 authenticated-playback device follow-up was closed per maintainer direction on December 23, 2026.
 > **Source**: [testing-coverage-review.md](testing-coverage-review.md) (findings + annotated re-prioritization)
 > **Ordering rationale**: single-user app, manual release process, owner-QA on every TestFlight build. Cheap security-adjacent unit work first, Playwright web smoke second (before the S3 restore feature adds UI states), XCUITest demoted to P2.
 
@@ -14,7 +16,7 @@ The test code for every phase is **authored in VS Code** (that's where the plan,
 - **Phases 4, 6 (web/Node)** — authored AND verified in VS Code (`npm test`, `npm run test:e2e`). Fully autonomous; Xcode not involved.
 - **Phases 1, 2, 3, 5 (Swift)** — authored in VS Code, but Swift can only be compiled/run via Xcode or the `xcodebuild` CLI. Each of these phases ends with a **📋 Xcode handoff prompt** — a self-contained instruction block to paste into Claude running inside Xcode, so it can build, run the tests, and fix failures with the tight inline loop (per-test run buttons, assertion overlays, debugger). The handoff prompt assumes no knowledge of this conversation; everything it needs is in the block. (Alternatively, the VS Code agent can self-verify via `xcodebuild test` — slower log-parsing loop, but no context handoff.)
 
-**Note for Phase 5**: authenticated AV playback should get a real-device smoke test after the unit tests pass — simulator behavior isn't authoritative for AVFoundation/media paths (cf. the project's icon-switching lesson).
+**Historical Phase-5 note:** the real-device smoke was originally retained after unit validation. That delivery follow-up is now closed; use its matrix for regressions when changing AVFoundation behavior.
 
 ---
 
@@ -181,7 +183,7 @@ Also add the happy-path GET to `openapi-contract.test.ts` — `/api/audio/{path}
 
 ---
 
-## Phase 5 — `AuthenticatedAVAssetResourceLoaderDelegate` tests ✅ UNIT DONE / ⏳ DEVICE SMOKE PENDING (July 13, 2026)
+## Phase 5 — `AuthenticatedAVAssetResourceLoaderDelegate` tests: unit done; device smoke closed
 
 > **Outcome**: Did the full protocol-wrapper refactor. Extracted the delegate's core into `ios/BookVault/Services/AuthenticatedResourceLoader.swift` — a `ResourceLoadingRequesting` protocol + an AVFoundation-free `AuthenticatedResourceLoader` (injectable `URLSession`; injectable `concurrentRefreshWaitNanoseconds` so the single-flight "loser" wait doesn't stall tests at the production 0.5s). The delegate is now a thin shim: an `AVAssetResourceLoadingRequest: ResourceLoadingRequesting` extension + forwarding into the core. Public delegate init unchanged, so `AudioPlayerManager` (the only consumer, L486) needs no change. New tests: `ios/BookVaultTests/Services/Real/AuthenticatedResourceLoaderTests.swift` (14 tests, driving a `MockResourceLoadingRequest` + reusing `MockURLProtocol`) — all 6 planned cases plus success-delivers-data/Content-Range parse, missing-token, precedence, and server-error. Concurrency test verified stable across 5 isolated runs (~0.42s each). Full suite **614 tests, 0 failures**; SwiftLint `--strict` clean.
 >

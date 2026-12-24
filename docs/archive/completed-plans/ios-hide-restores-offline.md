@@ -1,5 +1,7 @@
 # fix(ios): Hide the Restores tab while offline
 
+> **Archived December 23, 2026:** Completed implementation or dated validation record. See the [documentation audit](../../plans/documentation-audit-2026-12.md) for current dispositions.
+
 Status: Implemented and validated on the iOS simulator.
 
 ## Problem

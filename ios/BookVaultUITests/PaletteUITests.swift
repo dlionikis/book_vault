@@ -101,6 +101,19 @@ final class PaletteUITests: XCTestCase {
         attach(screen, "copper-Light-browse")
     }
 
+    func testSettingsShowsAllAlternateIconPreviewsAndSavedSelection() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting", "--harness-library", "--harness-offline", "-selectedAppIcon", "Purple"]
+        app.launch()
+        openSettings(in: app)
+        for name in ["Blue", "Indigo", "Purple", "Teal", "Green", "Orange", "Red", "Graphite"] {
+            let button = app.buttons["\(name) icon"]
+            XCTAssertTrue(button.isHittable)
+            XCTAssertEqual(button.isSelected, name == "Purple")
+        }
+        attach(app.screenshot(), "alternate-icon-previews")
+    }
+
     private func openSettings(in app: XCUIApplication) {
         XCTAssertTrue(app.tabBars.buttons["Offline"].waitForExistence(timeout: 10))
         app.tabBars.buttons["Settings"].tap()

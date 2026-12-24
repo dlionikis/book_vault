@@ -14,7 +14,8 @@ import SwiftUI
 /// `UITestEnvironment.shouldShowNowPlayingHarness`.
 struct NowPlayingHarnessView: View {
     var body: some View {
-        NowPlayingView()
+        // Stand in for the AVPlayer seek completion in this audio-free fixture.
+        NowPlayingView(seekToTime: { AudioPlayerManager.shared.currentTime = $0 })
             .onAppear {
                 // State is populated directly rather than via play(book:),
                 // which would start a real async load that fails without a
@@ -30,7 +31,8 @@ struct NowPlayingHarnessView: View {
                 // After currentTime: updateChapters resolves the current
                 // chapter against it, so the reverse order leaves
                 // currentChapterId nil and the chapter row unrendered.
-                manager.updateChapters(Chapter.mockChapters)
+                let noChapters = ProcessInfo.processInfo.arguments.contains("--without-chapters")
+                manager.updateChapters(noChapters ? [] : Chapter.mockChapters)
             }
     }
 }

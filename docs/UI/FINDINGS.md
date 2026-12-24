@@ -4,7 +4,7 @@ Observations made while rebuilding the screens from source. Ordered roughly by h
 
 ## Structure
 
-1. **iOS tab overflow.** `ContentView.swift` declares seven tabs (Catalog, Browse, Search, Library, Downloads, Restores, Settings). UIKit shows the first four plus a system "More" tab, so Downloads, Restores and Settings are one level deep behind a list the app does not design. Offline mode swaps Catalog/Browse/Search for a single Offline tab, so the set becomes five and fits.
+1. **iOS tab overflow.** `ContentView.swift` declares seven tabs (Catalog, Browse, Search, Library, Downloads, Restores, Settings). UIKit shows the first four plus a system "More" tab, so Downloads, Restores and Settings are one level deep behind a list the app does not design. Offline mode replaces Catalog/Browse/Search with Offline and hides Restores. The four visible tabs are Offline, Library, Downloads, and Settings. [Simulator captures](../design/ios-navigation/current-navigation.png)
 2. **Series browsing lives in different places.** Web: a "Browse Series" button on Home plus `/browse/series`. iOS: only the Books/Series segmented control on Catalog and Library (`BrowseView` deliberately omits Series).
 3. **Play gating differs.** iOS shows Play and Download only after the book is in the library (`BookDetailView`, `isInLibrary`). Web always shows the fixed "Play Book" bar regardless of library state.
 4. **Web has two headers stacked** on most sub-pages: the global header from `layout.tsx` and a second white bar holding only the Back button. On Book detail and Library that second bar's Back button has `mb-6` inside a `py-4` container, leaving uneven bottom space.

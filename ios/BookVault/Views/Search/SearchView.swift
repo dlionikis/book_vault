@@ -12,14 +12,7 @@ import SwiftUI
 /// Main search screen with autocomplete suggestions and results
 struct SearchView: View {
     @Environment(\.bookPalette) private var palette
-    @ObservedObject private var searchManager = SearchManager.shared
-    @State private var searchText = ""
-    @State private var suggestions: GetSearchSuggestions200Response?
-    @State private var searchResults: SearchAll200Response?
-    @State private var isLoading = false
-    @State private var currentPage = 1
-    @State private var errorMessage: String?
-    @State private var isSearching = false
+    @State private var search = SearchSession()
     @FocusState private var isSearchFieldFocused: Bool
 
     private let columns = [
@@ -35,23 +28,20 @@ struct SearchView: View {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(PaletteColor.secondaryText)
 
-                        TextField("Search audiobooks...", text: $searchText)
+                        TextField("Search audiobooks...", text: Binding(get: { search.text }, set: { search.edit($0) }))
                             .textFieldStyle(.plain)
                             .focused($isSearchFieldFocused)
                             .autocapitalization(.none)
                             .autocorrectionDisabled()
                             .submitLabel(.search)
                             .onSubmit {
-                                performSearch()
-                            }
-                            .onChange(of: searchText) { _, newValue in
-                                handleSearchTextChange(newValue)
+                                search.submit()
                             }
                             .accessibilityLabel("Search audiobooks")
 
-                        if !searchText.isEmpty {
+                        if !search.text.isEmpty {
                             Button {
-                                clearSearch()
+                                search.edit("")
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
                                     .foregroundStyle(PaletteColor.secondaryText)
@@ -63,9 +53,9 @@ struct SearchView: View {
                     .background(PaletteColor.surface)
                     .cornerRadius(10)
 
-                    if isSearching {
+                    if !search.text.isEmpty {
                         Button("Cancel") {
-                            clearSearch()
+                            search.edit("")
                             isSearchFieldFocused = false
                         }
                     }
@@ -76,12 +66,12 @@ struct SearchView: View {
 
                 // Content area
                 ScrollView {
-                    if isLoading, searchResults == nil {
+                    if search.isLoadingResults, search.results == nil {
                         // Loading state
                         ProgressView("Searching...")
                             .padding(.top, 100)
                             .accessibilityLabel("Searching for books")
-                    } else if let error = errorMessage {
+                    } else if let error = search.errorMessage, search.results == nil {
                         // Error state
                         VStack(spacing: 16) {
                             Image(systemName: "exclamationmark.triangle")
@@ -98,15 +88,15 @@ struct SearchView: View {
                                 .padding(.horizontal)
 
                             Button("Try Again") {
-                                performSearch()
+                                search.submit()
                             }
                             .buttonStyle(.borderedProminent)
                         }
                         .padding()
-                    } else if let results = searchResults {
+                    } else if let results = search.results {
                         // Search results
                         searchResultsView(results)
-                    } else if !searchText.isEmpty, let suggestions {
+                    } else if !search.text.isEmpty, let suggestions = search.suggestions {
                         // Suggestions while typing
                         suggestionsView(suggestions)
                     } else {
@@ -120,12 +110,13 @@ struct SearchView: View {
             .navigationTitle("Search")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .onAppear {
-            // Auto-focus search field when view appears
-            // Use a small delay to ensure the view is fully loaded and keyboard appears reliably
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                isSearchFieldFocused = true
-            }
+        .task(id: search.request) { [request = search.request] in
+            if let request { await load(request) }
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled else { return }
+            isSearchFieldFocused = true
         }
     }
 
@@ -226,7 +217,7 @@ struct SearchView: View {
                     Text("No Books Found")
                         .font(.headline)
 
-                    Text("No results found for '\(searchText)'")
+                    Text("No results found for '\(search.text)'")
                         .font(.subheadline)
                         .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
@@ -235,7 +226,7 @@ struct SearchView: View {
                 .padding(.top, 60)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("\(results.pagination.total) results for '\(searchText)'")
+                    Text("\(results.pagination.total) results for '\(search.text)'")
                         .font(.subheadline)
                         .foregroundStyle(PaletteColor.secondaryText)
                         .padding(.horizontal)
@@ -250,11 +241,14 @@ struct SearchView: View {
 
                         // Load more indicator
                         if results.pagination.page < results.pagination.pages {
-                            ProgressView()
-                                .gridCellColumns(columns.count)
-                                .onAppear {
-                                    loadMoreResults()
-                                }
+                            if search.errorMessage != nil {
+                                Button("Retry loading more results") { search.loadNextPage() }
+                            } else {
+                                ProgressView()
+                                    .gridCellColumns(columns.count)
+                                    .id(results.pagination.page)
+                                    .onAppear { search.loadNextPage() }
+                            }
                         }
                     }
                     .padding(.horizontal)
@@ -331,115 +325,29 @@ struct SearchView: View {
 
     // MARK: - Search Actions
 
-    /// Handles changes to the search text (for suggestions)
-    private func handleSearchTextChange(_ newValue: String) {
-        isSearching = !newValue.isEmpty
-
-        // Clear results when text changes
-        searchResults = nil
-        errorMessage = nil
-
-        // Don't fetch suggestions if text is empty
-        guard !newValue.isEmpty else {
-            suggestions = nil
-            return
-        }
-
-        // Fetch suggestions with debouncing
-        Task {
-            do {
-                let result = try await searchManager.getSearchSuggestions(query: newValue)
-                // Only update if the search text hasn't changed
-                if searchText == newValue {
-                    suggestions = result
+    private func load(_ request: SearchSession.Request) async {
+        do {
+            switch request.kind {
+            case .suggestions:
+                try await Task.sleep(for: .milliseconds(300))
+                let response = try await SearchManager.shared.getSearchSuggestions(query: request.query)
+                try Task.checkCancellation()
+                search.receive(response, for: request)
+            case let .results(page):
+                let response = try await SearchManager.shared.search(query: request.query, page: page)
+                try Task.checkCancellation()
+                if search.receive(response, for: request), page == 1 {
+                    isSearchFieldFocused = false
                 }
-            } catch is CancellationError {
-                // Ignore cancellation errors from debouncing
-            } catch let error as APIError {
-                // Silently ignore 400 errors (query too short) - this is expected during typing
-                if case .serverError(400, _) = error {
-                    // Clear suggestions when query is too short
-                    if searchText == newValue {
-                        suggestions = nil
-                    }
-                } else {
-                    DebugLogger.error("Failed to fetch suggestions", error: error)
-                }
-            } catch {
-                DebugLogger.error("Failed to fetch suggestions", error: error)
             }
+        } catch {
+            guard !Task.isCancelled, search.request == request else { return }
+            DebugLogger.error("Search request failed", error: error)
+            search.fail(error, for: request)
         }
-    }
-
-    /// Performs a full search
-    private func performSearch() {
-        // Trim and validate search text
-        let trimmedQuery = searchText.trimmingCharacters(in: .whitespaces)
-        guard trimmedQuery.count >= 2 else {
-            // Don't perform search if query is too short
-            return
-        }
-
-        isLoading = true
-        errorMessage = nil
-        suggestions = nil // Clear suggestions when performing full search
-        currentPage = 1
-
-        Task {
-            do {
-                let result = try await searchManager.search(query: trimmedQuery, page: currentPage)
-                searchResults = result
-                isSearchFieldFocused = false // Dismiss keyboard
-            } catch {
-                DebugLogger.error("Search failed", error: error)
-                errorMessage = error.localizedDescription
-            }
-
-            isLoading = false
-        }
-    }
-
-    /// Loads more search results (pagination)
-    private func loadMoreResults() {
-        guard let results = searchResults,
-              results.pagination.page < results.pagination.pages,
-              !isLoading
-        else {
-            return
-        }
-
-        isLoading = true
-        currentPage += 1
-
-        Task {
-            do {
-                let moreResults = try await searchManager.search(query: searchText, page: currentPage)
-
-                // Append new results to existing ones
-                var updatedResults = results
-                updatedResults.results.append(contentsOf: moreResults.results)
-                updatedResults.pagination = moreResults.pagination
-
-                searchResults = updatedResults
-            } catch {
-                DebugLogger.error("Failed to load more results", error: error)
-                // Don't show error for pagination failures, just stop loading
-            }
-
-            isLoading = false
-        }
-    }
-
-    /// Clears the search
-    private func clearSearch() {
-        searchText = ""
-        searchResults = nil
-        suggestions = nil
-        errorMessage = nil
-        isSearching = false
-        currentPage = 1
     }
 }
+
 // MARK: - Previews
 
 #Preview("Search View (Empty)") {

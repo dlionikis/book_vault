@@ -92,9 +92,9 @@ final class TabNavigationUITests: UITestCase {
 final class OfflineLibraryUITests: XCTestCase {
     private let app = XCUIApplication()
 
-    private func launch(offline: Bool) {
+    private func launch(offline: Bool, arguments: [String] = []) {
         continueAfterFailure = false
-        app.launchArguments = ["--uitesting", "--harness-library"]
+        app.launchArguments = ["--uitesting", "--harness-library"] + arguments
         if offline { app.launchArguments.append("--harness-offline") }
         app.launch()
     }
@@ -128,6 +128,45 @@ final class OfflineLibraryUITests: XCTestCase {
         done.tap()
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.label, "Pause", "Local audio should keep playing through the sheet transition")
+    }
+
+    func testOfflineLayoutKeepsPlayerAboveTabs() {
+        checkOfflineLayout()
+    }
+
+    func testOfflineLayoutAtAccessibilityTextSize() {
+        checkOfflineLayout(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+    }
+
+    private func checkOfflineLayout(arguments: [String] = []) {
+        launch(offline: true, arguments: arguments)
+        let offline = app.tabBars.buttons["Offline"]
+        XCTAssertTrue(offline.waitForExistence(timeout: 10))
+        offline.tap()
+        let heading = app.staticTexts["You're Offline"]
+        let player = app.buttons[A11yID.MiniPlayer.playPause]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertTrue(player.exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "offline-layout"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertGreaterThanOrEqual(heading.frame.minY, app.navigationBars.firstMatch.frame.maxY)
+        XCTAssertLessThanOrEqual(player.frame.maxY, offline.frame.minY)
+        XCTAssertTrue(player.isHittable)
+        player.tap()
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Pause'"), object: player)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 10), .completed)
+
+        let content = app.scrollViews.firstMatch
+        let downloads = app.buttons["Go to Downloads"]
+        for _ in 0 ..< 4 where downloads.frame.maxY > player.frame.minY {
+            content.swipeUp()
+        }
+        XCTAssertTrue(downloads.isHittable)
+        XCTAssertLessThanOrEqual(downloads.frame.maxY, player.frame.minY)
+        downloads.tap()
+        XCTAssertTrue(app.tabBars.buttons["Downloads"].isSelected)
     }
 
     func testColdOfflinePlayerOpensCachedDetail() {

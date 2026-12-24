@@ -50,7 +50,7 @@ book_vault/
 
 ### Option 1: Continue Setup (Recommended)
 
-Follow the [NEXT_STEPS.md](NEXT_STEPS.md) guide to:
+Follow the NEXT_STEPS.md (historical document not retained) guide to:
 
 1. Initialize Next.js with TypeScript
 2. Set up PostgreSQL database
@@ -132,7 +132,7 @@ After analysis, we recommend:
 - **Auth**: NextAuth.js
 - **Deployment**: AWS ECS/Fargate
 
-Rationale documented in [ARCHITECTURE.md](ARCHITECTURE.md).
+Rationale documented in [ARCHITECTURE.md](../../architecture.md).
 
 ## 🎬 Next Actions
 
@@ -206,16 +206,16 @@ All requirements are documented and ready for implementation!
 All answers are in the documentation:
 
 - **What's the project about?** → [README.md](README.md)
-- **How is it built?** → [ARCHITECTURE.md](ARCHITECTURE.md)
-- **What's next?** → [NEXT_STEPS.md](NEXT_STEPS.md)
-- **How do I contribute?** → [CONTRIBUTING.md](CONTRIBUTING.md)
-- **What changed?** → [CHANGELOG.md](CHANGELOG.md)
+- **How is it built?** → [ARCHITECTURE.md](../../architecture.md)
+- **What's next?** → NEXT_STEPS.md (historical document not retained)
+- **How do I contribute?** → [CONTRIBUTING.md](../../../CONTRIBUTING.md)
+- **What changed?** → [CHANGELOG.md](../../../CHANGELOG.md)
 
 For AI agents:
 
-- **Project context?** → [CLAUDE.md](../CLAUDE.md)
-- **Development goals?** → [development-roadmap.md](development-roadmap.md)
-- **Current status?** → [STATUS.md](STATUS.md)
+- **Project context?** → [CLAUDE.md](../../../CLAUDE.md)
+- **Development goals?** → [development-roadmap.md](../../STATUS.md)
+- **Current status?** → [STATUS.md](../../STATUS.md)
 
 ## 🎉 You're All Set!
 

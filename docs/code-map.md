@@ -86,7 +86,7 @@
 - [app/narrators/[id]/page.tsx](../app/narrators/[id]/page.tsx) - Narrator detail pages
 - [app/series/[id]/page.tsx](../app/series/[id]/page.tsx) - Series detail pages
 - [app/categories/[id]/page.tsx](../app/categories/[id]/page.tsx) - Category detail pages
-- [app/browse/page.tsx](../app/browse/page.tsx) - Browse landing page
+- [app/browse/authors/page.tsx](../app/browse/authors/page.tsx) - Author browsing (categories, narrators, and series have sibling pages)
 
 ---
 
@@ -181,7 +181,7 @@
 **Components**:
 
 - [AudioPlayer.tsx](../components/AudioPlayer.tsx) → Auto-saves position every 10 seconds
-- [ProgressBadge.tsx](../components/ProgressBadge.tsx) → Visual progress indicator
+- [ProgressStatus.tsx](../components/ProgressStatus.tsx) → Visual progress indicator
 - [ProgressControls.tsx](../components/ProgressControls.tsx) → Manual controls (mark finished/reset)
 - [ContinueListening.tsx](../components/ContinueListening.tsx) → Server component showing in-progress books
 
@@ -284,7 +284,7 @@
 **Files**:
 
 - [lib/api-types.ts](../lib/api-types.ts) → TypeScript interfaces (generated from OpenAPI)
-- [lib/api-schemas.ts](../lib/api-schemas.ts) → Zod validation schemas
+- [**tests**/helpers/api-schemas.ts](../__tests__/helpers/api-schemas.ts) → Test-only Zod validation schemas
 - [lib/types.ts](../lib/types.ts) → Shared type definitions
 
 **Pattern**: API routes validate with Zod, transform to TypeScript types, return OpenAPI-compliant responses

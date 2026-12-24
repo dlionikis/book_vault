@@ -452,7 +452,7 @@ npm test -- mobile-integration
 
 ## Reference Documentation
 
-- [API Quick Reference](api-quick-ref.md) - Current API endpoints
-- [Mobile iOS Plan](mobile-ios-plan.md) - Overall iOS strategy
-- [API Integration Guide](mobile/api-integration.md) - iOS implementation examples
-- [Implementation Phases](mobile/implementation-phases.md) - iOS development phases
+- [API Quick Reference](../../api-quick-ref.md) - Current API endpoints
+- [Mobile iOS Plan](../ios-phases/mobile-ios-plan.md) - Overall iOS strategy
+- [API Integration Guide](../../mobile/api-integration.md) - iOS implementation examples
+- [Implementation Phases](ios-implementation-phases.md) - iOS development phases

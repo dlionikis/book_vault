@@ -80,7 +80,7 @@ No changes to API calls:
 
 **Phase 4**: Create new `LibraryView` for user's personal library
 
-See [library-ux-alignment-plan.md](library-ux-alignment-plan.md) for full implementation plan.
+See library-ux-alignment-plan.md (historical document not retained) for full implementation plan.
 
 ---
 

@@ -1,11 +1,11 @@
 # CarPlay App — Implementation Plan & Task Breakdown
 
+> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [current backlog and closures](../../plans/documentation-audit-2026-12.md).
+
 > **Created**: July 27, 2026
 > **Reviewed**: July 31, 2026 — every §1 finding re-verified against current code; see §0
-> **Status**: 🧪 **All code is done — remaining work is manual QA (C4, C5).**
-> Tracks A, B and C1–C3/C6 are complete. Apple granted the entitlement and A4
-> wired it (August 1, 2026). What remains cannot be done from the codebase:
-> C4 and C5 need a CarPlay Simulator / head-unit pass.
+> **Status**: Complete / archived. CarPlay verification follow-up closed per maintainer direction.
+> Tracks A, B and C1–C3/C6 were implemented; entitlement wiring was recorded August 1, 2026.
 > **Priority**: TBD
 > **Platform**: iOS only
 > **Requirements doc**: [carplay-app-plan.md](carplay-app-plan.md)
@@ -110,7 +110,7 @@ These are the findings that drive the task list:
 
 4. **`AuthManager` clears state on logout but nothing in a CarPlay scene would react.** There's a
    known `forceLogout()` path plus the open session-persistence bug
-   ([ios-audio-session-persistence-plan.md](../archive/completed-plans/ios-audio-session-persistence-plan.md)). The CarPlay
+   ([ios-audio-session-persistence-plan.md](../completed-plans/ios-audio-session-persistence-plan.md)). The CarPlay
    scene must _observe_ `isAuthenticated` and swap its root template live, mid-drive. Also note
    `isRestoringSession` starts `true` — CarPlay can connect before the keychain restore finishes,
    so "not authenticated yet" ≠ "logged out". Rendering the sign-in message on a cold CarPlay
@@ -246,7 +246,7 @@ this app, and CarPlay renders dead buttons if they are left on.
 
 ---
 
-### 🧪 Remaining work is manual QA (as of August 1, 2026)
+### Historical manual-QA snapshot (August 1, 2026; follow-up now closed)
 
 All code is done, including the entitlement wiring. The two open tasks both need
 hardware or a live CarPlay connection:
@@ -507,7 +507,7 @@ throttling, image scaling at real trait collections, or Siri/voice interactions.
 
 ---
 
-## 7. Acceptance Criteria (refined from the requirements doc)
+## 7. Acceptance Criteria (historical snapshot)
 
 - [x] Apple CarPlay audio entitlement obtained and added to `BookVault.entitlements` (A0, A4).
 - [ ] App ID capability enabled + provisioning profile refreshed; a real-device build signs successfully (A4).

@@ -1,9 +1,10 @@
 # CarPlay App — Requirements
 
+> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [current backlog and closures](../../plans/documentation-audit-2026-12.md).
+
 > **Created**: July 25, 2026
-> **Status**: ⏸️ **Implemented, blocked on the Apple entitlement.** Browse, playback
-> and Now Playing all ship; see [carplay-implementation-plan.md](carplay-implementation-plan.md)
-> for what remains (A0 entitlement request, A4 wiring, C4/C5 device passes).
+> **Status**: Complete / archived. CarPlay verification follow-up closed per maintainer direction.
+> See the [implementation history](carplay-implementation-plan.md).
 > **Priority**: TBD
 > **Platform**: iOS only
 
@@ -64,7 +65,7 @@ Per discussion, v1 is intentionally constrained to match Apple's CarPlay audio a
 3. **Offline/downloaded content**: Does v1 CarPlay only stream (same as phone today), or does it need to account for any offline/downloaded playback path? (Need to confirm whether Book Vault iOS has a download-for-offline feature at all — not confirmed in the investigation.)
 4. **Chapter navigation**: Chapters are lazy-loaded on first playback per project docs — does CarPlay's Now Playing template need chapter data pre-fetched before the scene can display chapter skip controls, and what's the UX if chapters haven't loaded yet?
 5. **Testing**: CarPlay can only be fully tested via the CarPlay Simulator (bundled with Xcode) or a real head unit/dock. Should be called out as a testing-approach decision before implementation — this is a different QA loop than the existing simulator-based iOS test flow.
-6. **Auth/session behavior in CarPlay**: If the [iOS logout/session bug](../archive/completed-plans/ios-audio-session-persistence-plan.md) reproduces while CarPlay is connected, what should CarPlay show? Worth sequencing CarPlay after that bug is resolved, since a mid-drive forced logout with no way to re-auth from CarPlay would be a bad experience.
+6. **Auth/session behavior in CarPlay**: If the [iOS logout/session bug](../completed-plans/ios-audio-session-persistence-plan.md) reproduces while CarPlay is connected, what should CarPlay show? Worth sequencing CarPlay after that bug is resolved, since a mid-drive forced logout with no way to re-auth from CarPlay would be a bad experience.
 
 ## Explicitly Out of Scope (per this request, v1)
 
@@ -73,7 +74,7 @@ Per discussion, v1 is intentionally constrained to match Apple's CarPlay audio a
 - Download/offline management from CarPlay.
 - Account settings / login form inside CarPlay.
 
-## Acceptance Criteria
+## Acceptance Criteria (historical snapshot)
 
 Superseded by §7 of the [implementation plan](carplay-implementation-plan.md),
 which tracks these against actual tasks. Status as of July 31, 2026:

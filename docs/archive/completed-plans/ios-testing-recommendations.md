@@ -162,7 +162,7 @@ All 22 SwiftUI views have at least one preview variant:
 
 ## Part 3: Implementation Plan Summary
 
-See **[ios-testing-implementation-plan.md](ios-testing-implementation-plan.md)** for detailed phased implementation guide.
+See **[ios-testing-implementation-plan.md](testing-hardening-implementation.md)** for detailed phased implementation guide.
 
 ### Phase Overview
 
@@ -288,9 +288,9 @@ class ProgressManager {
 
 ## Related Documents
 
-- **[ios-testing-implementation-plan.md](ios-testing-implementation-plan.md)** - Detailed phased implementation guide
-- **[mobile-ios-plan.md](mobile-ios-plan.md)** - iOS app development plan
-- **[STATUS.md](STATUS.md)** - Current project status
+- **[ios-testing-implementation-plan.md](testing-hardening-implementation.md)** - Detailed phased implementation guide
+- **[mobile-ios-plan.md](../ios-phases/mobile-ios-plan.md)** - iOS app development plan
+- **[STATUS.md](../../STATUS.md)** - Current project status
 
 ---
 

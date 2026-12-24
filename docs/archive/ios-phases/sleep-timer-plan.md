@@ -1,9 +1,10 @@
 # Sleep Timer — Implementation Plan (iOS)
 
-> **Status**: ✅ **Implemented.** Phases 1–7 complete; `validate:full` green
+> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [current backlog and closures](../../plans/documentation-audit-2026-12.md).
+
+> **Status**: Complete / archived. Implementation and device-check follow-up closed for tracking.
+> Original implementation validation recorded `validate:full` green
 > (804 iOS tests, SwiftLint strict, web suites, contract tests).
-> Remaining: the on-device manual pass in §7.3 — it **cannot** be done in the
-> simulator and is the real acceptance test.
 > **Spec**: [sleep-timer-spec.md](./sleep-timer-spec.md) — read that for _what_ and _why_.
 > This document is the _how_: exact files, signatures, insertion points, diffs.
 

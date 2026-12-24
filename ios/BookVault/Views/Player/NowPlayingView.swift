@@ -18,6 +18,8 @@ struct NowPlayingView: View {
     /// player, which can be presented over anything.
     var presentedFromBookId: UUID?
 
+    var seekToTime: (TimeInterval) -> Void = { AudioPlayerManager.shared.seek(to: $0) }
+
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var sleepTimer = SleepTimerManager.shared
     @ObservedObject private var playbackSettings = PlaybackSettings.shared
@@ -143,10 +145,11 @@ struct NowPlayingView: View {
                             // Chapter-scoped progress bar
                             if let currentChapter = audioPlayer.getCurrentChapter() {
                                 ProgressBarView(
+                                    label: "Chapter position",
                                     currentTime: audioPlayer.currentTime - currentChapter.startTime,
                                     duration: currentChapter.duration,
                                     onSeek: { chapterRelativeTime in
-                                        audioPlayer.seek(to: currentChapter.startTime + chapterRelativeTime)
+                                        seekToTime(currentChapter.startTime + chapterRelativeTime)
                                     }
                                 )
                                 .padding(.horizontal, 32)
@@ -158,11 +161,10 @@ struct NowPlayingView: View {
                             } else {
                                 // Fallback: Full book progress (no chapters)
                                 ProgressBarView(
+                                    label: "Book position",
                                     currentTime: audioPlayer.currentTime,
                                     duration: audioPlayer.duration,
-                                    onSeek: { time in
-                                        audioPlayer.seek(to: time)
-                                    }
+                                    onSeek: seekToTime
                                 )
                                 .padding(.horizontal, 32)
 
@@ -525,6 +527,7 @@ struct NowPlayingView: View {
 
 struct ProgressBarView: View {
     @Environment(\.bookPalette) private var palette
+    let label: LocalizedStringKey
     let currentTime: TimeInterval
     let duration: TimeInterval
     let onSeek: (TimeInterval) -> Void
@@ -533,8 +536,8 @@ struct ProgressBarView: View {
     @State private var draggedValue: Double = 0
 
     var progress: Double {
-        guard duration > 0 else { return 0 }
-        return isDragging ? draggedValue : currentTime / duration
+        guard canSeek else { return 0 }
+        return isDragging ? draggedValue : max(0, min(currentTime / duration, 1))
     }
 
     var body: some View {
@@ -557,22 +560,52 @@ struct ProgressBarView: View {
                     .shadow(radius: 2)
                     .offset(x: max(0, min(geometry.size.width * progress - 10, geometry.size.width - 20)))
             }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        guard canSeek, geometry.size.width > 0 else { return }
                         isDragging = true
                         let newProgress = min(max(0, value.location.x / geometry.size.width), 1)
                         draggedValue = newProgress
                     }
                     .onEnded { value in
                         isDragging = false
+                        guard canSeek, geometry.size.width > 0 else { return }
                         let newProgress = min(max(0, value.location.x / geometry.size.width), 1)
                         let newTime = newProgress * duration
                         onSeek(newTime)
                     }
             )
         }
-        .frame(height: 20)
+        .frame(height: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(canSeek
+            ? Text("\(spokenTime(currentTime)) of \(spokenTime(duration))")
+            : Text("Duration unavailable"))
+        .accessibilityAdjustableAction(adjust)
+        .disabled(!canSeek)
+    }
+
+    private var canSeek: Bool {
+        duration.isFinite && duration > 0 && currentTime.isFinite
+    }
+
+    private func spokenTime(_ seconds: TimeInterval) -> String {
+        Duration.seconds(max(0, min(seconds, duration)).rounded(.down))
+            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
+    }
+
+    func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        guard canSeek else { return }
+        let position = min(duration, max(0, currentTime))
+        switch direction {
+        case .increment: onSeek(min(duration, position + 30))
+        case .decrement: onSeek(max(0, position - 30))
+        @unknown default: break
+        }
     }
 }
 

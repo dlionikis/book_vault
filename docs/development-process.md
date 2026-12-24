@@ -178,7 +178,7 @@ Five workflows run on PRs to `main`:
 ## 5. Hardening invariants — MUST NOT regress
 
 These came out of the [pre-restore hardening plan](archive/completed-plans/pre-restore-hardening-plan.md)
-(PRs #75–#79) and the [July 2026 architecture review](analysis/architecture-review-2026-07.md).
+(PRs #75–#79) and the [July 2026 architecture review](archive/analyses/architecture-review-2026-07.md).
 They are load-bearing security and test-infrastructure properties. Each has a **guard**
 (what keeps it true) and a **manual check** (how to verify by hand). When you add code,
 do not reintroduce the anti-pattern; when you review, spot-check these.

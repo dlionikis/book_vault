@@ -1,7 +1,9 @@
 # OpenAPI Audit - Phase 4: Manual Edge Cases
 
+> **Archived December 23, 2026:** Completed implementation or dated validation record. See the [documentation audit](../../plans/documentation-audit-2026-12.md) for current dispositions.
+
 **Date:** December 27, 2025
-**Plan Reference:** [docs/openapi-mismatch-audit-plan.md](../openapi-mismatch-audit-plan.md)
+**Plan Reference:** docs/openapi-mismatch-audit-plan.md (historical document not retained)
 **Goal:** Validate edge cases difficult to automate using manual curl testing
 
 ---
@@ -123,12 +125,12 @@ HTTP Status: 200
 
 **Code Review:**
 
-1. **Register endpoint** ([app/api/auth/register/route.ts](../../app/api/auth/register/route.ts))
+1. **Register endpoint** (`app/api/auth/register/route.ts` (historical endpoint source no longer present))
    - ✅ Returns `{error: string}` for 400 responses
    - ✅ Returns `{error: string}` for 409 responses
    - ✅ Returns `{message: string, user: User}` for 201 responses
 
-2. **Library DELETE endpoint** ([app/api/library/[bookId]/route.ts](../../app/api/library/%5BbookId%5D/route.ts))
+2. **Library DELETE endpoint** ([app/api/library/[bookId]/route.ts](../../../app/api/library/%5BbookId%5D/route.ts))
    - ✅ Returns `{message: string}` for 200 responses
    - ✅ Returns `{error: string}` for 404 responses
    - ✅ Returns `{error: string}` for 500 responses
@@ -152,9 +154,9 @@ HTTP Status: 200
 
 ## Implementation Files Verified
 
-- [app/api/auth/register/route.ts](../../app/api/auth/register/route.ts) - User registration endpoint
-- [app/api/library/[bookId]/route.ts](../../app/api/library/%5BbookId%5D/route.ts) - Library management endpoint
-- [docs/api/openapi.yaml](openapi.yaml) - OpenAPI specification (source of truth)
+- `app/api/auth/register/route.ts` (historical endpoint source no longer present) - User registration endpoint
+- [app/api/library/[bookId]/route.ts](../../../app/api/library/%5BbookId%5D/route.ts) - Library management endpoint
+- [docs/api/openapi.yaml](../../api/openapi.yaml) - OpenAPI specification (source of truth)
 
 ---
 

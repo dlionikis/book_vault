@@ -2,7 +2,7 @@
 
 > Quick navigation for Book Vault documentation
 
-**Last Updated**: August 1, 2026
+**Last Updated**: December 23, 2026
 
 ---
 
@@ -111,10 +111,17 @@
 
 ## Plans (Active)
 
-| File                                                             | Purpose                                                                             |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [plans/dependency-deferrals.md](plans/dependency-deferrals.md)   | Held-back dep majors (Tailwind 4, TS 7, ESLint 10, sharp) + accepted audit findings |
-| [plans/audible-download-plan.md](plans/audible-download-plan.md) | Audible download integration plan (planned)                                         |
+The [December documentation audit](plans/documentation-audit-2026-12.md) reconciles completed,
+superseded, deferred, and unverified work across plans and archives. Its backlog includes
+remaining actionable work and maintainer-closed follow-ups alongside their archived implementation
+records.
 
-Completed plans (S3 restore, hardening, testing, dependency majors, App Store review) live in
-`archive/completed-plans/` — see below.
+| File                                                                           | Purpose                                                                                               |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| [plans/ios-current-standards-review.md](plans/ios-current-standards-review.md) | Current iOS code/design review: Apple guidance, source findings, review sequence, acceptance criteria |
+| [plans/documentation-audit-2026-12.md](plans/documentation-audit-2026-12.md)   | Documentation dispositions, verified status corrections, and remaining work                           |
+| [plans/dependency-deferrals.md](plans/dependency-deferrals.md)                 | Deferred majors (Tailwind 4, TS 7, ESLint 10), security refresh, and Effect override removal trigger  |
+| [plans/audible-download-plan.md](plans/audible-download-plan.md)               | Audible download integration plan (planned)                                                           |
+
+Completed plans and superseded analyses live in the [documentation archive](archive/README.md).
+The [completed iOS task index](tasks/README.md) links the recent feature records.

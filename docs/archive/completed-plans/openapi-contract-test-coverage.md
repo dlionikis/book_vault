@@ -555,7 +555,7 @@ TEST_API_URL=http://localhost:3000  # Optional, defaults to localhost
 
 ## Related Documentation
 
-- [OpenAPI Spec](../api/openapi.yaml)
-- [Testing Guide](../testing.md)
-- [API Quick Reference](../api-quick-ref.md)
-- [Data Validation Layers](../data-validation-layers.md)
+- [OpenAPI Spec](../../api/openapi.yaml)
+- [Testing Guide](../../testing.md)
+- [API Quick Reference](../../api-quick-ref.md)
+- [Data Validation Layers](../../data-validation-layers.md)

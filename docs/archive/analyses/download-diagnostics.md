@@ -1,5 +1,7 @@
 # Investigating slow iPhone downloads
 
+> **Archived December 23, 2026:** Investigation closed per maintainer direction. The capture procedure and observations below are historical; no additional root-cause finding or new diagnostic run is claimed.
+
 The diagnostic build records existing download behavior; it does not change
 session configuration, task priority, or concurrency. Ordinary builds leave
 capture disabled. Enable it with the `DOWNLOAD_DIAGNOSTICS` Swift compilation

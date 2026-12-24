@@ -18,7 +18,7 @@ The investigation this plan was created to run has been **done**, and it inverts
 
 The 6 Swift 6 errors blocking A4 are all in generated request-execution machinery that **no app or
 test code references**. The app's networking is the hand-written `APIClient` (838 lines), which
-talks to `URLSession` directly ([APIClient.swift:113-124](../../ios/BookVault/Services/APIClient.swift#L113-L124))
+talks to `URLSession` directly ([APIClient.swift:113-124](../../../ios/BookVault/Services/APIClient.swift#L113-L124))
 and never touches the generated builders.
 
 **Evidence:**

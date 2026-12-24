@@ -21,11 +21,11 @@ Deploy Book Vault to AWS using:
 
 1. [Architecture Overview](#1-architecture-overview)
 2. [Pre-Deployment Checklist](#2-pre-deployment-checklist)
-3. [Phase 1: S3 Media Storage](#phase-1-s3-media-storage) ✅
-4. [Phase 2: RDS Database](#phase-2-rds-database) ✅
-5. [Phase 3: ECS Fargate Deployment](#phase-3-ecs-fargate-deployment) ✅
+3. [Phase 1: S3 Media Storage](#phase-1-s3-media-storage-) ✅
+4. [Phase 2: RDS Database](#phase-2-rds-database-) ✅
+5. [Phase 3: ECS Fargate Deployment](#phase-3-ecs-fargate-deployment-) ✅
 6. [Phase 4: CloudFront CDN](#phase-4-cloudfront-cdn-optional)
-7. [Phase 5: Domain & SSL](#phase-5-domain--ssl) ✅
+7. [Phase 5: Domain & SSL](#phase-5-domain--ssl-) ✅
 8. [Environment Variables](#environment-variables)
 9. [Database Operations](#database-operations) - Connecting & migrations via ECS Exec
 10. [Cost Estimates](#cost-estimates)
@@ -1232,7 +1232,7 @@ aws acm delete-certificate \
 
 ### Key Learnings
 
-1. **IAM Task Roles**: ECS Fargate uses `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` for credentials, not explicit `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`. Fixed in [lib/s3.ts](../lib/s3.ts) to support both modes.
+1. **IAM Task Roles**: ECS Fargate uses `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` for credentials, not explicit `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`. Fixed in [lib/s3.ts](../../../lib/s3.ts) to support both modes.
 
 2. **Presigned URLs**: S3 bucket is private (correct). API generates 1-hour presigned URLs for secure media access. iOS caches covers by book ID to avoid cache misses on URL expiry.
 
@@ -1322,6 +1322,6 @@ Total: **~6-10 minutes** from commit to live
 
 Refer to:
 
-- [architecture.md](architecture.md) - System design
-- [api-quick-ref.md](api-quick-ref.md) - API endpoints
+- [architecture.md](../../architecture.md) - System design
+- [api-quick-ref.md](../../api-quick-ref.md) - API endpoints
 - AWS Documentation for specific services

@@ -1,165 +1,78 @@
 #!/usr/bin/env swift
 //
-//  generate-app-icons.swift
-//  BookVault
+// Render the BookVault hardcover artwork for iOS and its Settings picker.
+// Usage: swift ios/scripts/generate-app-icons.swift (requires librsvg and ImageMagick).
 //
-//  Generates app icon PNGs for all color variants at required iOS sizes.
-//  Usage: swift ios/scripts/generate-app-icons.swift
-//
+import Foundation
 
-import AppKit
-
-// MARK: - Icon Color Definitions
-
-struct IconColor {
+struct IconPalette {
     let name: String
-    let color: NSColor
+    let field: [String]
+    let cloth: [String]
 }
 
-let iconColors: [IconColor] = [
-    IconColor(name: "Blue", color: NSColor(red: 0.0, green: 0.478, blue: 1.0, alpha: 1.0)),
-    IconColor(name: "Indigo", color: NSColor(red: 0.345, green: 0.337, blue: 0.839, alpha: 1.0)),
-    IconColor(name: "Purple", color: NSColor(red: 0.686, green: 0.322, blue: 0.871, alpha: 1.0)),
-    IconColor(name: "Teal", color: NSColor(red: 0.188, green: 0.690, blue: 0.780, alpha: 1.0)),
-    IconColor(name: "Green", color: NSColor(red: 0.204, green: 0.780, blue: 0.349, alpha: 1.0)),
-    IconColor(name: "Orange", color: NSColor(red: 1.0, green: 0.584, blue: 0.0, alpha: 1.0)),
-    IconColor(name: "Red", color: NSColor(red: 1.0, green: 0.231, blue: 0.188, alpha: 1.0)),
-    IconColor(name: "Graphite", color: NSColor(red: 0.557, green: 0.557, blue: 0.576, alpha: 1.0)),
+// The SVG carries the primary blue palette. Alternate icons keep the ivory
+// cover and use a distinct field and cloth binding at even the smallest size.
+let alternates = [
+    IconPalette(name: "Indigo", field: ["575D9D", "393D76", "24284D"], cloth: ["DBDEFF", "ADB4F6", "838BDD"]),
+    IconPalette(name: "Purple", field: ["895A96", "61416C", "392641"], cloth: ["F5D8F7", "DDA9E5", "B775C3"]),
+    IconPalette(name: "Teal", field: ["397F83", "24595B", "183B40"], cloth: ["C3F6E8", "83DEC9", "4BB39E"]),
+    IconPalette(name: "Green", field: ["567C48", "365A3B", "233C2A"], cloth: ["E2F2BD", "B4D98C", "86B760"]),
+    IconPalette(name: "Orange", field: ["AB6B3D", "78482D", "4D3023"], cloth: ["FFE5B7", "F5BC7B", "D7904E"]),
+    IconPalette(name: "Red", field: ["AC575E", "7B3844", "4E2632"], cloth: ["FFDFD5", "F4AAA4", "DA7878"]),
+    IconPalette(name: "Graphite", field: ["6C7179", "484C53", "2D3036"], cloth: ["E0E3E7", "BDC3CA", "8C959F"])
 ]
 
+let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+let artwork = root.deletingLastPathComponent().appendingPathComponent("docs/design/app-icon/bookvault-concept.svg")
+let assets = root.appendingPathComponent("BookVault/Assets.xcassets")
+let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+defer { try? FileManager.default.removeItem(at: temporary) }
 
-// MARK: - Paths
-
-let scriptPath = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-let iosRoot = scriptPath.deletingLastPathComponent()
-let assetsDir = iosRoot.appendingPathComponent("BookVault/Assets.xcassets")
-let primaryIconDir = assetsDir.appendingPathComponent("AppIcon.appiconset")
-
-// MARK: - Icon Generation
-
-func generateIcon(color: NSColor, pixelSize: Int) -> Data? {
-    // Use a large symbol point size to get maximum rasterization quality,
-    // then scale down to the target canvas. This avoids fuzziness from
-    // upscaling a low-resolution symbol rasterization.
-    let symbolPointSize: CGFloat = 840.0
-    let config = NSImage.SymbolConfiguration(pointSize: symbolPointSize, weight: .regular)
-    guard let symbol = NSImage(systemSymbolName: "books.vertical.fill", accessibilityDescription: nil)?
-        .withSymbolConfiguration(config) else {
-        print("Failed to load SF Symbol")
-        return nil
-    }
-
-    let symSize = symbol.size
-
-    // Render tinted symbol at full resolution into an NSImage
-    let tinted = NSImage(size: symSize)
-    tinted.lockFocus()
-    color.setFill()
-    NSRect(origin: .zero, size: symSize).fill()
-    symbol.draw(in: NSRect(origin: .zero, size: symSize), from: .zero, operation: .destinationIn, fraction: 1.0)
-    tinted.unlockFocus()
-
-    // Create the final bitmap at exact pixel dimensions
-    let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil,
-        pixelsWide: pixelSize,
-        pixelsHigh: pixelSize,
-        bitsPerSample: 8,
-        samplesPerPixel: 4,
-        hasAlpha: true,
-        isPlanar: false,
-        colorSpaceName: .calibratedRGB,
-        bytesPerRow: pixelSize * 4,
-        bitsPerPixel: 32
-    )!
-    rep.size = NSSize(width: pixelSize, height: pixelSize)
-
-    guard let context = NSGraphicsContext(bitmapImageRep: rep) else {
-        print("Failed to create graphics context")
-        return nil
-    }
-
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = context
-    context.imageInterpolation = .high
-
-    // White background
-    NSColor.white.setFill()
-    NSRect(x: 0, y: 0, width: pixelSize, height: pixelSize).fill()
-
-    // Scale symbol to fill ~55% of canvas, centered
-    let canvasSize = CGFloat(pixelSize)
-    let targetSymbolHeight = canvasSize * 0.55
-    let scale = targetSymbolHeight / symSize.height
-    let drawWidth = symSize.width * scale
-    let drawHeight = symSize.height * scale
-    let x = (canvasSize - drawWidth) / 2.0
-    let y = (canvasSize - drawHeight) / 2.0
-
-    tinted.draw(
-        in: NSRect(x: x, y: y, width: drawWidth, height: drawHeight),
-        from: .zero, operation: .sourceOver, fraction: 1.0
-    )
-
-    NSGraphicsContext.restoreGraphicsState()
-
-    return rep.representation(using: .png, properties: [:])
-}
-
-/// Strip alpha channel using ImageMagick (NSBitmapImageRep opaque fallback is unreliable)
-func stripAlpha(at path: URL) {
+func run(_ command: String, _ args: [String]) throws {
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/magick")
-    process.arguments = [path.path, "-background", "white", "-alpha", "remove", "-alpha", "off", path.path]
-    try? process.run()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    process.arguments = [command] + args
+    try process.run()
     process.waitUntilExit()
+    guard process.terminationStatus == 0 else {
+        throw NSError(domain: command, code: Int(process.terminationStatus))
+    }
 }
 
-// MARK: - Asset Catalog Contents.json Template
-
-let contentsJSON = """
-{
-  "images": [
-    {
-      "filename": "AppIcon.png",
-      "idiom": "universal",
-      "platform": "ios",
-      "size": "1024x1024"
+func stylesheet(for palette: IconPalette) -> String {
+    var rules = ["#ribbon { fill: #\(palette.field[1]); }", "#wave { stroke: #\(palette.field[2]); }",
+                 "#seam { stroke: #\(palette.cloth[2]); }"]
+    for (id, colors) in [("navy", palette.field), ("cloth", palette.cloth)] {
+        for (index, color) in colors.enumerated() {
+            rules.append("#\(id) stop:nth-child(\(index + 1)) { stop-color: #\(color); }")
+        }
     }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  }
+    return rules.joined(separator: "\n")
+}
+
+let previewManifest = """
+{
+  "images": [{ "filename": "preview.png", "idiom": "universal" }],
+  "info": { "author": "xcode", "version": 1 }
 }
 """
 
-// MARK: - Generate All Icons
-
-print("Generating app icons...")
-
-for iconColor in iconColors {
-    guard let iconData = generateIcon(color: iconColor.color, pixelSize: 1024) else {
-        print("  FAILED: \(iconColor.name)")
-        continue
+for name in ["Blue"] + alternates.map(\.name) {
+    let rendered = temporary.appendingPathComponent("icon.png")
+    var args = [artwork.path, "--output", rendered.path]
+    if let palette = alternates.first(where: { $0.name == name }) {
+        let css = temporary.appendingPathComponent("variant.css")
+        try stylesheet(for: palette).write(to: css, atomically: true, encoding: .utf8)
+        args += ["--stylesheet", css.path]
     }
-
-    let iconSetName = iconColor.name == "Blue" ? "AppIcon" : "AppIcon-\(iconColor.name)"
-    let iconSetDir = assetsDir.appendingPathComponent("\(iconSetName).appiconset")
-
-    // Ensure appiconset directory exists
-    try FileManager.default.createDirectory(at: iconSetDir, withIntermediateDirectories: true)
-
-    // Write the PNG
-    let pngURL = iconSetDir.appendingPathComponent("AppIcon.png")
-    try iconData.write(to: pngURL)
-    stripAlpha(at: pngURL)
-
-    // Write Contents.json
-    let contentsURL = iconSetDir.appendingPathComponent("Contents.json")
-    try contentsJSON.data(using: .utf8)!.write(to: contentsURL)
-
-    print("  \(iconSetName).appiconset/AppIcon.png (1024x1024)")
+    try run("rsvg-convert", args)
+    let iconSet = name == "Blue" ? "AppIcon" : "AppIcon-\(name)"
+    let icon = assets.appendingPathComponent("\(iconSet).appiconset/AppIcon.png")
+    try run("magick", [rendered.path, "-alpha", "off", "-strip", "-define", "png:color-type=2", icon.path])
+    let preview = assets.appendingPathComponent("IconPreview-\(name).imageset")
+    try FileManager.default.createDirectory(at: preview, withIntermediateDirectories: true)
+    try run("magick", [icon.path, "-resize", "96x96", "-strip", preview.appendingPathComponent("preview.png").path])
+    try (previewManifest + "\n").write(to: preview.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)
 }
-
-print("Done!")

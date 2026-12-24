@@ -184,7 +184,7 @@ Common status codes:
 
 ## Related Documentation
 
-- [API Quick Reference](../docs/api-quick-ref.md) - Condensed API reference
-- [OpenAPI Spec](../docs/api/openapi.yaml) - Complete API specification
-- [API Security](../docs/API_SECURITY.md) - Authentication and authorization patterns
-- [Data Flows](../docs/data-flows.md) - How API routes interact with database
+- [API Quick Reference](../../docs/api-quick-ref.md) - Condensed API reference
+- [OpenAPI Spec](../../docs/api/openapi.yaml) - Complete API specification
+- [API Security](../../docs/API_SECURITY.md) - Authentication and authorization patterns
+- [Data Flows](../../docs/data-flows.md) - How API routes interact with database

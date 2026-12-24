@@ -740,7 +740,7 @@ Fix the implementation to match the spec, then push again.
 Look for a "Development Workflow" or "Testing" section and add:
 
 ```markdown
-- [OpenAPI Drift Prevention Plan](archive/implementation-plans/openapi-drift-prevention.md) (~3,800 tokens) - CI/CD workflow for API contract enforcement
+- [OpenAPI Drift Prevention Plan](openapi-drift-prevention.md) (~3,800 tokens) - CI/CD workflow for API contract enforcement
 ````
 
 ---

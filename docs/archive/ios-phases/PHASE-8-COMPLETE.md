@@ -64,7 +64,7 @@ Phase 8 successfully implemented iOS/Web UX alignment for library management fun
 
 **Test Coverage**: 88% (28/32)
 
-See [PHASE-8-TEST-RESULTS.md](PHASE-8-TEST-RESULTS.md) for detailed results.
+See PHASE-8-TEST-RESULTS.md (historical document not retained) for detailed results.
 
 ---
 
