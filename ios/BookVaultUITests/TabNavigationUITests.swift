@@ -64,6 +64,27 @@ final class OfflineLibraryUITests: XCTestCase {
         XCTAssertEqual(toggle.label, "Pause", "Local audio should keep playing through the sheet transition")
     }
 
+    func testSearchKeyboardKeepsMiniPlayerOutOfTheTypingArea() {
+        launch(offline: false)
+        let catalog = app.tabBars.buttons["Catalog"]
+        XCTAssertTrue(catalog.waitForExistence(timeout: 10))
+        catalog.tap()
+        let player = app.buttons[A11yID.MiniPlayer.playPause]
+        app.buttons["Search catalog"].tap()
+        let field = app.textFields["Search audiobooks"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("atlas")
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        if #available(iOS 26.1, *), player.exists {
+            XCTAssertGreaterThanOrEqual(player.frame.minY, keyboard.frame.minY)
+        }
+        XCTAssertEqual(field.value as? String, "atlas")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(player.isHittable)
+    }
+
     func testSearchBrowseShortcutsKeepMiniPlayerAboveTabs() throws {
         launch(offline: false)
         let catalog = app.tabBars.buttons["Catalog"]
@@ -72,7 +93,9 @@ final class OfflineLibraryUITests: XCTestCase {
         app.buttons["Search catalog"].tap()
 
         let player = app.buttons[A11yID.MiniPlayer.playPause]
-        for title in ["Authors", "Narrators", "Categories", "Recently Added"] {
+        for (title, detailTitle) in [
+            ("Authors", "Author"), ("Narrators", "Narrator"), ("Categories", "Category"), ("Recently Added", nil),
+        ] {
             let shortcut = app.buttons[title]
             XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
             if !shortcut.isHittable { app.scrollViews.firstMatch.swipeUp() }
@@ -86,18 +109,24 @@ final class OfflineLibraryUITests: XCTestCase {
             XCTAssertLessThanOrEqual(player.frame.maxY, catalog.frame.minY, title)
             let nextLabel = player.label == "Play" ? "Pause" : "Play"
             player.tap()
-            let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", nextLabel), object: player)
+            let changed = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "label == %@", nextLabel),
+                object: player
+            )
             XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, title)
             // Populated browse lists also push an author, narrator, or category detail.
             // The local Library fixture can exercise the list error state without a backend.
-            if title != "Recently Added", app.cells.buttons.firstMatch.exists {
+            if let detailTitle, app.cells.buttons.firstMatch.exists {
                 app.collectionViews.firstMatch.swipeUp()
                 let rows = app.cells.buttons.allElementsBoundByIndex
                 let row = try XCTUnwrap(rows.last(where: { $0.isHittable }))
                 XCTAssertLessThanOrEqual(row.frame.maxY, player.frame.minY, title)
                 row.tap()
-                XCTAssertTrue(player.isHittable, title)
-                app.navigationBars.buttons.element(boundBy: 0).tap()
+                let detail = app.navigationBars[detailTitle]
+                XCTAssertTrue(detail.waitForExistence(timeout: 5))
+                XCTAssertTrue(player.isHittable, detailTitle)
+                XCTAssertEqual(player.label, nextLabel)
+                detail.buttons.element(boundBy: 0).tap()
                 XCTAssertTrue(destination.waitForExistence(timeout: 5))
             }
             destination.buttons.element(boundBy: 0).tap()

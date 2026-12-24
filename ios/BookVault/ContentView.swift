@@ -105,6 +105,7 @@ struct ContentView: View {
                 }
                 .tag(Tab.settings)
             }
+            .miniPlayerTabAccessory(isLoaded: audioPlayer.currentBook != nil)
             .onChange(of: networkMonitor.isConnected, initial: true) { _, connected in
                 if connected, authManager.isOfflineMode {
                     Task { await authManager.promoteToOnlineIfPossible() }

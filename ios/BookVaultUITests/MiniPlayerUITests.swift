@@ -71,8 +71,7 @@ final class MiniPlayerUITests: UITestCase {
     /// This was a real defect on `main`, found by this test: `MiniPlayerView` nested the
     /// play/pause `Button` inside an outer `Button` whose action was
     /// `showingFullPlayer = true`, so tapping the inner control fired the outer action
-    /// too and the sheet appeared. Fixed by replacing the outer `Button` with
-    /// `contentShape` + `onTapGesture` on the info region only.
+    /// too and the sheet appeared. The two actions now have separate buttons.
     ///
     /// **Keep this assertion.** It is the regression net for F5 — reintroducing an outer
     /// `Button` anywhere in the bar fails here.
@@ -145,46 +144,30 @@ final class MiniPlayerUITests: UITestCase {
         )
     }
 
-    /// V1 + L5 — the bar spans the full width and sits directly above the tab bar,
-    /// without overlapping it.
-    ///
-    /// **Ordering note.** The bar is *above* the tab bar, not below it. The original
-    /// request was for below, but that is not achievable with a system `TabView`: the
-    /// tab bar is laid out as a sibling outside the inset chain and occupies the bottom
-    /// strip to the window edge, so inset content placed there renders *behind* it.
-    /// Measured on the simulator; see §2 of
-    /// docs/plans/ios-mini-player-bottom-bar-plan.md.
-    func testMiniPlayerSitsAboveTabBarFullWidth() throws {
+    /// Both controls clear the tab buttons. The legacy inset uses the window width,
+    /// while the system supplies the horizontal margins for its native accessory.
+    func testMiniPlayerSitsAboveTabBar() throws {
         logIn()
         try startPlaybackFromLibrary()
 
-        let tabBar = require(app.tabBars.firstMatch, "the tab bar")
-
-        // Assert on the bar's *controls*, not its container frame. The container's
-        // background intentionally bleeds down behind the tab bar so there is no seam
-        // between the two, so its frame extends to the window bottom. What must not
-        // overlap is anything interactive or readable.
-        for (name, id) in [
-            ("info region", A11yID.MiniPlayer.info),
-            ("play/pause", A11yID.MiniPlayer.playPause),
-        ] {
-            let control = require(element(withIdentifier: id), "the mini player \(name)")
-            XCTAssertLessThanOrEqual(
-                control.frame.maxY,
-                tabBar.frame.minY + 1,
-                """
-                The mini player \(name) (\(control.frame)) extends into the tab bar \
-                (\(tabBar.frame)) — the tab bar would draw over it.
-                """
-            )
+        let tabs = require(app.tabBars.firstMatch, "the tab bar").buttons
+        let firstTab = require(tabs["Catalog"], "the Catalog tab")
+        let lastTab = require(tabs["Settings"], "the Settings tab")
+        let info = require(app.buttons[A11yID.MiniPlayer.info], "the book title")
+        let toggle = require(app.buttons[A11yID.MiniPlayer.playPause], "play/pause")
+        for control in [info, toggle] {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+            XCTAssertLessThanOrEqual(control.frame.maxY, firstTab.frame.minY + 1)
         }
 
-        XCTAssertEqual(
-            element(withIdentifier: A11yID.MiniPlayer.root).frame.width,
-            app.windows.element(boundBy: 0).frame.width,
-            accuracy: 1,
-            "The mini player should span the full window width (V1)"
-        )
+        let bar = element(withIdentifier: A11yID.MiniPlayer.root).frame
+        if #available(iOS 26.1, *) {
+            XCTAssertLessThan(bar.minX, firstTab.frame.midX)
+            XCTAssertGreaterThan(bar.maxX, lastTab.frame.midX)
+        } else {
+            XCTAssertEqual(bar.width, app.windows.firstMatch.frame.width, accuracy: 1)
+        }
     }
 
     // MARK: - Helpers
@@ -227,7 +210,9 @@ final class MiniPlayerUITests: UITestCase {
 
         // Back out of the detail screen so tests start from a scrollable list.
         let back = app.navigationBars.buttons.element(boundBy: 0)
-        if back.exists { back.tap() }
+        if back.exists {
+            back.tap()
+        }
         require(anyBookCell, "the library list after starting playback")
     }
 
