@@ -10,13 +10,13 @@ The expanded accessory shows cover, title, author and a separate play/pause butt
 
 Baseline `a8102fe`, Xcode 27.3 (27C47), iOS Simulator SDK 27.3, deployment target 17.0. Debug on iPhone 17e, iOS 27.0 (24A434), portrait, 390 × 844 points. The disk-backed Library fixture supplied a cached book and local silent audio. A loopback HTTP fixture supplied twelve browse rows and a detail response for each browse type. Measurements are accessibility frames in window points.
 
-| State | Per-screen inset | Native tab accessory |
-| --- | --- | --- |
-| Catalog, title button | x 16, y 711, 302 × 40 | x 25, y 707, 288 × 44 |
-| Catalog, play/pause | x 330, y 709, 44 × 44 | x 321, y 707, 44 × 44 |
-| Catalog tab button | Top y 765 | Top y 765 |
-| Search with software keyboard | Play/pause rose to y 464 | Play/pause stayed at y 707 behind the keyboard, whose top was y 560. Typing and Cancel worked. |
-| Populated Authors list | Last row ended at y 680.7. The immediate hittability check after pushing detail failed on this run. | Last row ended at y 685, 22 points above play/pause. Narrators and Categories produced the same measurements. |
+| State                         | Per-screen inset                                                                                    | Native tab accessory                                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Catalog, title button         | x 16, y 711, 302 × 40                                                                               | x 25, y 707, 288 × 44                                                                                         |
+| Catalog, play/pause           | x 330, y 709, 44 × 44                                                                               | x 321, y 707, 44 × 44                                                                                         |
+| Catalog tab button            | Top y 765                                                                                           | Top y 765                                                                                                     |
+| Search with software keyboard | Play/pause rose to y 464                                                                            | Play/pause stayed at y 707 behind the keyboard, whose top was y 560. Typing and Cancel worked.                |
+| Populated Authors list        | Last row ended at y 680.7. The immediate hittability check after pushing detail failed on this run. | Last row ended at y 685, 22 points above play/pause. Narrators and Categories produced the same measurements. |
 
 From Catalog → Search, all four shortcuts opened. Authors, Narrators and Categories each exposed a single play/pause control and opened their populated detail screen. Recently Added retained the player. The Accessibility Large offline screen scrolled its Downloads action above the player. Starting local playback, opening Now Playing, following its title to cached book detail and closing detail returned to the playing book. The current four-tab layout has no More destination.
 

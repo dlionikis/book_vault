@@ -1,7 +1,7 @@
 # iOS code and design review plan
 
 **Prepared:** December 23, 2026 · **Baseline:** `4003284`
-**Status:** Initial inventory complete. The December 24 session below records focused simulator validation, the seeking fix, the icon redesign, the search request-order fix, and Release transport security. The broader review is in progress.
+**Status:** December 24 implementation and simulator results are recorded below. Physical acceptance uses the [phone checklist](ios-phone-acceptance.md).
 
 ## Goal and boundaries
 
@@ -208,3 +208,12 @@ The app now reports HTTP status and endpoint paths without dumping login/refresh
 The iOS workflow pins runner, toolchain, phone and runtime. It exercises sign-in, accessible chapter seeking and offline navigation at larger text sizes on an iPhone SE (3rd generation) with iOS 18.5 and an iPhone 17 with iOS 26.5. Strict lint, unit tests and a 22% app-target line coverage floor run on the newer lane. The baseline app coverage was 23.77%. The API workflow checks generated Swift drift. [Hosted runner inventory](https://github.com/actions/runner-images/tree/main/images/macos) · [iOS workflow](../../.github/workflows/ios-tests.yml)
 
 The local Xcode 27.3 installation includes iOS 26.2, 26.4.1, 26.5 and 27.0 simulators. iOS 17 remains the deployment minimum. Its device runtime and physical audio, biometric and accessibility behavior require separate acceptance. [Phone checklist](ios-phone-acceptance.md)
+
+### Player, accessibility and lifecycle results
+
+- IOS-02 and B-12 use the native tab accessory on iOS 26.1 and later, with the existing inset on earlier versions. Readers can hide it without stopping audio and restore it in Settings. [Interaction measurements and compatibility checks](ios-mini-player-review-results.md)
+- IOS-03, IOS-04, IOS-06 and IOS-09 cover reachable controls at the largest text size, landscape, seek direction in RTL, palette contrast and localized book counts and time formatting. The player chapter label measured at least 5.59:1 across the 16 tested combinations. [Accessibility measurements](ios-accessibility-review-results.md)
+- The 100-book cold progress lookup went from 101 requests to one with the new server response. The app retains older-server support. Playback and offline fixes cover stale callbacks, paused handoff, failed transfers and timestamped progress replay. [Performance and lifecycle evidence](ios-performance-lifecycle-results.md)
+- Failed restores remain visible for retry. A failed-only list stops polling. Pull-to-refresh, timer and initial loads share a guard against overlapping requests. [Restore list tests](../../ios/BookVaultTests/Services/RestoreRequestsViewModelTests.swift)
+
+The CI matrix described above is a local workflow change. Publishing it requires a GitHub identity with workflow write access. The phone build and app changes can be tested independently.

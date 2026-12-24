@@ -1,6 +1,6 @@
 # iPhone development setup
 
-Install Node.js 24, Docker, Xcode with an iOS 26 or later SDK and an iPhone simulator runtime, XcodeGen, SwiftLint and Java 17 or later for Swift model generation. The app targets iOS 17 and uses Swift 6. The development machine used for the December review runs Xcode 27.3. [Project prerequisites and local database setup](../../README.md)
+Install Node.js 24, Docker, Xcode with an iOS 26.1 or later SDK and an iPhone simulator runtime, XcodeGen, SwiftLint and Java 17 or later for Swift model generation. The app targets iOS 17 and uses Swift 6. The development machine used for the December review runs Xcode 27.3. [Project prerequisites and local database setup](../../README.md)
 
 From the repository root, install dependencies with `npm ci`. Follow the local database setup linked above to configure the environment, apply migrations and seed the development account. Start the backend in one terminal.
 
