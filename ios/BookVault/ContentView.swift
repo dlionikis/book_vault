@@ -18,6 +18,7 @@ enum Tab {
 struct ContentView: View {
     @EnvironmentObject var authManager: AuthManager
     @ObservedObject private var networkMonitor = NetworkMonitor.shared
+    @ObservedObject private var playbackSettings = PlaybackSettings.shared
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var deepLinkManager = DeepLinkManager.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -105,7 +106,7 @@ struct ContentView: View {
                 }
                 .tag(Tab.settings)
             }
-            .miniPlayerTabAccessory(isLoaded: audioPlayer.currentBook != nil)
+            .miniPlayerTabAccessory(isVisible: playbackSettings.showsMiniPlayer && audioPlayer.currentBook != nil)
             .onChange(of: networkMonitor.isConnected, initial: true) { _, connected in
                 if connected, authManager.isOfflineMode {
                     Task { await authManager.promoteToOnlineIfPossible() }

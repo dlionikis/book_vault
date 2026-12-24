@@ -29,6 +29,16 @@ final class PlaybackSettingsTests: XCTestCase {
         suiteName = nil
     }
 
+    func testMiniPlayerVisibilityDefaultsToShownAndPersistsAcrossLaunches() {
+        let settings = PlaybackSettings(userDefaults: testDefaults)
+        XCTAssertTrue(settings.showsMiniPlayer)
+        settings.showsMiniPlayer = false
+        let reloaded = PlaybackSettings(userDefaults: testDefaults)
+        XCTAssertFalse(reloaded.showsMiniPlayer)
+        reloaded.showsMiniPlayer = true
+        XCTAssertTrue(PlaybackSettings(userDefaults: testDefaults).showsMiniPlayer)
+    }
+
     // MARK: - Sleep Timer Duration
 
     func testLastSleepTimerDuration_DefaultsTo30Minutes() {

@@ -7,16 +7,20 @@
 
 import SwiftUI
 
+extension EnvironmentValues {
+    @Entry fileprivate var showsLegacyMiniPlayer = false
+}
+
 // MARK: - MiniPlayerInset
 
 /// On older systems the inset belongs inside each navigation destination so its
 /// scroll view can reserve space above the tab bar.
 private struct MiniPlayerInset: ViewModifier {
-    @ObservedObject private var audioPlayer = AudioPlayerManager.shared
+    @Environment(\.showsLegacyMiniPlayer) private var showsMiniPlayer
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {
-            if audioPlayer.currentBook != nil {
+            if showsMiniPlayer {
                 MiniPlayerView()
             }
         }
@@ -45,15 +49,15 @@ extension View {
     }
 
     @ViewBuilder
-    func miniPlayerTabAccessory(isLoaded: Bool) -> some View {
+    func miniPlayerTabAccessory(isVisible: Bool) -> some View {
         if #available(iOS 26.1, *) {
             // The conditional accessory overload preserves the TabView's identity
             // when the first book loads, and reserves no space before then.
-            tabViewBottomAccessory(isEnabled: isLoaded) {
+            tabViewBottomAccessory(isEnabled: isVisible) {
                 MiniPlayerAccessory()
             }
         } else {
-            self
+            environment(\.showsLegacyMiniPlayer, isVisible)
         }
     }
 }

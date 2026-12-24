@@ -108,10 +108,12 @@ struct SettingsView: View {
                     }
                 }
                 .accessibilityIdentifier(A11y.Settings.defaultSpeed)
+
+                Toggle("Show Mini Player", isOn: $playbackSettings.showsMiniPlayer)
             } header: {
                 Text("Playback")
             } footer: {
-                Text("New audiobooks will start at this speed")
+                Text("New audiobooks start at the default speed. Playback continues when the mini player is hidden.")
             }
             .paletteListRow()
 

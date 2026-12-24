@@ -14,6 +14,7 @@ class PlaybackSettings: ObservableObject {
 
     // MARK: - Constants
 
+    private static let showsMiniPlayerKey = "showsMiniPlayer"
     private static let defaultPlaybackRateKey = "defaultPlaybackRate"
     static let lastSleepTimerDurationKey = "lastSleepTimerDuration"
 
@@ -23,6 +24,10 @@ class PlaybackSettings: ObservableObject {
     // MARK: - Properties
 
     private let userDefaults: UserDefaults
+
+    @Published var showsMiniPlayer: Bool {
+        didSet { userDefaults.set(showsMiniPlayer, forKey: Self.showsMiniPlayerKey) }
+    }
 
     /// Default playback speed for new audiobooks (0.5 to 3.0)
     @Published var defaultPlaybackRate: Float {
@@ -49,6 +54,7 @@ class PlaybackSettings: ObservableObject {
     /// - Parameter userDefaults: The UserDefaults store to use for persistence
     init(userDefaults: UserDefaults) {
         self.userDefaults = userDefaults
+        self.showsMiniPlayer = userDefaults.object(forKey: Self.showsMiniPlayerKey) as? Bool ?? true
 
         // Load saved rate or default to 1.0
         // Check if key exists (0.0 is a valid float but not a valid playback rate)

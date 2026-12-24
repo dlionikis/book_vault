@@ -54,6 +54,11 @@ struct MiniPlayerView: View {
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
+                    .contextMenu {
+                        Button("Hide Mini Player", systemImage: "eye.slash") {
+                            PlaybackSettings.shared.showsMiniPlayer = false
+                        }
+                    }
                     .accessibilityLabel("Now playing: \(book.title)")
                     .accessibilityHint("Opens the full player")
                     .accessibilityIdentifier(A11y.MiniPlayer.info)

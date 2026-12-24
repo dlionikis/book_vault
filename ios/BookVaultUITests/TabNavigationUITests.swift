@@ -64,6 +64,68 @@ final class OfflineLibraryUITests: XCTestCase {
         XCTAssertEqual(toggle.label, "Pause", "Local audio should keep playing through the sheet transition")
     }
 
+    func testHideAndRestoreMiniPlayerDuringPlayback() {
+        XCUIDevice.shared.orientation = .portrait
+        launch(offline: true)
+        addTeardownBlock { @MainActor in
+            self.app.tabBars.buttons["Settings"].tap()
+            let toggle = self.app.switches["Show Mini Player"]
+            if toggle.exists, toggle.value as? String == "0" {
+                self.tapSwitch(toggle)
+            }
+        }
+        let player = app.buttons[A11yID.MiniPlayer.playPause]
+        let info = app.buttons[A11yID.MiniPlayer.info]
+        XCTAssertTrue(player.waitForExistence(timeout: 10))
+        player.tap()
+        let playing = NSPredicate(format: "label == 'Pause'")
+        let started = XCTNSPredicateExpectation(predicate: playing, object: player)
+        XCTAssertEqual(XCTWaiter.wait(for: [started], timeout: 10), .completed)
+        info.press(forDuration: 1)
+        app.buttons["Hide Mini Player"].tap()
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: player)
+        XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 5), .completed)
+        app.tabBars.buttons["Settings"].tap()
+        let show = app.switches["Show Mini Player"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertEqual(show.value as? String, "0")
+        tapSwitch(show)
+        XCTAssertEqual(show.value as? String, "1")
+        XCTAssertTrue(info.waitForExistence(timeout: 5))
+        XCTAssertEqual(info.label, "Now playing: The Last Cartographer")
+        XCTAssertEqual(player.label, "Pause")
+        player.tap()
+        XCTAssertEqual(player.label, "Play")
+    }
+
+    private func tapSwitch(_ row: XCUIElement) {
+        // SwiftUI can expose both the labeled row and the trailing UISwitch.
+        let control = row.switches.firstMatch
+        (control.exists ? control : row).tap()
+    }
+
+    func testLandscapeMiniPlayerControls() {
+        launch(offline: true)
+        let device = XCUIDevice.shared
+        device.orientation = .landscapeLeft
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        let info = app.buttons[A11yID.MiniPlayer.info]
+        let toggle = app.buttons[A11yID.MiniPlayer.playPause]
+        XCTAssertTrue(info.waitForExistence(timeout: 5))
+        XCTAssertTrue(info.isHittable)
+        XCTAssertTrue(toggle.isHittable)
+        XCTAssertLessThanOrEqual(info.frame.maxX, toggle.frame.minX)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "mini-player-landscape"
+        shot.lifetime = .keepAlways
+        add(shot)
+        toggle.tap()
+        let started = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Pause'"), object: toggle)
+        XCTAssertEqual(XCTWaiter.wait(for: [started], timeout: 5), .completed)
+        info.tap()
+        XCTAssertTrue(app.buttons["The Last Cartographer"].waitForExistence(timeout: 5))
+    }
+
     func testSearchKeyboardKeepsMiniPlayerOutOfTheTypingArea() {
         launch(offline: false)
         let catalog = app.tabBars.buttons["Catalog"]
@@ -94,7 +156,7 @@ final class OfflineLibraryUITests: XCTestCase {
 
         let player = app.buttons[A11yID.MiniPlayer.playPause]
         for (title, detailTitle) in [
-            ("Authors", "Author"), ("Narrators", "Narrator"), ("Categories", "Category"), ("Recently Added", nil),
+            ("Authors", "Author"), ("Narrators", "Narrator"), ("Categories", "Category"), ("Recently Added", nil)
         ] {
             let shortcut = app.buttons[title]
             XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
