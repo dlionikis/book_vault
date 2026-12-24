@@ -48,15 +48,13 @@ describe('requireUser', () => {
 
     expect(result.error).toBeUndefined();
     expect(result.user?.id).toBe('user-1');
-    // NextAuth JWTs carry no DB identity to re-check; revocation is by rotating
-    // NEXTAUTH_SECRET. Keeping this path DB-free avoids a query on every
-    // authenticated web request.
+    // The NextAuth JWT callback already checked the account.
     expect(mockFindUnique).not.toHaveBeenCalled();
   });
 
   it('accepts a bearer token when the account still exists', async () => {
     mockGetAuthUserFromRequest.mockResolvedValue({ id: 'user-2', username: 'mobile' });
-    mockFindUnique.mockResolvedValue({ id: 'user-2' });
+    mockFindUnique.mockResolvedValue({ isAdmin: false });
 
     const result = await requireUser(makeRequest());
 
@@ -64,7 +62,7 @@ describe('requireUser', () => {
     expect(result.user?.id).toBe('user-2');
     expect(mockFindUnique).toHaveBeenCalledWith({
       where: { id: 'user-2' },
-      select: { id: true },
+      select: { isAdmin: true },
     });
   });
 

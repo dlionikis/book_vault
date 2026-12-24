@@ -68,7 +68,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
     'guessing a uuid.',
   'auth/mobile/verify':
     'Reachable without credentials, but it does examine the token it is given (via ' +
-    'verifyAccessToken) and returns nothing beyond that verdict. Listed here because an ' +
+    'getBearerAccount) and returns the identity for a valid account. Listed here because an ' +
     'anonymous caller gets a 200 — the contract is to REPORT validity, not to reject.',
   health:
     'Liveness probe for the ALB and CI. Returns exactly {"status":"ok"} — no version, no ' +
@@ -80,7 +80,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
  * match wins.
  *
  * Deliberately narrower than the marker list in `spec-auth-drift.test.ts`, which
- * also counts `verifyAccessToken`. The two tests ask different questions:
+ * also counts `getBearerAccount`. The two tests ask different questions:
  *
  *   here                  — "can an anonymous caller get a useful response?"
  *   spec-auth-drift.test  — "does the handler examine a credential at all?"

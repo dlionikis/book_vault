@@ -198,14 +198,12 @@ do not reintroduce the anti-pattern; when you review, spot-check these.
   ```
 - **New route checklist**: start the handler with `requireUser`; validate the id with
   `isValidUuid` (see 5.6); add a 401 test.
-- **Bearer tokens are re-checked against the DB** (SEC-2, fixed Aug 2026).
-  `requireUser` looks up the account on the bearer path, so deleting a user
-  revokes access immediately instead of after their access token expires (up to
-  `JWT_ACCESS_TOKEN_EXPIRY`, default 1h). Web sessions are exempt — a NextAuth JWT
-  carries no DB identity to re-check, and is revoked by rotating
-  `NEXTAUTH_SECRET`. **Consequence for tests**: any suite that mocks `@/lib/db`
-  and exercises a `requireUser` route must include
-  `user: { findUnique: jest.fn() }` and resolve it to a row, or every request 401s.
+- **Account deletion takes effect on the next authenticated request.** Both guards
+  and the mobile verification endpoint use `getBearerAccount` to look up the signed
+  identity and current admin flag. A missing account receives 401 on protected routes
+  and `{ valid: false, user: null }` from mobile verification. A current account
+  without admin privileges receives 403 on admin routes. The NextAuth JWT callback
+  checks the web user's account and admin flag when resolving the session.
 
 ### 5.2 Images route is authenticated (P0-1)
 

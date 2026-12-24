@@ -1,8 +1,9 @@
 import { GET } from '@/app/api/auth/mobile/verify/route';
 import { verifyAccessToken } from '@/lib/jwt';
+import { prisma } from '@/lib/db';
 import { NextRequest } from 'next/server';
 
-// Mock dependencies
+jest.mock('@/lib/db', () => ({ prisma: { user: { findUnique: jest.fn() } } }));
 jest.mock('@/lib/jwt', () => ({
   verifyAccessToken: jest.fn(),
 }));
@@ -63,6 +64,7 @@ describe('GET /api/auth/mobile/verify', () => {
     };
 
     (verifyAccessToken as jest.Mock).mockResolvedValue(mockPayload);
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isAdmin: true });
 
     const request = new NextRequest('http://localhost:3000/api/auth/mobile/verify', {
       method: 'GET',
@@ -79,5 +81,17 @@ describe('GET /api/auth/mobile/verify', () => {
       id: mockPayload.userId,
       username: mockPayload.username,
     });
+  });
+
+  it('returns the invalid response when the token account has been deleted', async () => {
+    (verifyAccessToken as jest.Mock).mockResolvedValue({ userId: 'gone', username: 'former' });
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    const request = new NextRequest('http://localhost/api/auth/mobile/verify', {
+      headers: { authorization: 'Bearer valid-token' },
+    });
+
+    const response = await GET(request);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ valid: false, user: null });
   });
 });

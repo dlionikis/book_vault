@@ -55,7 +55,7 @@ const SPEC_PUBLIC_PATHS = new Set([
 ]);
 
 // NOTE: /api/auth/mobile/verify is deliberately absent. It declares bearerAuth
-// in the spec and does check the token (via verifyAccessToken), so it is not
+// in the spec and does check the token (via getBearerAccount), so it is not
 // public — even though `public-surface.test.ts` lists it, which classifies by
 // "does an unauthenticated caller get a useful response" rather than by whether
 // a credential is examined.
@@ -65,10 +65,10 @@ const AUTH_MARKERS: RegExp[] = [
   /requireUser\s*\(/,
   /handleEntityDetailWithBooks\s*\(/,
   /isAuthorizedCron\s*\(/,
-  // /api/auth/mobile/verify inspects the token itself rather than delegating to
+  // /api/auth/mobile/verify checks the token and account independently of
   // requireUser, because its contract is to *report* validity — 200 with
   // `{valid: false}` — not to reject the caller with a 401.
-  /verifyAccessToken\s*\(/,
+  /getBearerAccount\s*\(/,
 ];
 
 /** `/api/books/{id}` -> `app/api/books/[id]/route.ts` */

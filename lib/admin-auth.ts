@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { authOptions, getAuthUserFromRequest } from '@/lib/auth';
-import { prisma } from '@/lib/db';
+import { authOptions } from '@/lib/auth';
+import { getBearerAccount } from '@/lib/api-auth';
 
 interface AdminUser {
   id: string;
@@ -16,7 +16,7 @@ type AdminAuthResult = { user: AdminUser; error: null } | { user: null; error: N
  * Supports both web sessions (reads isAdmin from JWT) and Bearer tokens (queries DB).
  */
 export async function requireAdmin(request: NextRequest): Promise<AdminAuthResult> {
-  // Try web session first (isAdmin is in the JWT, no DB hit)
+  // Try web session first (the NextAuth JWT callback refreshes isAdmin)
   const session = await getServerSession(authOptions);
   if (session?.user) {
     if (!session.user.isAdmin) {
@@ -36,7 +36,7 @@ export async function requireAdmin(request: NextRequest): Promise<AdminAuthResul
   }
 
   // Try Bearer token (mobile) - must query DB for isAdmin
-  const mobileUser = await getAuthUserFromRequest(request);
+  const mobileUser = await getBearerAccount(request);
   if (!mobileUser) {
     return {
       user: null,
@@ -44,12 +44,7 @@ export async function requireAdmin(request: NextRequest): Promise<AdminAuthResul
     };
   }
 
-  const dbUser = await prisma.user.findUnique({
-    where: { id: mobileUser.id },
-    select: { isAdmin: true },
-  });
-
-  if (!dbUser?.isAdmin) {
+  if (!mobileUser.isAdmin) {
     return {
       user: null,
       error: NextResponse.json({ error: 'Forbidden: admin access required' }, { status: 403 }),
@@ -57,7 +52,7 @@ export async function requireAdmin(request: NextRequest): Promise<AdminAuthResul
   }
 
   return {
-    user: { ...mobileUser, isAdmin: true },
+    user: mobileUser,
     error: null,
   };
 }

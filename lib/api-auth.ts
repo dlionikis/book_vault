@@ -11,6 +11,18 @@ export interface AuthedUser {
 export type RequireUserResult =
   { user: AuthedUser; error?: never } | { user?: never; error: NextResponse };
 
+/** Resolve a verified token to a current account. Admin privileges always come from the database. */
+export async function getBearerAccount(request: NextRequest) {
+  const identity = await getAuthUserFromRequest(request);
+  if (!identity) return null;
+
+  const account = await prisma.user.findUnique({
+    where: { id: identity.id },
+    select: { isAdmin: true },
+  });
+  return account ? { ...identity, isAdmin: account.isAdmin } : null;
+}
+
 /**
  * Require an authenticated user for an API route.
  * Dual auth: web session cookie OR mobile Bearer token.
@@ -29,31 +41,10 @@ export async function requireUser(request: NextRequest): Promise<RequireUserResu
     return { user: session.user as AuthedUser };
   }
 
-  const mobileUser = await getAuthUserFromRequest(request);
-  if (!mobileUser) {
+  const account = await getBearerAccount(request);
+  if (!account) {
     return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
   }
 
-  // Confirm the account still exists (SEC-2).
-  //
-  // A bearer token is valid on signature alone for its full lifetime
-  // (JWT_ACCESS_TOKEN_EXPIRY, default 1h), so without this a deleted user keeps
-  // full read access for up to an hour after deletion. Refresh is already
-  // DB-backed and refresh_tokens cascade on delete, so they cannot renew — this
-  // closes the remaining window.
-  //
-  // Same lookup requireAdmin already performs on this path (lib/admin-auth.ts),
-  // so the cost is a primary-key hit we were paying on admin routes anyway
-  // (~1ms). Web sessions are exempt: NextAuth JWTs carry no DB identity to
-  // re-check here and are revoked by rotating NEXTAUTH_SECRET.
-  const dbUser = await prisma.user.findUnique({
-    where: { id: mobileUser.id },
-    select: { id: true },
-  });
-
-  if (!dbUser) {
-    return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
-  }
-
-  return { user: mobileUser };
+  return { user: { id: account.id, username: account.username } };
 }

@@ -91,8 +91,8 @@ export const authOptions: NextAuthOptions = {
 };
 
 /**
- * Get authenticated user from Bearer token in request headers
- * This supports mobile clients using JWT tokens
+ * Read the signed identity claim from a mobile Bearer token.
+ * Use getBearerAccount for authentication so account deletion takes effect.
  * @param request - Next.js request object
  * @returns User object or null if not authenticated
  */
