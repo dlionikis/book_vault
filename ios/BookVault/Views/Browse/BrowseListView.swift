@@ -36,6 +36,7 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
             }
         }
         .paletteScreen()
+        .miniPlayerInset()
         .navigationTitle(configuration.navigationTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {

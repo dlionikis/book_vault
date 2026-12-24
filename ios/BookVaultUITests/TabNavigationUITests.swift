@@ -64,6 +64,45 @@ final class OfflineLibraryUITests: XCTestCase {
         XCTAssertEqual(toggle.label, "Pause", "Local audio should keep playing through the sheet transition")
     }
 
+    func testSearchBrowseShortcutsKeepMiniPlayerAboveTabs() throws {
+        launch(offline: false)
+        let search = app.tabBars.buttons["Search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+
+        let player = app.buttons[A11yID.MiniPlayer.playPause]
+        for title in ["Authors", "Narrators", "Categories", "Recently Added"] {
+            let shortcut = app.buttons[title]
+            XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
+            if !shortcut.isHittable { app.scrollViews.firstMatch.swipeUp() }
+            shortcut.tap()
+
+            let destination = app.navigationBars[title]
+            XCTAssertTrue(destination.waitForExistence(timeout: 5))
+            XCTAssertTrue(player.waitForExistence(timeout: 5), title)
+            XCTAssertEqual(app.buttons.matching(identifier: A11yID.MiniPlayer.playPause).count, 1, title)
+            XCTAssertTrue(player.isHittable, title)
+            XCTAssertLessThanOrEqual(player.frame.maxY, search.frame.minY, title)
+            let nextLabel = player.label == "Play" ? "Pause" : "Play"
+            player.tap()
+            let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", nextLabel), object: player)
+            XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, title)
+            // Populated browse lists also push an author, narrator, or category detail.
+            // The local Library fixture can exercise the list error state without a backend.
+            if title != "Recently Added", app.cells.buttons.firstMatch.exists {
+                app.collectionViews.firstMatch.swipeUp()
+                let rows = app.cells.buttons.allElementsBoundByIndex
+                let row = try XCTUnwrap(rows.last(where: { $0.isHittable }))
+                XCTAssertLessThanOrEqual(row.frame.maxY, player.frame.minY, title)
+                row.tap()
+                XCTAssertTrue(player.isHittable, title)
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                XCTAssertTrue(destination.waitForExistence(timeout: 5))
+            }
+            destination.buttons.element(boundBy: 0).tap()
+        }
+    }
+
     func testOfflineLayoutKeepsPlayerAboveTabs() {
         checkOfflineLayout()
     }

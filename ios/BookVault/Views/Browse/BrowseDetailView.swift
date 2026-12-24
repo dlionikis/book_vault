@@ -60,6 +60,7 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
             }
         }
         .paletteScreen()
+        .miniPlayerInset()
         .navigationTitle(configuration.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {
