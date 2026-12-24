@@ -29,6 +29,7 @@ struct OfflineModeView: View {
                     Text("You're Offline")
                         .font(.title)
                         .fontWeight(.bold)
+                        .accessibilityAddTraits(.isHeader)
 
                     // Description
                     Text("Catalog, Browse, Search, and Restores require an internet connection.")
@@ -120,8 +121,7 @@ struct OfflineModeView: View {
             }
             .miniPlayerInset()
             .paletteScreen()
-            .navigationTitle("Offline Mode")
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

@@ -149,7 +149,7 @@ final class OfflineLibraryUITests: XCTestCase {
         shot.name = "offline-layout"
         shot.lifetime = .keepAlways
         add(shot)
-        XCTAssertGreaterThanOrEqual(heading.frame.minY, app.navigationBars.firstMatch.frame.maxY)
+        XCTAssertFalse(app.navigationBars.firstMatch.exists, "The Offline tab should use its in-content heading")
         XCTAssertLessThanOrEqual(player.frame.maxY, offline.frame.minY)
         XCTAssertTrue(player.isHittable)
         player.tap()
@@ -165,6 +165,7 @@ final class OfflineLibraryUITests: XCTestCase {
         XCTAssertLessThanOrEqual(downloads.frame.maxY, player.frame.minY)
         downloads.tap()
         XCTAssertTrue(app.tabBars.buttons["Downloads"].isSelected)
+        XCTAssertTrue(app.navigationBars["Downloads"].waitForExistence(timeout: 5))
     }
 
     func testColdOfflinePlayerOpensCachedDetail() {
