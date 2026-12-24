@@ -1,44 +1,45 @@
 # Findings from the reconstruction
 
-Observations made while rebuilding the screens from source. Ordered roughly by how much they would matter in a redesign.
+The September storyboards capture the screens at the time of reconstruction. The December 24 B-06 review checked the catalog, book detail, playback, browse empty states, Settings and downloaded artwork against current source.
 
-## Structure
+## Catalog sorting
 
-1. **iOS tab overflow.** `ContentView.swift` declares seven tabs (Catalog, Browse, Search, Library, Downloads, Restores, Settings). UIKit shows the first four plus a system "More" tab, so Downloads, Restores and Settings are one level deep behind a list the app does not design. Offline mode replaces Catalog/Browse/Search with Offline and hides Restores. The four visible tabs are Offline, Library, Downloads, and Settings. [Simulator captures](../design/ios-navigation/current-navigation.png)
-2. **Series browsing lives in different places.** Web: a "Browse Series" button on Home plus `/browse/series`. iOS: only the Books/Series segmented control on Catalog and Library (`BrowseView` deliberately omits Series).
-3. **Play gating differs.** iOS shows Play and Download only after the book is in the library (`BookDetailView`, `isInLibrary`). Web always shows the fixed "Play Book" bar regardless of library state.
-4. **Web has two headers stacked** on most sub-pages: the global header from `layout.tsx` and a second white bar holding only the Back button. On Book detail and Library that second bar's Back button has `mb-6` inside a `py-4` container, leaving uneven bottom space.
-5. **Settings reachability.** Web: user-menu dropdown. iOS: behind More. Neither has a direct entry from the main navigation.
+Web Home orders the visible catalog before taking a page of 20. Author, Narrator and Series use the alphabetically first related name or series title under the database collation. The join tables have no primary-credit field. The selected credit appears first on the card. Books missing that credit come first, followed by named credits, with ties ordered by book title and ID. Changing the sort starts on page one.
 
-## Dark mode gaps (web)
+On an isolated PostgreSQL database, Chrome displayed the expected IDs on both pages under all four sorts (24 visible books, one hidden). The fixture included missing credits, multiple credits, duplicate titles and shared sort keys. Next Page retained the sort, and changing sort on page two returned to page one. The public books endpoint still serves title order by default and reports `appliedSort` for Recently Added.
 
-Components with no `dark:` variants, so they render light-mode colors on dark cards:
+## Web appearance and accessibility
 
-- `app/books/[id]/page.tsx` metadata grid (Length / Release Date / Publisher / ASIN): `text-gray-600`, `text-gray-900`.
-- `components/ChapterList.tsx`: every row (`bg-gray-50`, `bg-blue-50`, `text-gray-900`), heading, badges.
-- `app/settings/page.tsx` theme buttons: the active button uses `bg-blue-50 dark:bg-blue-900/20` but its label is `text-gray-900 dark:text-white` — fine — while inactive buttons are OK; the Light card's emoji row is the only odd one. Minor.
-- `components/BackButton.tsx`: `text-blue-600` with no dark variant (low contrast on `gray-900` header).
-- `components/BookGrid.tsx` loading skeleton and empty state: `bg-gray-200`, `text-gray-900` only.
-- `app/browse/authors|series/page.tsx` empty-state headings: no dark text color.
+The table gives WCAG text contrast ratios measured from computed foreground and background colors on the rendered Next.js pages in desktop Chrome at 1200 × 900. Theme selection used the app's light and dark classes. The playback fixture supplied two chapters. Small text needs at least 4.5:1.
 
-## Consistency
+| Text and surface                                       | Theme | Before |   After |
+| ------------------------------------------------------ | ----- | -----: | ------: |
+| Book grid and Browse Series empty headings on the page | Dark  | 1.13:1 | 20.13:1 |
+| Book grid empty-state hint on the page                 | Dark  | 4.16:1 |  7.93:1 |
+| Back on the book detail header                         | Dark  | 3.43:1 |  6.98:1 |
+| Metadata label on the detail card                      | Dark  | 1.94:1 |  5.78:1 |
+| Metadata value and chapter heading on their cards      | Dark  | 1.21:1 | 14.68:1 |
+| Duration on the current chapter                        | Light | 2.33:1 |  6.94:1 |
+| Duration on a hovered chapter                          | Light | 2.31:1 |  6.87:1 |
+| Duration on the current chapter                        | Dark  | 2.33:1 |  9.97:1 |
+| Duration on a hovered chapter                          | Dark  | 2.31:1 |  7.00:1 |
 
-- **Skip lengths.** Web AudioPlayer: back 15s / forward 30s. iOS NowPlaying: 30s / 30s.
-- **Speed options.** Web: fixed chips 0.75/1/1.25/1.5/2. iOS: a picker sheet (`PlaybackSpeedPicker`) plus a default speed in Settings; web has no default-speed setting.
-- **Progress vocabulary.** Web uses "Finished / % Complete / Not Started" pills (`ProgressControls`, `ProgressStatus`). iOS uses a bar overlay and a green "Completed" ribbon (`ProgressIndicator`) with no manual mark-finished/reset UI.
-- **Runtime formatting.** Web `formatRuntime` (e.g. "11h 42m" on cards, "11 hrs 42 mins" on detail); iOS `"11h 42m"` on grid and `"11 hours 42 min"` on detail. Three formats across two apps.
-- **Cards vs. no cards.** Web wraps almost everything in white rounded cards with shadows (header bars, list tiles, detail, chapters). iOS uses grouped lists and bare grids. A redesign should pick one density model.
-- **Emoji as icons.** Web brand mark (📚) and theme toggle (🌙 / ☀️ / 💻) are emoji, so they render differently per OS. All other web icons are Heroicons outline SVG; iOS uses SF Symbols.
-- **Sort.** Web Home has a Sort dropdown (title/author/narrator/series) that sorts only the current page client-side (`app/page.tsx`). iOS has no sort.
-- **Search entry.** Web: search bar on Home routes to /search. iOS: a Search tab that auto-focuses the keyboard on appear (`SearchView.onAppear`), which pops the keyboard every time the tab is selected.
+- Authors and Narrators use the same empty-state colors as Series. The category page already had dark variants.
+- Chapter controls expose the current chapter and have an inset keyboard focus outline. Loading, empty and failed chapter responses were exercised. A rendered BookGrid loading fixture exposed “Loading books” and disabled pulsing under reduced motion.
+- Settings exposes Light, Dark and System as named choices with a pressed state. Chrome verified that selecting Light from Dark updates the selected button and the document theme. The back link now reads “Back to Home” and opens `/`.
+- Book detail and Library still have a Back header below the global header. The Back button drops its trailing margin when it is the only child. Consolidating navigation headers is a separate layout decision.
 
-## Copy
+The web checks cover the listed states in Chrome. Screen-reader announcements and Safari rendering remain unverified.
 
-- Web Settings back link reads "← Back to Library" but routes to "/" (Home).
-- Web Library empty-state CTA says "Browse Books"; iOS says "Browse Catalog"; Home calls it "All Books"; iOS tab is "Catalog".
-- iOS Login title "BookVault" (one word); web "Book Vault" (two words). Web tagline "Your personal audiobook library"; iOS "Your Personal Audiobook Library".
+## Downloaded artwork on iOS
 
-## Data / placeholder
+`DownloadedBookRow` reads artwork from the book-ID cover cache and falls back to the local download JPEG. Missing or unreadable artwork uses the book symbol. The 50-point square thumbnail is decorative for VoiceOver because the row already includes the title. The generic iOS device build passed. Visual confirmation with cached, file-only and missing artwork on a device remains open.
 
-- iOS `DownloadedBookRow` uses a gray placeholder square instead of the cached cover (comment: "Placeholder for cover image").
-- Web book cards show the archive snowflake badge only as an icon (`compact`) with a title tooltip; there is no legend.
+## Cross-platform design decisions
+
+- **Navigation and discovery.** iOS now has Catalog, Library, Downloads and Settings tabs. Search opens from Catalog and focuses its field on entry. Search includes browse shortcuts, and online Downloads links to Restore Requests. Web Settings is in the user menu. The [earlier simulator capture](../design/ios-navigation/current-navigation.png) records the previous overflow layout.
+- **Catalog controls.** Web Home offers Books/Series, a separate Browse Series link and book sorting. iOS offers Books/Series in Catalog and Library, with Recently Added available from Search. Adding the web sort menu to iOS remains a product choice.
+- **Playback.** iOS gates playback and downloads on library membership. Web offers playback for available audio, or a restore control for archived audio. Web skips back 15 seconds and forward 30. iOS skips 30 seconds both ways. Web has five speed chips and iOS has a picker plus a default speed setting.
+- **Progress and runtime.** Web uses Finished, percentage complete and Not Started pills, with manual progress controls. iOS uses progress overlays and a Completed ribbon. Both web cards and detail use compact runtime text such as “11h 42m”. iOS detail uses “11 hours 42 min”.
+- **Presentation and copy.** Web uses raised cards and emoji for branding and theme controls. iOS uses grouped lists, grids and SF Symbols. Library empty-state actions read “Browse Books” on web and “Browse Catalog” on iOS. Login branding uses “Book Vault” on web and “BookVault” on iOS. Aligning density, iconography or terminology calls for a product decision.
+- **Archive indicators.** The compact web book-card badge uses a snowflake and tooltip. The reconstruction raised the question of a visible legend.
