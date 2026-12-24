@@ -115,10 +115,9 @@ final class OfflineLibraryUITests: XCTestCase {
         XCTAssertTrue(info.isHittable)
         XCTAssertTrue(toggle.isHittable)
         XCTAssertLessThanOrEqual(info.frame.maxX, toggle.frame.minX)
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = "mini-player-landscape"
-        shot.lifetime = .keepAlways
-        add(shot)
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(window.width, window.height)
+        XCTAssertTrue(window.contains(toggle.frame))
         toggle.tap()
         let started = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Pause'"), object: toggle)
         XCTAssertEqual(XCTWaiter.wait(for: [started], timeout: 5), .completed)
