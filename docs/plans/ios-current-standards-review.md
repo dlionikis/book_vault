@@ -177,9 +177,12 @@ The simulator showed Catalog, Browse, Search, Library, and More online. More con
 
 **Four-tab navigation.** The [interactive route prototype](../design/ios-navigation/proposal.html) lets a reviewer switch connectivity, follow secondary routes, and return to a tab. It models navigation only. The maintainer selected My Library as the default launch screen. The app now opens the existing Library tab on an ordinary authenticated cold launch, both online and offline. The session branch implements the four-tab layout for phone testing.
 
-| Tab     | Online   | Offline                                                      |
-| ------- | -------- | ------------------------------------------------------------ |
-| Catalog | Settings | Open appearance, playback, storage, and account preferences. | Keep Settings reachable from the same tab. |
+| Tab       | Online                                                | Offline                                                           |
+| --------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| Catalog   | Books, Series, Search and discovery shortcuts         | In-content offline explanation with retry and a link to Downloads |
+| Library   | My Library and its Books/Series modes                 | Cached library metadata and downloaded playback                   |
+| Downloads | Local downloads, transfer status and Restore Requests | Local downloads                                                   |
+| Settings  | Appearance, playback, storage and account preferences | Settings available on the same tab                                |
 
 The maintainer chose direct access to Settings after phone testing. Search is available from Catalog in both Books and Series mode. An empty search offers Recently Added, Authors, Narrators, and Categories. Back returns to the reader’s place in Catalog.
 
@@ -191,3 +194,17 @@ The maintainer chose direct access to Settings after phone testing. Search is av
 - Verify on the iOS 17 deployment target and the current runtime with default and accessibility text sizes. Update tab and offline UI tests to assert access to each destination and playable downloads. Keep the native mini-player accessory evaluation (IOS-02) as its own change.
 
 Downloads opens Restore Requests. Catalog and its Search destination display the offline explanation in place. Retry checks connectivity on the current tab. Search keeps its query through a disconnect. The screenshot above records the previous navigation.
+
+### IOS-05 · Search entry and keyboard
+
+The December phone test established Catalog as the entry point for both Books and Series. The search screen owns its field, clear action, suggestions, submitted pages and connectivity transitions. A native search tab would change that tested hierarchy. A navigation-bar searchable field would move the field and its focus/clear behavior; the response-order fix works independently of that control. Retain the current visible field and the tested Back behavior.
+
+### IOS-07 · Privacy, diagnostics and device backups
+
+The app now reports HTTP status and endpoint paths without dumping login/refresh responses or signed media URLs. The packaged privacy manifest declares account and device identifiers and listening interactions used for app functionality. Download requests use the vendor identifier, and authorized restore notifications register a device token. The web privacy page describes both. Sign-in credentials use the device-only Keychain after first unlock; the biometric item requires unlock. Notification authorization is requested after authentication. Download and artwork directories are excluded from device backups, including on upgrade; unsynced listening progress uses a separate location.
+
+### IOS-08 · Test matrix
+
+The iOS workflow pins runner, toolchain, phone and runtime. It exercises sign-in, accessible chapter seeking and offline navigation at larger text sizes on an iPhone SE (3rd generation) with iOS 18.5 and an iPhone 17 with iOS 26.5. Strict lint, unit tests and a 22% app-target line coverage floor run on the newer lane. The baseline app coverage was 23.77%. The API workflow checks generated Swift drift. [Hosted runner inventory](https://github.com/actions/runner-images/tree/main/images/macos) · [iOS workflow](../../.github/workflows/ios-tests.yml)
+
+The local Xcode 27.3 installation includes iOS 26.2, 26.4.1, 26.5 and 27.0 simulators. iOS 17 remains the deployment minimum. Its device runtime and physical audio, biometric and accessibility behavior require separate acceptance. [Phone checklist](ios-phone-acceptance.md)
