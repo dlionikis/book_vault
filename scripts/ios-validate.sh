@@ -23,54 +23,15 @@ echo "========================================"
 
 cd "$SCRIPT_DIR/../ios"
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-NC='\033[0m' # No Color
-
-# Track current step for error reporting
-CURRENT_STEP=""
-
-# Trap to show failed step on error (also write directly to log file)
-trap 'if [ -n "$CURRENT_STEP" ]; then
-  echo ""
-  echo -e "${RED}❌ Failed: $CURRENT_STEP${NC}"
-  echo "See full log: $LOG_FILE"
-  echo "" >> "$LOG_FILE"
-  echo "❌ Failed: $CURRENT_STEP" >> "$LOG_FILE"
-  echo "Timestamp: $(date)" >> "$LOG_FILE"
-fi' ERR
-
-run_drift_check() {
-  CURRENT_STEP="Swift type drift check"
-  echo "🔄 Checking Swift type drift..."
-  cd "$SCRIPT_DIR/.."
-  npm run api:check-drift:swift
-  cd "$SCRIPT_DIR/../ios"
-}
-
-run_lint() {
-  CURRENT_STEP="SwiftLint"
-  echo "🔍 Running SwiftLint..."
-  swiftlint lint --config .swiftlint.yml --strict
-}
+source "$SCRIPT_DIR/lib/validation-steps.sh"
+install_step_trap
 
 run_build() {
   CURRENT_STEP="iOS build"
   echo "🔨 Building iOS app..."
   # Use a specific simulator to avoid building for x86_64 (which has stricter Swift 6 warnings)
-  # This matches what CI does and avoids issues with generated OpenAPI code
-  SIMULATOR_DEST=$(xcrun simctl list devices available -j | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for runtime, devices in data.get('devices', {}).items():
-    if 'iOS' in runtime:
-        for d in devices:
-            if 'iPhone' in d['name'] and d['isAvailable']:
-                print(f\"platform=iOS Simulator,id={d['udid']}\")
-                sys.exit(0)
-print('platform=iOS Simulator,name=Any iOS Simulator Device')
-")
+  local SIMULATOR_DEST
+  SIMULATOR_DEST="$(_ios_simulator_dest)"
   echo "   Using simulator: $SIMULATOR_DEST"
   xcodebuild build \
     -scheme BookVault \
@@ -82,17 +43,8 @@ run_tests() {
   CURRENT_STEP="iOS tests"
   echo "🧪 Running iOS tests..."
   # Tests need a specific simulator - find the first available iPhone simulator
-  SIMULATOR_DEST=$(xcrun simctl list devices available -j | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for runtime, devices in data.get('devices', {}).items():
-    if 'iOS' in runtime:
-        for d in devices:
-            if 'iPhone' in d['name'] and d['isAvailable']:
-                print(f\"platform=iOS Simulator,id={d['udid']}\")
-                sys.exit(0)
-print('platform=iOS Simulator,name=Any iOS Simulator Device')
-")
+  local SIMULATOR_DEST
+  SIMULATOR_DEST="$(_ios_simulator_dest)"
   xcodebuild test \
     -scheme BookVault \
     -destination "$SIMULATOR_DEST" \
@@ -105,17 +57,8 @@ run_ui_tests() {
   echo "📱 Running iOS UI tests..."
   echo "   Note: flows beyond the login screen need a running backend"
   echo "         (npm run dev) with a seeded user (npm run e2e:seed)."
-  SIMULATOR_DEST=$(xcrun simctl list devices available -j | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for runtime, devices in data.get('devices', {}).items():
-    if 'iOS' in runtime:
-        for d in devices:
-            if 'iPhone' in d['name'] and d['isAvailable']:
-                print(f\"platform=iOS Simulator,id={d['udid']}\")
-                sys.exit(0)
-print('platform=iOS Simulator,name=Any iOS Simulator Device')
-")
+  local SIMULATOR_DEST
+  SIMULATOR_DEST="$(_ios_simulator_dest)"
   # Separate scheme: keeps UI tests out of the default scheme, and therefore out of
   # validate:ios / validate:full. See docs/archive/completed-plans/ios-ui-testing-plan.md.
   #
@@ -129,12 +72,12 @@ print('platform=iOS Simulator,name=Any iOS Simulator Device')
 }
 
 case "${1:-all}" in
-  --lint-only)  run_lint ;;
+  --lint-only)  run_ios_lint ;;
   --build-only) run_build ;;
   --test-only)  run_tests ;;
   --ui-only)    run_ui_tests ;;
-  --skip-drift) run_lint && run_build && run_tests ;;
-  all|"")       run_drift_check && run_lint && run_build && run_tests ;;
+  --skip-drift) run_ios_lint && run_build && run_tests ;;
+  all|"")       run_ios_drift_check && run_ios_lint && run_build && run_tests ;;
   *)            echo "Usage: $0 [--lint-only|--build-only|--test-only|--ui-only|--skip-drift]"; exit 1 ;;
 esac
 

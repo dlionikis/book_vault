@@ -157,7 +157,7 @@ for runtime, devices in data.get('devices', {}).items():
             if 'iPhone' in d['name'] and d['isAvailable']:
                 print(f\"platform=iOS Simulator,id={d['udid']}\")
                 sys.exit(0)
-print('platform=iOS Simulator,name=Any iOS Simulator Device')
+sys.exit('No available iPhone simulator. Install an iOS runtime and create an iPhone in Xcode.')
 "
 }
 
