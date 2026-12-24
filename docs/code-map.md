@@ -2,7 +2,7 @@
 
 > Comprehensive map of how features, components, APIs, database models, and utilities connect together.
 
-**Last Updated**: January 6, 2026
+The sections below map the web app and server. The [iPhone architecture](mobile/architecture.md) maps phone and CarPlay entry points, service ownership and offline storage.
 
 ---
 

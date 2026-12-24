@@ -110,7 +110,7 @@ class UITestCase: XCTestCase {
     /// Dismisses the system "Save Password?" sheet if iOS presents it.
     ///
     /// **This was the cause of the long-standing "cells exist but are not hittable"
-    /// failure** (docs/plans/ios-ui-testing-plan.md §6b). `LoginView` uses
+    /// failure** (docs/archive/completed-plans/ios-ui-testing-plan.md §6b). `LoginView` uses
     /// `.textContentType(.password)` — correct for shipping, since it enables password
     /// autofill — so iOS offers to save the credential after a successful login. The
     /// sheet renders in a separate window above the app and makes **every** element

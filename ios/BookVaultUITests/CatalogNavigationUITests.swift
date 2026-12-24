@@ -2,7 +2,7 @@
 //  CatalogNavigationUITests.swift
 //  BookVaultUITests
 //
-//  U2 and U3 from docs/plans/ios-ui-testing-plan.md.
+//  U2 and U3 from docs/archive/completed-plans/ios-ui-testing-plan.md.
 //
 
 import XCTest

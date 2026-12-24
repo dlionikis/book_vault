@@ -171,7 +171,7 @@ targets:
   # XCUITest target. Deliberately NOT in the default BookVault scheme's `test:`
   # block: scripts/ios-validate.sh runs a bare `xcodebuild test -scheme BookVault`,
   # so adding it there would put slow UI tests in the fast inner loop. Driven by
-  # the BookVault-UITests scheme instead. See docs/plans/ios-ui-testing-plan.md.
+  # the BookVault-UITests scheme instead. See docs/archive/completed-plans/ios-ui-testing-plan.md.
   BookVaultUITests:
     type: bundle.ui-testing
     platform: iOS

@@ -117,7 +117,7 @@ for runtime, devices in data.get('devices', {}).items():
 print('platform=iOS Simulator,name=Any iOS Simulator Device')
 ")
   # Separate scheme: keeps UI tests out of the default scheme, and therefore out of
-  # validate:ios / validate:full. See docs/plans/ios-ui-testing-plan.md.
+  # validate:ios / validate:full. See docs/archive/completed-plans/ios-ui-testing-plan.md.
   #
   # Note: no CODE_SIGNING_ALLOWED=NO here, unlike the build and unit-test steps.
   # Skipping signing strips entitlements from the binary, so keychain writes fail

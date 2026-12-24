@@ -22,7 +22,7 @@ import Foundation
 ///   before any playback happened.
 ///
 /// Both are suppressed only under the launch argument, so shipping behaviour is
-/// untouched. See docs/plans/ios-ui-testing-plan.md.
+/// untouched. See docs/archive/completed-plans/ios-ui-testing-plan.md.
 enum UITestEnvironment {
     /// True when the app was launched by the XCUITest suite.
     static let isActive = ProcessInfo.processInfo.arguments.contains("--uitesting")

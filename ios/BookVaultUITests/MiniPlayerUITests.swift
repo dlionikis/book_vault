@@ -2,7 +2,7 @@
 //  MiniPlayerUITests.swift
 //  BookVaultUITests
 //
-//  U5 from docs/plans/ios-ui-testing-plan.md.
+//  U5 from docs/archive/completed-plans/ios-ui-testing-plan.md.
 //
 
 import XCTest
@@ -107,7 +107,7 @@ final class MiniPlayerUITests: UITestCase {
     /// bottom of a tab with a book loaded and check the final cell is reachable.
     ///
     /// Frames are compared rather than trusting `isHittable`, which is unreliable in
-    /// this app (docs/plans/ios-ui-testing-plan.md §6b).
+    /// this app (docs/archive/completed-plans/ios-ui-testing-plan.md §6b).
     func testContentIsNotOccludedByMiniPlayer() throws {
         logIn()
         try startPlaybackFromLibrary()

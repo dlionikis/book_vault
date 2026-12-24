@@ -15,7 +15,7 @@
 /// Shared here rather than inlined as string literals so a rename is a compile
 /// error in the tests instead of a silent query failure at runtime.
 ///
-/// See docs/plans/ios-ui-testing-plan.md.
+/// See docs/archive/completed-plans/ios-ui-testing-plan.md.
 enum A11y {
     enum Login {
         static let username = "login.username"

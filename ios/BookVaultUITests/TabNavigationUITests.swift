@@ -2,7 +2,7 @@
 //  TabNavigationUITests.swift
 //  BookVaultUITests
 //
-//  U4 from docs/plans/ios-ui-testing-plan.md.
+//  U4 from docs/archive/completed-plans/ios-ui-testing-plan.md.
 //
 
 import XCTest
