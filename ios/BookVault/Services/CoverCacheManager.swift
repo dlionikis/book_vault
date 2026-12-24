@@ -110,7 +110,12 @@ class CoverCacheManager: ObservableObject, CoverCaching {
         self.urlSession = urlSession
 
         // Ensure directory exists
-        try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+            try cacheDirectory.excludeFromDeviceBackup()
+        } catch {
+            DebugLogger.error("Failed to prepare cover cache", error: error)
+        }
 
         DebugLogger.storage("CoverCacheManager initialized at: \(cacheDirectory.path)")
     }
@@ -216,6 +221,7 @@ class CoverCacheManager: ObservableObject, CoverCaching {
             if fileManager.fileExists(atPath: cacheDirectory.path) {
                 try fileManager.removeItem(at: cacheDirectory)
                 try fileManager.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+                try cacheDirectory.excludeFromDeviceBackup()
                 DebugLogger.success("Cover cache cleared")
             }
         } catch {

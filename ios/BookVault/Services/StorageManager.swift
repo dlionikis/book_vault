@@ -182,6 +182,7 @@ class StorageManager: ObservableObject, StorageManaging {
                 try fileManager.createDirectory(at: audiobooksDirectory, withIntermediateDirectories: true)
                 DebugLogger.storage("Created audiobooks directory")
             }
+            try downloadsDirectory.excludeFromDeviceBackup()
         } catch {
             DebugLogger.error("Failed to create directories", error: error)
         }
