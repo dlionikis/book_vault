@@ -327,7 +327,7 @@ final class AudioPlayerManagerRealTests: XCTestCase {
 
     // MARK: - Stop Tests
 
-    func testStopClearsState() {
+    func testStopClearsState() async throws {
         // Given - set up some state
         let book = TestFixtures.makeBook(title: "Test Audiobook")
         sut.currentBook = book

@@ -152,9 +152,6 @@ class AudioPlayerManager: ObservableObject {
             concreteDownloadManager: DownloadManager.shared,
             chapterFetcher: ChapterManager()
         )
-        setupAudioSession()
-        setupNotifications()
-        setupRemoteCommandCenter()
     }
 
     // Testable initializer
@@ -409,8 +406,9 @@ class AudioPlayerManager: ObservableObject {
             Task { @MainActor in
                 do {
                     try await CoverCacheManager.shared.cacheCover(for: book.id, from: coverUrl)
-                    if let cachedImage = CoverCacheManager.shared.getCover(for: book.id) {
-                        var updatedInfo = nowPlayingInfo
+                    if currentBook?.id == book.id,
+                       let cachedImage = CoverCacheManager.shared.getCover(for: book.id),
+                       var updatedInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo {
                         updatedInfo[MPMediaItemPropertyArtwork] = Self.makeArtwork(from: cachedImage)
                         MPNowPlayingInfoCenter.default().nowPlayingInfo = updatedInfo
                         DebugLogger.audio("Updated Now Playing artwork after cache")
@@ -821,13 +819,10 @@ class AudioPlayerManager: ObservableObject {
 
         // Save progress immediately when pausing
         if let book = currentBook, currentTime > 0 {
-            Task {
+            Task { [currentTime] in
                 do {
-                    try await progressManager.saveProgress(
-                        for: book.id.uuidString,
-                        positionSeconds: currentTime
-                    )
-                    lastSavedPosition = currentTime
+                    try await progressManager.saveProgress(for: book.id.uuidString, positionSeconds: currentTime)
+                    if currentBook?.id == book.id { lastSavedPosition = currentTime }
                     DebugLogger.database("Progress saved on pause: \(currentTime)s")
                 } catch {
                     DebugLogger.error("Failed to save progress on pause", error: error)
@@ -1016,10 +1011,11 @@ class AudioPlayerManager: ObservableObject {
 
     /// Stop playback and cleanup
 
-    func stop() {
-        // Save final progress before stopping
-        if let book = currentBook, currentTime > 0 {
-            Task {
+    func stop(savingProgress: Bool = true) {
+        // Capture the final position before clearing the player. Logout already
+        // cleared the reader's credentials and must not enqueue a new save.
+        if savingProgress, let book = currentBook, currentTime > 0 {
+            Task { [currentTime] in
                 do {
                     try await progressManager.saveProgress(
                         for: book.id.uuidString,
@@ -1296,17 +1292,18 @@ class AudioPlayerManager: ObservableObject {
     private func saveProgress() async {
         guard let book = currentBook else { return }
 
+        let position = currentTime
         // Only save if position has changed significantly (> 1 second)
-        guard abs(currentTime - lastSavedPosition) > 1.0 else { return }
+        guard abs(position - lastSavedPosition) > 1.0 else { return }
 
         do {
             try await progressManager.saveProgress(
                 for: book.id.uuidString,
-                positionSeconds: currentTime
+                positionSeconds: position
             )
-            lastSavedPosition = currentTime
+            if currentBook?.id == book.id { lastSavedPosition = position }
 
-            DebugLogger.database("Auto-saved progress: \(currentTime)s")
+            DebugLogger.database("Auto-saved progress: \(position)s")
         } catch {
             DebugLogger.error("Failed to save progress", error: error)
         }

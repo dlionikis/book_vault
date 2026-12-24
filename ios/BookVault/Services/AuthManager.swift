@@ -49,7 +49,7 @@ class AuthManager: ObservableObject, AuthManaging {
         LibraryManager.shared.clearCache()
         OfflineProgressStore.shared.clearCache()
         ProgressManager.shared.clearCache()
-        AudioPlayerManager.shared.stop()  // Stop audio playback on logout
+        AudioPlayerManager.shared.stop(savingProgress: false)
     }
 
     // Public access to token for authenticated requests (e.g., audio streaming)
