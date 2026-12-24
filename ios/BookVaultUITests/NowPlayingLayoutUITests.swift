@@ -28,6 +28,69 @@ final class NowPlayingLayoutUITests: XCTestCase {
         try super.tearDownWithError()
     }
 
+    func testTransportAndOptionsHaveNamedTapTargets() {
+        for name in ["Previous Chapter", "Skip backward 30 seconds", "Play", "Skip forward 30 seconds", "Next Chapter",
+                     "The Last Cartographer", "Sleep timer, off", "Playback speed, 1×"] {
+            let button = app.buttons[name]
+            XCTAssertTrue(button.isHittable, name)
+            XCTAssertGreaterThanOrEqual(button.frame.width, 44, name)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44, name)
+        }
+        let chapter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Chapter 2:'")).firstMatch
+        XCTAssertGreaterThanOrEqual(chapter.frame.height, 44)
+    }
+
+    func testLargestTextKeepsChapterAndSpeedSheetReachable() {
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let title = app.staticTexts["Chapter 2: The Beginning of the End"]
+        XCTAssertGreaterThan(title.frame.width, 250)
+        XCTAssertGreaterThan(title.frame.height, 60)
+        verifySpeedSelection()
+    }
+
+    func testLandscapeKeepsSpeedSheetReachable() {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        verifySpeedSelection()
+    }
+
+    private func verifySpeedSelection() {
+        let speed = app.buttons["Playback speed, 1×"]
+        reveal(speed)
+        speed.tap()
+        let preset = app.buttons["1.25×"]
+        reveal(preset)
+        preset.tap()
+        let apply = app.buttons["Apply"]
+        reveal(apply)
+        apply.tap()
+        XCTAssertTrue(app.buttons["Playback speed, 1.25×"].waitForExistence(timeout: 5))
+    }
+
+    private func reveal(_ element: XCUIElement) {
+        for _ in 0 ..< 5 {
+            if element.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable, element.debugDescription)
+    }
+
+    func testRTLTimelineMatchesItsPhysicalTimeDirection() {
+        app.terminate()
+        app.launchArguments += ["-AppleTextDirection", "YES", "-NSForceRightToLeftWritingDirection", "YES"]
+        app.launch()
+        let speed = app.buttons["Playback speed, 1×"]
+        XCTAssertLessThan(speed.frame.midX, app.buttons["Sleep timer, off"].frame.midX)
+        XCTAssertLessThan(app.staticTexts["3:13"].frame.midX, app.staticTexts["30:05"].frame.midX)
+        XCTAssertLessThan(app.buttons["Previous Chapter"].frame.midX, app.buttons["Next Chapter"].frame.midX)
+        let timeline = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Chapter position'")).firstMatch
+        timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '7:[23][0-9]'")).firstMatch.exists)
+    }
+
     /// Attaches a screenshot so the layout can be eyeballed from the test
     /// results bundle.
     func testCaptureLayout() throws {
