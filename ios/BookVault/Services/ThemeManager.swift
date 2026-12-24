@@ -94,7 +94,7 @@ enum PaletteColor: ShapeStyle {
             neutral = dark ? 1 : 0
             accentWeight = dark ? 0.45 : 0.60
         case .secondaryText:
-            neutral = dark ? 0.60 : 0.31
+            neutral = environment.colorSchemeContrast == .increased ? (dark ? 0.85 : 0.17) : (dark ? 0.60 : 0.31)
             accentWeight = 0.50
         }
 
