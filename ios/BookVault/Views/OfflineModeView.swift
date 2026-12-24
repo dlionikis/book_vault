@@ -10,11 +10,12 @@ import SwiftUI
 
 // MARK: - OfflineModeView
 
-/// Informational view shown in the "Offline" tab when device is offline
+/// Offline content for tabs that require the catalog service.
 /// Explains what features are available and unavailable
 struct OfflineModeView: View {
     private let networkMonitor = NetworkMonitor.shared
     @Binding var selectedTab: Tab
+    var explanation = "Catalog, Browse, Search, and Restores require an internet connection."
 
     var body: some View {
         NavigationStack {
@@ -32,7 +33,7 @@ struct OfflineModeView: View {
                         .accessibilityAddTraits(.isHeader)
 
                     // Description
-                    Text("Catalog, Browse, Search, and Restores require an internet connection.")
+                    Text(explanation)
                         .font(.body)
                         .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
@@ -71,7 +72,7 @@ struct OfflineModeView: View {
 
                     // Action buttons
                     VStack(spacing: 12) {
-                        // Retry connection button - refreshes network status and switches tab if connected
+                        // Retry connection button
                         Button {
                             Task {
                                 await retryConnection()
@@ -143,12 +144,9 @@ struct OfflineModeView: View {
             try? await Task.sleep(nanoseconds: 300_000_000) // 0.3 seconds
 
             if networkMonitor.isConnected {
-                DebugLogger.network("Connected on attempt \(attempt)! Switching to Catalog tab")
+                DebugLogger.network("Connected on attempt \(attempt)")
                 if AuthManager.shared.isOfflineMode {
                     await AuthManager.shared.promoteToOnlineIfPossible()
-                }
-                if !AuthManager.shared.isOfflineMode {
-                    selectedTab = .catalog
                 }
                 return
             }
@@ -195,7 +193,7 @@ struct OfflineFeatureRow: View {
 
 #Preview("Offline Mode") {
     struct PreviewWrapper: View {
-        @State private var tab: Tab = .offline
+        @State private var tab: Tab = .catalog
 
         var body: some View {
             OfflineModeView(selectedTab: $tab)

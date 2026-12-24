@@ -89,11 +89,12 @@ final class PaletteUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--uitesting", "--harness-library", "-selectedTheme", "Light", "-selectedPalette", "copper"]
         app.launch()
-        let browse = app.tabBars.buttons["Browse"]
-        XCTAssertTrue(browse.waitForExistence(timeout: 10))
-        browse.tap()
+        let catalog = app.tabBars.buttons["Catalog"]
+        XCTAssertTrue(catalog.waitForExistence(timeout: 10))
+        catalog.tap()
+        app.buttons["Browse"].tap()
         XCTAssertTrue(app.navigationBars["Browse"].waitForExistence(timeout: 10))
-        XCTAssertTrue(browse.isSelected)
+        XCTAssertTrue(catalog.isSelected)
         let screen = app.screenshot()
         try verifyColor([229, 214, 204], coversAtLeast: 0.15, of: screen)
         try verifyColor([247, 242, 239], coversAtLeast: 0.01, of: screen)
@@ -115,8 +116,9 @@ final class PaletteUITests: XCTestCase {
     }
 
     private func openSettings(in app: XCUIApplication) {
-        XCTAssertTrue(app.tabBars.buttons["Offline"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Settings"].tap()
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
         XCTAssertTrue(app.buttons[A11yID.Settings.colorPalette].waitForExistence(timeout: 5))
     }
 

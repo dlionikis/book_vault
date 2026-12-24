@@ -175,7 +175,7 @@ TEST_RUNNER_BOOKVAULT_SEARCH_FIXTURE=1 xcodebuild test \
 
 The simulator showed Catalog, Browse, Search, Library, and More online. More contained Downloads, Restores, and Settings. Opening More made the mini-player unavailable on that list. After opening Restores and disconnecting, the visible tabs became Offline, Library, Downloads, and Settings. Downloads opened the local list and the mini-player was visible. Reconnecting restored More. This confirms a discoverability and player-access problem on the online overflow screen. The capture did not exercise physical audio interruptions.
 
-**Proposed four-tab layout.** The [interactive route prototype](../design/ios-navigation/proposal.html) lets a reviewer switch connectivity, follow secondary routes, and return to a tab. It models navigation only. The maintainer selected My Library as the default launch screen. The app now opens the existing Library tab on an ordinary authenticated cold launch, both online and offline. The four-tab hierarchy remains a proposal.
+**Four-tab navigation.** The [interactive route prototype](../design/ios-navigation/proposal.html) lets a reviewer switch connectivity, follow secondary routes, and return to a tab. It models navigation only. The maintainer selected My Library as the default launch screen. The app now opens the existing Library tab on an ordinary authenticated cold launch, both online and offline. The session branch implements the four-tab layout for phone testing.
 
 | Tab       | Online                                                                                                                                    | Offline                                                                                                                         |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,11 +186,11 @@ The simulator showed Catalog, Browse, Search, Library, and More online. More con
 
 **Trade-offs.** From another tab, online Downloads goes from two taps to one. Restores and Settings still take two. Browse takes one additional tap from outside Catalog, and Settings takes one additional tap offline from outside Library. A five-tab alternative keeps Browse at the top level alongside Catalog, Search, Library, and Downloads. It costs another tab position and leaves a third network-dependent root offline. No usage-frequency data was collected. Frequent direct use of Browse would favor the five-tab option.
 
-**Implementation acceptance after layout review**
+**Navigation acceptance checks**
 
 - Keep all four tab labels and positions stable across disconnect and reconnect. Verify that a fresh launch selects Library online and shows the cached Library offline. A reconnect keeps the reader on their chosen tab. Retain the current retry action on network-only screens.
 - Keep one navigation stack per tab. Preserve Books/Series choices and the user's Search query when visiting another tab. When connectivity drops, cancel pending catalog/search work. Resume from the active screen after reconnecting.
 - Keep the mini-player accessible on each root and on Browse, Settings, and Restore Requests, with one inset per visible screen. Opening a book from a restore notification or the player should present one detail sheet and return the reader to their prior location.
 - Verify on the iOS 17 deployment target and the current runtime with default and accessibility text sizes. Update tab and offline UI tests to assert access to each destination and playable downloads. Keep the native mini-player accessory evaluation (IOS-02) as its own change.
 
-The implementation decision is the four-tab proposal versus retaining direct access to Browse. The current ad hoc build still uses the captured layout.
+On the session branch, Catalog opens Browse, Library opens Settings, and Downloads opens Restore Requests. Catalog and Search display the offline explanation in place. Retry checks connectivity on the current tab. Search keeps its query through a disconnect. The screenshot above records the previous navigation.

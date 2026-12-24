@@ -23,59 +23,57 @@ struct BrowseView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        NavigationStack {
-            List {
-                NavigationLink(destination: RecentlyAddedView()) {
-                    Label("Recently Added", systemImage: "clock")
-                        .font(.headline)
-                        .foregroundStyle(PaletteColor.primaryText)
-                        .padding(.vertical, 8)
+        List {
+            NavigationLink(destination: RecentlyAddedView()) {
+                Label("Recently Added", systemImage: "clock")
+                    .font(.headline)
+                    .foregroundStyle(PaletteColor.primaryText)
+                    .padding(.vertical, 8)
+            }
+            .paletteListRow()
+
+            if isLoading {
+                ProgressView("Loading browse categories...")
+                    .paletteListRow()
+            } else if let error = errorMessage {
+                Text(error)
+                    .foregroundStyle(PaletteColor.secondaryText)
+                    .paletteListRow()
+                Button("Retry Browse Categories") {
+                    Task { await loadCounts() }
                 }
                 .paletteListRow()
+            } else {
+                BrowseCategoryRow(
+                    title: "Authors",
+                    icon: "person.fill",
+                    count: authorsCount,
+                    destination: AnyView(AuthorListView())
+                )
 
-                if isLoading {
-                    ProgressView("Loading browse categories...")
-                        .paletteListRow()
-                } else if let error = errorMessage {
-                    Text(error)
-                        .foregroundStyle(PaletteColor.secondaryText)
-                        .paletteListRow()
-                    Button("Retry Browse Categories") {
-                        Task { await loadCounts() }
-                    }
-                    .paletteListRow()
-                } else {
-                    BrowseCategoryRow(
-                        title: "Authors",
-                        icon: "person.fill",
-                        count: authorsCount,
-                        destination: AnyView(AuthorListView())
-                    )
+                BrowseCategoryRow(
+                    title: "Narrators",
+                    icon: "mic.fill",
+                    count: narratorsCount,
+                    destination: AnyView(NarratorListView())
+                )
 
-                    BrowseCategoryRow(
-                        title: "Narrators",
-                        icon: "mic.fill",
-                        count: narratorsCount,
-                        destination: AnyView(NarratorListView())
-                    )
-
-                    BrowseCategoryRow(
-                        title: "Categories",
-                        icon: "tag.fill",
-                        count: categoriesCount,
-                        destination: AnyView(CategoryListView())
-                    )
-                }
+                BrowseCategoryRow(
+                    title: "Categories",
+                    icon: "tag.fill",
+                    count: categoriesCount,
+                    destination: AnyView(CategoryListView())
+                )
             }
-            .listStyle(.insetGrouped)
-            .refreshable { await loadCounts() }
-            .miniPlayerInset()
-            .paletteScreen()
-            .navigationTitle("Browse")
-            .navigationBarTitleDisplayMode(.large)
-            .task {
-                await loadCounts()
-            }
+        }
+        .listStyle(.insetGrouped)
+        .refreshable { await loadCounts() }
+        .miniPlayerInset()
+        .paletteScreen()
+        .navigationTitle("Browse")
+        .navigationBarTitleDisplayMode(.large)
+        .task {
+            await loadCounts()
         }
     }
 
@@ -273,10 +271,10 @@ final class RecentlyAddedViewModel: ObservableObject {
 // MARK: - Previews
 
 #Preview("Browse View") {
-    BrowseView()
+    NavigationStack { BrowseView() }
 }
 
 #Preview("Browse View (Dark)") {
-    BrowseView()
+    NavigationStack { BrowseView() }
         .preferredColorScheme(.dark)
 }

@@ -15,11 +15,22 @@ struct SearchView: View {
     @State private var search = SearchSession()
     @FocusState private var isSearchFieldFocused: Bool
 
+    let online: Bool
+    @Binding var selectedTab: Tab
+
     private let columns = [
         GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 16, alignment: .top)
     ]
 
     var body: some View {
+        if online {
+            onlineSearch
+        } else {
+            OfflineModeView(selectedTab: $selectedTab, explanation: "Searching the catalog requires an internet connection.")
+        }
+    }
+
+    private var onlineSearch: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 // Search bar
@@ -351,10 +362,10 @@ struct SearchView: View {
 // MARK: - Previews
 
 #Preview("Search View (Empty)") {
-    SearchView()
+    SearchView(online: true, selectedTab: .constant(.search))
 }
 
 #Preview("Search View (Dark)") {
-    SearchView()
+    SearchView(online: true, selectedTab: .constant(.search))
         .preferredColorScheme(.dark)
 }

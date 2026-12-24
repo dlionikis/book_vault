@@ -4,7 +4,7 @@
 //
 //  Lists the user's archive-restore requests (in-progress + completed in the
 //  last 7 days), mirroring the web /library/restores page. Reached from
-//  Settings → Restore Requests. Auto-refreshes while any restore is active.
+//  Downloads → Restore Requests. Auto-refreshes while any restore is active.
 //
 
 import SwiftUI
@@ -91,6 +91,7 @@ struct RestoreRequestsView: View {
                 list
             }
         }
+        .miniPlayerInset()
         .paletteScreen()
         .navigationTitle("Restore Requests")
         .navigationBarTitleDisplayMode(.inline)

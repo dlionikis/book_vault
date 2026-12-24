@@ -16,11 +16,23 @@ struct DownloadsView: View {
     @ObservedObject private var downloadManager = DownloadManager.shared
     @ObservedObject private var storageManager = StorageManager.shared
     @State private var showingDeleteAllConfirmation = false
-    @State private var showingSettings = false
+    private enum Route: Hashable { case restores }
+
+    @State private var path: [Route] = []
+    let online: Bool
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
+                if online {
+                    Section {
+                        NavigationLink(value: Route.restores) {
+                            Label("Restore Requests", systemImage: "clock.arrow.circlepath")
+                        }
+                    }
+                    .paletteListRow()
+                }
+
                 // Storage summary section
                 Section {
                     StorageSummaryRow(
@@ -121,6 +133,11 @@ struct DownloadsView: View {
             .miniPlayerInset()
             .paletteScreen()
             .navigationTitle("Downloads")
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .restores: RestoreRequestsView()
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if !storageManager.downloads.isEmpty {
@@ -147,6 +164,9 @@ struct DownloadsView: View {
                     "This will remove all \(storageManager.downloads.count) downloaded books from your device. You can always download them again."
                 )
             }
+        }
+        .onChange(of: online) {
+            if !online, path.contains(.restores) { path.removeAll() }
         }
     }
 
@@ -357,5 +377,5 @@ struct DownloadedBookRow: View {
 // MARK: - Previews
 
 #Preview {
-    DownloadsView()
+    DownloadsView(online: true)
 }

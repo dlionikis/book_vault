@@ -19,6 +19,7 @@ enum CatalogMode: String {
 
 struct CatalogView: View {
     @StateObject private var viewModel = CatalogViewModel()
+    @State private var loadID = UUID()
     @ObservedObject private var authManager = AuthManager.shared
 
     private let columns = [
@@ -67,11 +68,7 @@ struct CatalogView: View {
                             .font(.subheadline)
                             .foregroundStyle(PaletteColor.secondaryText)
                             .multilineTextAlignment(.center)
-                        Button("Try Again") {
-                            Task {
-                                await viewModel.loadCurrentMode()
-                            }
-                        }
+                        Button("Try Again") { loadID = UUID() }
                         .buttonStyle(.borderedProminent)
                     }
                     .padding()
@@ -109,10 +106,8 @@ struct CatalogView: View {
                                     if viewModel.hasMorePages {
                                         ProgressView()
                                             .gridCellColumns(columns.count)
-                                            .onAppear {
-                                                Task {
-                                                    await viewModel.loadMoreBooks()
-                                                }
+                                            .task {
+                                                await viewModel.loadMoreBooks()
                                             }
                                     }
                                 }
@@ -126,10 +121,8 @@ struct CatalogView: View {
                                     if viewModel.hasMoreSeriesViewPages {
                                         ProgressView()
                                             .gridCellColumns(columns.count)
-                                            .onAppear {
-                                                Task {
-                                                    await viewModel.loadMoreSeriesView()
-                                                }
+                                            .task {
+                                                await viewModel.loadMoreSeriesView()
                                             }
                                     }
                                 }
@@ -144,6 +137,9 @@ struct CatalogView: View {
             .paletteScreen()
             .navigationTitle("Catalog")
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink("Browse") { BrowseView() }
+                }
                 ToolbarItem(placement: .principal) {
                     Picker("Mode", selection: $viewModel.mode) {
                         Text(CatalogMode.books.rawValue).tag(CatalogMode.books)
@@ -162,15 +158,9 @@ struct CatalogView: View {
                 DebugLogger.info("🔄 CatalogView .refreshable COMPLETED")
             }
         }
-        .task {
-            DebugLogger.info("🚀 CatalogView .task TRIGGERED")
+        .onChange(of: viewModel.mode) { loadID = UUID() }
+        .task(id: loadID) {
             await viewModel.loadCurrentMode()
-            DebugLogger.info("🚀 CatalogView .task COMPLETED")
-        }
-        .onChange(of: viewModel.mode) {
-            Task {
-                await viewModel.loadCurrentMode()
-            }
         }
         .onDisappear {
             DebugLogger.info("👋 CatalogView onDisappear")
@@ -372,6 +362,7 @@ class CatalogViewModel: ObservableObject {
             isLoadingSeriesView = false
         } catch {
             isLoadingSeriesView = false
+            guard !Task.isCancelled else { return }
             seriesViewErrorMessage = error.localizedDescription
         }
     }
@@ -381,16 +372,18 @@ class CatalogViewModel: ObservableObject {
 
         let nextPage = seriesViewCurrentPage + 1
         isLoadingSeriesView = true
-        seriesViewCurrentPage = nextPage
 
         do {
-            let response = try await apiClient.fetchCatalogSeriesView(page: seriesViewCurrentPage, limit: pageSize)
+            let response = try await apiClient.fetchCatalogSeriesView(page: nextPage, limit: pageSize)
+            try Task.checkCancellation()
+            seriesViewCurrentPage = nextPage
             self.seriesViewItems.append(contentsOf: response.results)
             self.seriesViewTotalPages = response.pagination.pages
             self.hasMoreSeriesViewPages = seriesViewCurrentPage < seriesViewTotalPages
             isLoadingSeriesView = false
         } catch {
             isLoadingSeriesView = false
+            guard !Task.isCancelled else { return }
             seriesViewErrorMessage = error.localizedDescription
         }
     }
@@ -440,17 +433,9 @@ class CatalogViewModel: ObservableObject {
 
         DebugLogger.info("📚 [\(instanceId)] loadBooks() fetching from API...")
 
-        // DEBUG: Test if the issue is with Task cancellation during ANY async work
-        DebugLogger.info("📚 [\(instanceId)] DEBUG: sleeping 100ms to test cancellation...")
-        do {
-            try await Task.sleep(nanoseconds: 100_000_000) // 100ms
-            DebugLogger.info("📚 [\(instanceId)] DEBUG: sleep completed successfully")
-        } catch {
-            DebugLogger.error("📚 [\(instanceId)] DEBUG: sleep was CANCELLED - \(error)")
-        }
-
         do {
             let response = try await apiClient.fetchBooks(page: currentPage, limit: pageSize, sortBy: nil)
+            try Task.checkCancellation()
             DebugLogger.info("📚 loadBooks() API SUCCESS - got \(response.books.count) books")
             self.books = response.books
             self.totalPages = response.pagination.pages
@@ -465,8 +450,7 @@ class CatalogViewModel: ObservableObject {
             DebugLogger.info("📚 loadBooks() END - success")
         } catch {
             isLoading = false
-            let isCancellation = (error as NSError).code == NSURLErrorCancelled
-            DebugLogger.info("📚 loadBooks() FAILED - isCancellation: \(isCancellation), error: \(error)")
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
         }
     }
@@ -486,10 +470,11 @@ class CatalogViewModel: ObservableObject {
         }
 
         isLoading = true
-        currentPage = nextPage
 
         do {
-            let response = try await apiClient.fetchBooks(page: currentPage, limit: pageSize, sortBy: nil)
+            let response = try await apiClient.fetchBooks(page: nextPage, limit: pageSize, sortBy: nil)
+            try Task.checkCancellation()
+            currentPage = nextPage
             self.books.append(contentsOf: response.books)
             self.totalPages = response.pagination.pages
             self.hasMorePages = currentPage < totalPages
@@ -502,6 +487,7 @@ class CatalogViewModel: ObservableObject {
             isLoading = false
         } catch {
             isLoading = false
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
         }
     }

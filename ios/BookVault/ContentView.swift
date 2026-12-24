@@ -10,14 +10,7 @@ import SwiftUI
 // MARK: - Tab
 
 enum Tab {
-    case catalog // All books (was library)
-    case browse // Metadata browse
-    case search // Keyword search
-    case library // User's personal library
-    case downloads // Offline downloads (Phase 7)
-    case restores // Archive restore requests
-    case settings // Settings and account
-    case offline // Offline mode placeholder (Phase 8)
+    case catalog, library, downloads, search
 }
 
 // MARK: - ContentView
@@ -30,9 +23,8 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasLoadedInitialBook = false
     @State private var selectedTab: Tab = .library
-    @State private var previousOnlineTab: Tab? // Remember tab when going offline
 
-    private var showsOnlineTabs: Bool {
+    private var online: Bool {
         networkMonitor.isConnected && !authManager.isOfflineMode
     }
 
@@ -65,38 +57,19 @@ struct ContentView: View {
             .paletteScreen()
         } else if authManager.isAuthenticated || authManager.isOfflineMode {
             TabView(selection: $selectedTab) {
-                if showsOnlineTabs {
-                    CatalogView()
-                        .tabItem {
-                            Label("Catalog", systemImage: "books.vertical.fill")
-                                .accessibilityIdentifier(A11y.Tab.catalog)
-                        }
-                        .tag(Tab.catalog)
-
-                    BrowseView()
-                        .tabItem {
-                            Label("Browse", systemImage: "square.grid.2x2")
-                                .accessibilityIdentifier(A11y.Tab.browse)
-                        }
-                        .tag(Tab.browse)
-
-                    SearchView()
-                        .tabItem {
-                            Label("Search", systemImage: "magnifyingglass")
-                                .accessibilityIdentifier(A11y.Tab.search)
-                        }
-                        .tag(Tab.search)
-                } else {
-                    // Offline mode: Replace Catalog/Browse/Search with Offline tab
-                    OfflineModeView(selectedTab: $selectedTab)
-                        .tabItem {
-                            Label("Offline", systemImage: "wifi.slash")
-                                .accessibilityIdentifier(A11y.Tab.offline)
-                        }
-                        .tag(Tab.offline)
+                Group {
+                    if online {
+                        CatalogView()
+                    } else {
+                        OfflineModeView(selectedTab: $selectedTab)
+                    }
                 }
+                .tabItem {
+                    Label("Catalog", systemImage: "books.vertical.fill")
+                        .accessibilityIdentifier(A11y.Tab.catalog)
+                }
+                .tag(Tab.catalog)
 
-                // Always show Library, Downloads, Settings
                 LibraryView(selectedTab: $selectedTab)
                     .tabItem {
                         Label("Library", systemImage: "books.vertical")
@@ -104,33 +77,19 @@ struct ContentView: View {
                     }
                     .tag(Tab.library)
 
-                DownloadsView()
+                DownloadsView(online: online)
                     .tabItem {
                         Label("Downloads", systemImage: "arrow.down.circle")
                             .accessibilityIdentifier(A11y.Tab.downloads)
                     }
                     .tag(Tab.downloads)
 
-                if showsOnlineTabs {
-                    NavigationStack {
-                        RestoreRequestsView()
-                    }
+                SearchView(online: online, selectedTab: $selectedTab)
                     .tabItem {
-                        Label("Restores", systemImage: "clock.arrow.circlepath")
-                            .accessibilityIdentifier(A11y.Tab.restores)
+                        Label("Search", systemImage: "magnifyingglass")
+                            .accessibilityIdentifier(A11y.Tab.search)
                     }
-                    .tag(Tab.restores)
-                }
-
-                SettingsView()
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape")
-                            .accessibilityIdentifier(A11y.Tab.settings)
-                    }
-                    .tag(Tab.settings)
-            }
-            .onChange(of: showsOnlineTabs, initial: true) { _, online in
-                updateTabSelection(online: online)
+                    .tag(Tab.search)
             }
             .onChange(of: networkMonitor.isConnected, initial: true) { _, connected in
                 if connected, authManager.isOfflineMode {
@@ -174,25 +133,6 @@ struct ContentView: View {
         } else {
             // User is not logged in - show login screen
             LoginView()
-        }
-    }
-
-    private func updateTabSelection(online: Bool) {
-        if online {
-            if selectedTab == .offline {
-                selectedTab = previousOnlineTab ?? .catalog
-            }
-            previousOnlineTab = nil
-        } else {
-            switch selectedTab {
-            case .restores:
-                selectedTab = .library
-            case .catalog, .browse, .search:
-                previousOnlineTab = selectedTab
-                selectedTab = .offline
-            default:
-                break
-            }
         }
     }
 
