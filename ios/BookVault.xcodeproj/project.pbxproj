@@ -42,6 +42,7 @@
 		2143E71458F42D8B42F6FD1B /* CarPlayLibraryProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0578178514FD2AC212454DA8 /* CarPlayLibraryProvider.swift */; };
 		22C7C3349A6B9E951251406F /* DeepLinkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1148557DD578DFC4481AEC /* DeepLinkManager.swift */; };
 		23BE35F0EF1C02AC3AB7868F /* GetAdminBudgets200Response.swift in Sources */ = {isa = PBXBuildFile; fileRef = D62857F70449A2020C6486CB /* GetAdminBudgets200Response.swift */; };
+		2654AED0D0E7A5FAC75E34C9 /* BookFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F684083F13D2B6B5D88A22 /* BookFormatting.swift */; };
 		268E98174B0C26405194323F /* ChapterManagerRealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97284A65BB6A23F06AB80D2C /* ChapterManagerRealTests.swift */; };
 		2ACD9A7B07571A0E0926B578 /* BatchUpdateProgress200Response.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47AEBEBC4D844385E66D4BA7 /* BatchUpdateProgress200Response.swift */; };
 		2AEB3DFBBFDE63AC74D63F55 /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FDB7203F4DEE4EEFB299364 /* DownloadManager.swift */; };
@@ -178,6 +179,7 @@
 		AFA5FAD783401CCE61D3654F /* SleepTimerPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89693DC892C4E42A04174104 /* SleepTimerPicker.swift */; };
 		B0C54D44776BD2715A4F9004 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC21293CAC5761CB0960EF96 /* LoginView.swift */; };
 		B14CB221BD94544E47AFA5C8 /* RestoreRequestsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D22F63F28F3E2D2914DC79 /* RestoreRequestsViewModelTests.swift */; };
+		B16EF86908873D7404AA81F5 /* BookCounts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1DBBDC6517E8620006C4028 /* BookCounts.xcstrings */; };
 		B2580602EA214C31F9AE6DF0 /* CarPlayNowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B8F8BD347F0CFAAE4EF45B /* CarPlayNowPlaying.swift */; };
 		B345153120119C48D84CCE54 /* CatalogSeriesViewItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1DA153975546017961DD4B /* CatalogSeriesViewItem.swift */; };
 		B39018E22B58F26ADD1155B1 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D73ACD887085B903CDBCA2 /* Extensions.swift */; };
@@ -469,6 +471,7 @@
 		9FF46025FCDAE59CDB4CACB6 /* BrowseProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseProtocols.swift; sourceTree = "<group>"; };
 		A094F9A10815C55FE15615D5 /* MockProgressManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockProgressManager.swift; sourceTree = "<group>"; };
 		A177C8CB16228E28F43AB6A7 /* SearchResponseOrderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResponseOrderUITests.swift; sourceTree = "<group>"; };
+		A1DBBDC6517E8620006C4028 /* BookCounts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = BookCounts.xcstrings; sourceTree = "<group>"; };
 		A34C0F610FC6896CAA490820 /* DebugLoggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLoggerTests.swift; sourceTree = "<group>"; };
 		A35F1661046624B1A7FEAFDA /* RefreshTokenRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshTokenRequest.swift; sourceTree = "<group>"; };
 		A50FD28FC1A87C71A657E8C5 /* LoginMobileRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginMobileRequest.swift; sourceTree = "<group>"; };
@@ -538,6 +541,7 @@
 		E681FEA31C8F8EE2D90C7C86 /* GetAdminHealth200ResponseChecksInner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetAdminHealth200ResponseChecksInner.swift; sourceTree = "<group>"; };
 		E77F939BBACEC89FB5EA35A9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E97D72A47A1DC0A37C5FDA27 /* RestoreSeries200Response.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoreSeries200Response.swift; sourceTree = "<group>"; };
+		E9F684083F13D2B6B5D88A22 /* BookFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookFormatting.swift; sourceTree = "<group>"; };
 		EA91F367B33AABEE76B0C879 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		EB16867E5739591EA91E90AA /* SleepTimerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepTimerUITests.swift; sourceTree = "<group>"; };
 		EB970120BA73B8BE4BFC867F /* MiniPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayerView.swift; sourceTree = "<group>"; };
@@ -952,6 +956,7 @@
 		D2BC25BB5DD683DC9E364CE9 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				E9F684083F13D2B6B5D88A22 /* BookFormatting.swift */,
 				52960052B2ADCB8A6B57EF56 /* Locked.swift */,
 			);
 			path = Utilities;
@@ -989,6 +994,7 @@
 			children = (
 				1D9254DF899A7F4AF85402B0 /* AppDelegate.swift */,
 				EA91F367B33AABEE76B0C879 /* Assets.xcassets */,
+				A1DBBDC6517E8620006C4028 /* BookCounts.xcstrings */,
 				64C821BD75B9262FEB95043D /* BookVault.entitlements */,
 				1FFF5A73653FF94DEC587D67 /* BookVaultApp.swift */,
 				E77F939BBACEC89FB5EA35A9 /* ContentView.swift */,
@@ -1232,6 +1238,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FC338AC536EF0FB1A91DDE2D /* Assets.xcassets in Resources */,
+				B16EF86908873D7404AA81F5 /* BookCounts.xcstrings in Resources */,
 				33203DE2EE959D8E2BD7C6CE /* Preview Assets.xcassets in Resources */,
 				E64CA3794BA8845110DE338E /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -1375,6 +1382,7 @@
 				6F1265258DA7336F7A85B2B7 /* Book.swift in Sources */,
 				DDDD60C4A3A4762A11C25057 /* BookDetailLoader.swift in Sources */,
 				FF39A6526EE5DAE548200679 /* BookDetailView.swift in Sources */,
+				2654AED0D0E7A5FAC75E34C9 /* BookFormatting.swift in Sources */,
 				CCAD459943CA579A65B3CEB3 /* BookStreamResponse.swift in Sources */,
 				964DF9B8C5DBBB4E1C571158 /* BookVaultApp.swift in Sources */,
 				D2C7082ED5D3E6087CC62FAD /* BrowseConfigurations.swift in Sources */,

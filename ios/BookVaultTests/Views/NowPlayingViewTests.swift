@@ -31,6 +31,22 @@ final class NowPlayingViewTests: XCTestCase {
         }
     }
 
+    func testSpokenSleepCountdownUsesSingularUnitsAndRoundsUp() {
+        let now = Date()
+        for (remaining, expected) in [(0.1, "1 second"), (60.1, "1 minute, 1 second"), (3601, "1 hour, 1 second")] {
+            let state = SleepTimerState.armed(mode: .duration(7200), fireDate: now.addingTimeInterval(remaining))
+            XCTAssertEqual(SleepTimerManager.accessibilityLabel(for: state, now: now), "Sleep timer, \(expected) remaining")
+        }
+    }
+
+    func testEnglishBookCountsAndRuntime() {
+        XCTAssertEqual(BookFormatting.bookCount(0), "0 books")
+        XCTAssertEqual(BookFormatting.bookCount(1), "1 book")
+        XCTAssertEqual(BookFormatting.bookCount(2), "2 books")
+        XCTAssertEqual(BookFormatting.runtime(minutes: 1), "1 minute")
+        XCTAssertEqual(BookFormatting.runtime(minutes: 2, locale: Locale(identifier: "de_DE")), "2 Minuten")
+    }
+
     // MARK: - formatRemaining
 
     func testFormatsHoursAndMinutes() {
@@ -67,7 +83,7 @@ final class NowPlayingViewTests: XCTestCase {
     func testSpokenFormSpellsOutUnits() {
         XCTAssertEqual(
             NowPlayingView.formatRemainingSpoken(8 * 3600 + 12 * 60),
-            "8 hours 12 minutes left in the book"
+            "8 hours, 12 minutes left in the book"
         )
     }
 
@@ -78,7 +94,7 @@ final class NowPlayingViewTests: XCTestCase {
     func testSpokenFormSingularizes() {
         XCTAssertEqual(
             NowPlayingView.formatRemainingSpoken(3600 + 60),
-            "1 hour 1 minute left in the book"
+            "1 hour, 1 minute left in the book"
         )
     }
 
@@ -86,6 +102,6 @@ final class NowPlayingViewTests: XCTestCase {
     func testSpokenAndVisualFormsAgreeOnRounding() {
         let remaining: TimeInterval = 59 * 60 + 59
         XCTAssertEqual(NowPlayingView.formatRemaining(remaining), "1h 0m left")
-        XCTAssertEqual(NowPlayingView.formatRemainingSpoken(remaining), "1 hour 0 minutes left in the book")
+        XCTAssertEqual(NowPlayingView.formatRemainingSpoken(remaining), "1 hour, 0 minutes left in the book")
     }
 }

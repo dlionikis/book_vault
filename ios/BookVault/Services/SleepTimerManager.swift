@@ -256,7 +256,21 @@ final class SleepTimerManager: ObservableObject {
             // Once inside the final stretch, a countdown is more useful than a
             // static label.
             let remaining = boundary - currentTime
-            return remaining <= 60 ? format(remaining: remaining) : "Chapter"
+            return remaining <= 60 ? format(remaining: remaining) : String(localized: "Chapter")
+        }
+    }
+
+    static func accessibilityLabel(for state: SleepTimerState, now: Date) -> String {
+        switch state {
+        case .off:
+            return String(localized: "Sleep timer, off")
+        case .armed(.endOfChapter, _), .fading(.endOfChapter, _):
+            return String(localized: "Sleep timer, pausing at end of chapter")
+        case let .armed(.duration, deadline), let .fading(.duration, deadline):
+            guard let deadline else { return String(localized: "Sleep timer, on") }
+            let seconds = max(0, deadline.timeIntervalSince(now).rounded(.up))
+            let spoken = Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
+            return String(localized: "Sleep timer, \(spoken) remaining")
         }
     }
 

@@ -145,7 +145,7 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
                         .truncationMode(.head)
                 }
 
-                Text("\(item.displayBookCount) \(item.displayBookCount == 1 ? "book" : "books")")
+                Text(BookFormatting.bookCount(item.displayBookCount))
                     .font(.caption)
                     .foregroundStyle(PaletteColor.secondaryText)
             }
@@ -169,19 +169,19 @@ struct BrowseListView<Item: BrowseListItem, Response: BrowseListResponse>: View 
     /// Includes the disambiguating path so VoiceOver users can tell repeated
     /// names apart, exactly as sighted users do from the subtitle.
     private func accessibilityLabel(for item: Item) -> String {
-        var label = item.displayName
+        var parts = [item.displayName]
 
         if let subtitle = item.displaySubtitle {
-            label += ", in \(subtitle)"
+            parts.append(String(localized: "in \(subtitle)"))
         }
 
-        label += ", \(item.displayBookCount) books"
+        parts.append(BookFormatting.bookCount(item.displayBookCount))
 
         if item.indicatesDrillDown {
-            label += ", has subcategories"
+            parts.append(String(localized: "has subcategories"))
         }
 
-        return label
+        return parts.formatted(.list(type: .and))
     }
 
     @ViewBuilder

@@ -100,8 +100,10 @@ struct SleepTimerPicker: View {
             )
             .font(.system(size: 44, weight: .bold, design: .rounded))
             .monospacedDigit()
+            .accessibilityLabel(SleepTimerManager.accessibilityLabel(for: currentState, now: tick))
 
             Text("until playback pauses")
+                .accessibilityHidden(true)
                 .font(.subheadline)
                 .foregroundStyle(PaletteColor.secondaryText)
 
@@ -175,12 +177,8 @@ struct SleepTimerPicker: View {
     }
 
     private func label(for preset: TimeInterval) -> String {
-        let minutes = Int(preset / 60)
-        if minutes >= 60, minutes % 60 == 0 {
-            let hours = minutes / 60
-            return hours == 1 ? "1 hour" : "\(hours) hours"
-        }
-        return "\(minutes) minutes"
+        let unit: Duration.UnitsFormatStyle.Unit = preset.truncatingRemainder(dividingBy: 3600) == 0 ? .hours : .minutes
+        return Duration.seconds(preset).formatted(.units(allowed: [unit], width: .wide))
     }
 }
 

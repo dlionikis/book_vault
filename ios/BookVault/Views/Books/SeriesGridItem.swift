@@ -28,10 +28,9 @@ struct SeriesGridItem: View {
     /// directly (see `SeriesGridItemOwnershipTests`).
     var bookCountLabel: String {
         if let ownedCount = series.ownedCount, ownedCount < series.bookCount {
-            return "\(ownedCount) of \(series.bookCount) in your library"
+            return String(localized: "\(ownedCount) of \(series.bookCount) in your library")
         }
-        let count = series.bookCount
-        return "\(count) book\(count == 1 ? "" : "s")"
+        return BookFormatting.bookCount(series.bookCount)
     }
 
     var body: some View {

@@ -100,7 +100,7 @@ struct SettingsView: View {
                         Text("Default Speed")
                             .foregroundStyle(PaletteColor.primaryText)
                         Spacer()
-                        Text(String(format: "%.2fx", playbackSettings.defaultPlaybackRate))
+                        Text("\(playbackSettings.defaultPlaybackRate, format: .number.precision(.fractionLength(2)))×")
                             .foregroundStyle(PaletteColor.secondaryText)
                         Image(systemName: "chevron.right")
                             .font(.caption)
@@ -263,7 +263,7 @@ struct SettingsView: View {
                             Label("Library Cache", systemImage: "books.vertical")
                             Spacer()
                             if stats.bookCount > 0 {
-                                Text("\(stats.bookCount) books")
+                                Text(BookFormatting.bookCount(stats.bookCount))
                                     .foregroundStyle(PaletteColor.secondaryText)
                             } else {
                                 Text("Empty")

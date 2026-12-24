@@ -276,8 +276,7 @@ struct NowPlayingView: View {
                             // Otherwise, go to previous chapter
                             else if let currentIndex = audioPlayer.chapters
                                 .firstIndex(where: { $0.id == currentChapter.id }),
-                                currentIndex > 0
-                            {
+                                currentIndex > 0 {
                                 audioPlayer.skipToChapter(audioPlayer.chapters[currentIndex - 1])
                             }
                             // If at first chapter and within first 30s, just go to start
@@ -290,8 +289,7 @@ struct NowPlayingView: View {
                         if let currentChapter = audioPlayer.getCurrentChapter(),
                            let currentIndex = audioPlayer.chapters
                            .firstIndex(where: { $0.id == currentChapter.id }),
-                           currentIndex < audioPlayer.chapters.count - 1
-                        {
+                           currentIndex < audioPlayer.chapters.count - 1 {
                             audioPlayer.skipToChapter(audioPlayer.chapters[currentIndex + 1])
                         }
                     }
@@ -428,49 +426,20 @@ struct NowPlayingView: View {
             for: sleepTimer.state,
             now: countdownTick,
             currentTime: audioPlayer.currentTime
-        ) ?? "Sleep"
+        ) ?? String(localized: "Sleep")
     }
 
     /// Spelled out because VoiceOver reading "12:45" as digits is unhelpful.
     private var sleepAccessibilityLabel: String {
-        guard sleepTimer.isArmed else { return "Sleep timer, off" }
-
-        if case .endOfChapter? = sleepTimer.mode {
-            return "Sleep timer, pausing at end of chapter"
-        }
-
-        guard let text = SleepTimerManager.countdownText(
-            for: sleepTimer.state,
-            now: countdownTick,
-            currentTime: audioPlayer.currentTime
-        ) else {
-            return "Sleep timer, on"
-        }
-
-        let parts = text.split(separator: ":").compactMap { Int($0) }
-        let spoken: String = switch parts.count {
-        case 3:
-            "\(parts[0]) hours \(parts[1]) minutes \(parts[2]) seconds"
-        case 2:
-            "\(parts[0]) minutes \(parts[1]) seconds"
-        default:
-            text
-        }
-        return "Sleep timer, \(spoken) remaining"
+        SleepTimerManager.accessibilityLabel(for: sleepTimer.state, now: countdownTick)
     }
 
     // MARK: - Helper Methods
 
     private func formatTime(_ timeInterval: TimeInterval) -> String {
-        let hours = Int(timeInterval) / 3600
-        let minutes = (Int(timeInterval) % 3600) / 60
-        let seconds = Int(timeInterval) % 60
-
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        } else {
-            return String(format: "%d:%02d", minutes, seconds)
-        }
+        guard timeInterval.isFinite else { return "–" }
+        let seconds = max(0, timeInterval.rounded(.down))
+        return Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
     }
 
     /// Whole-book remaining time, shown centred under the scrubber between the
@@ -526,37 +495,27 @@ struct NowPlayingView: View {
     /// readyToPlay) so the row doesn't flash a bogus "0m left".
     private var remainingInBook: TimeInterval? {
         let remaining = audioPlayer.duration - audioPlayer.currentTime
-        guard audioPlayer.duration > 0, remaining >= 0 else { return nil }
+        guard audioPlayer.duration > 0, remaining.isFinite, remaining >= 0 else { return nil }
         return remaining
     }
 
     /// Rounds up so a book never reads "0m left" while audio is still playing.
     static func formatRemaining(_ timeInterval: TimeInterval) -> String {
-        let (hours, minutes) = remainingParts(timeInterval)
-
-        if hours > 0 {
-            return "\(hours)h \(minutes)m left"
-        }
-        return "\(minutes)m left"
+        let duration = remainingUnits(timeInterval, width: .narrow)
+        return String(localized: "\(duration) left")
     }
 
-    /// VoiceOver reading of the same value: "h"/"m" are read as letters, and
-    /// the on-screen text doesn't say what is being counted down.
     static func formatRemainingSpoken(_ timeInterval: TimeInterval) -> String {
-        let (hours, minutes) = remainingParts(timeInterval)
-        let hourText = hours == 1 ? "1 hour" : "\(hours) hours"
-        let minuteText = minutes == 1 ? "1 minute" : "\(minutes) minutes"
-
-        if hours > 0 {
-            return "\(hourText) \(minuteText) left in the book"
-        }
-        return "\(minuteText) left in the book"
+        let duration = remainingUnits(timeInterval, width: .wide)
+        return String(localized: "\(duration) left in the book")
     }
 
-    /// Rounds up, so a book still playing never reads "0m left".
-    private static func remainingParts(_ timeInterval: TimeInterval) -> (hours: Int, minutes: Int) {
-        let totalMinutes = Int((timeInterval / 60).rounded(.up))
-        return (totalMinutes / 60, totalMinutes % 60)
+    private static func remainingUnits(_ seconds: TimeInterval, width: Duration.UnitsFormatStyle.UnitWidth) -> String {
+        let minutes = (seconds / 60).rounded(.up)
+        let allowed: Set<Duration.UnitsFormatStyle.Unit> = minutes >= 60 ? [.hours, .minutes] : [.minutes]
+        return Duration.seconds(minutes * 60).formatted(
+            .units(allowed: allowed, width: width, zeroValueUnits: .show(length: 1))
+        )
     }
 }
 

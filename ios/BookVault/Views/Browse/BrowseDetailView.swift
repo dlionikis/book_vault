@@ -86,12 +86,12 @@ struct BrowseDetailView<Detail: BrowseDetailResponse, Accessory: View>: View {
         guard let hierarchy = detail as? any BrowseHierarchyDetail,
               hierarchy.subtreeBookCount > direct
         else {
-            return "\(direct) \(direct == 1 ? "book" : "books")"
+            return BookFormatting.bookCount(direct)
         }
 
         let total = hierarchy.subtreeBookCount
-        let books = "\(total) \(total == 1 ? "book" : "books") in total"
-        return direct == 0 ? books : "\(books) · \(direct) tagged directly"
+        let books = String(localized: "\(BookFormatting.bookCount(total)) in total")
+        return direct == 0 ? books : String(localized: "\(books) · \(direct) tagged directly")
     }
 
     // MARK: - Error State
