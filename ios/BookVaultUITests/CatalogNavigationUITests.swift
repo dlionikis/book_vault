@@ -77,8 +77,7 @@ final class RecentlyAddedUITests: UITestCase {
     }
 
     func testRecentlyAddedOpensFromBrowseAndNavigatesToBookDetails() {
-        require(anyBookCell, "the seeded catalog")
-        app.tabBars.buttons[A11yID.Tab.browse].tap()
+        require(app.tabBars.buttons[A11yID.Tab.browse], "the Browse tab").tap()
         require(app.buttons["Recently Added"], "Recently Added in Browse").tap()
         require(app.navigationBars["Recently Added"], "the Recently Added screen")
         require(anyBookCell, "a recently added book").tap()

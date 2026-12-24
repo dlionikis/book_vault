@@ -29,7 +29,7 @@ struct ContentView: View {
     @ObservedObject private var deepLinkManager = DeepLinkManager.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasLoadedInitialBook = false
-    @State private var selectedTab: Tab = .catalog
+    @State private var selectedTab: Tab = .library
     @State private var previousOnlineTab: Tab? // Remember tab when going offline
 
     private var showsOnlineTabs: Bool {

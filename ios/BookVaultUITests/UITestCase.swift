@@ -85,8 +85,8 @@ class UITestCase: XCTestCase {
         app.buttons[A11yID.Login.submit].tap()
 
         require(
-            app.buttons[A11yID.Tab.catalog],
-            "the Catalog tab after logging in"
+            app.navigationBars["Library"],
+            "the Library screen after logging in"
         )
 
         dismissSavePasswordSheetIfPresent()
@@ -192,12 +192,13 @@ class UITestCase: XCTestCase {
             .firstMatch
     }
 
-    /// Skips the test when the catalog never populates.
+    /// Opens Catalog and skips the test when it never populates.
     ///
     /// These flows need `npm run dev` plus `npm run e2e:seed`. Skipping beats failing:
     /// a missing backend is an environment problem, and a red suite for that reason
     /// trains people to ignore it.
     func requireSeededCatalog() throws {
+        require(app.tabBars.buttons[A11yID.Tab.catalog], "the Catalog tab").tap()
         guard anyBookCell.waitForExistence(timeout: UITestCase.defaultTimeout) else {
             throw XCTSkip(
                 """

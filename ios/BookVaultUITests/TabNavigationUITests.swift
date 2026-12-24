@@ -105,9 +105,7 @@ final class OfflineLibraryUITests: XCTestCase {
     }
 
     private func openPlayingBookDetail(disconnect: Bool) {
-        let library = app.tabBars.buttons["Library"]
-        XCTAssertTrue(library.waitForExistence(timeout: 10))
-        library.tap()
+        XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 10), "Cold launch should open My Library")
         let toggle = app.buttons[A11yID.MiniPlayer.playPause]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         toggle.tap()
