@@ -2,7 +2,7 @@
 //  RestoreRequestsViewModelTests.swift
 //  BookVaultTests
 //
-//  Grouping + labeling for the Settings → Restore Requests list (device-free).
+//  Grouping + labeling for the Downloads → Restore Requests list (device-free).
 //
 
 import XCTest
@@ -52,7 +52,7 @@ final class RestoreRequestsViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.active.count, 3) // 2 in-progress + 1 failed
         XCTAssertEqual(sut.recent.count, 1) // 1 completed
-        XCTAssertTrue(sut.hasActive)
+        XCTAssertTrue(sut.hasInProgress)
         XCTAssertFalse(sut.isEmpty)
         XCTAssertFalse(sut.loadFailed)
     }
@@ -64,7 +64,7 @@ final class RestoreRequestsViewModelTests: XCTestCase {
         await sut.load()
 
         XCTAssertTrue(sut.isEmpty)
-        XCTAssertFalse(sut.hasActive)
+        XCTAssertFalse(sut.hasInProgress)
     }
 
     func testNotEmptyBeforeFirstLoad() {
@@ -84,6 +84,17 @@ final class RestoreRequestsViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isEmpty) // don't show "no restores" on an error
     }
 
+    func testFailedOnlyRemainsVisibleWithoutPolling() async {
+        mockAPIClient.listRestoresResult = .success(RestoresListResponse(restores: [makeSummary(status: .failed)]))
+        let sut = RestoreRequestsViewModel(apiClient: mockAPIClient)
+
+        await sut.load()
+
+        XCTAssertEqual(sut.active.count, 1)
+        XCTAssertFalse(sut.hasInProgress)
+        XCTAssertFalse(sut.isEmpty)
+    }
+
     func testCompletedOnlyHasNoActive() async {
         mockAPIClient.listRestoresResult = .success(RestoresListResponse(restores: [
             makeSummary(status: .completed)
@@ -92,7 +103,7 @@ final class RestoreRequestsViewModelTests: XCTestCase {
 
         await sut.load()
 
-        XCTAssertFalse(sut.hasActive)
+        XCTAssertFalse(sut.hasInProgress)
         XCTAssertEqual(sut.recent.count, 1)
     }
 
@@ -107,7 +118,7 @@ final class RestoreRequestsViewModelTests: XCTestCase {
         let summary = makeSummary(status: .failed)
         XCTAssertEqual(
             RestoreRequestsViewModel.subtitle(for: summary),
-            "Restore failed — tap to try again"
+            "Restore failed — open book to retry"
         )
     }
 
