@@ -175,12 +175,10 @@ final class AuthenticatedResourceLoader: @unchecked Sendable {
             return false
         }
 
-
         guard let actualURL = Self.convertToActualURL(url) else {
             DebugLogger.error("Resource loader: Failed to convert URL")
             return false
         }
-
 
         // Read the token generation before dispatching, so a 401 caused by a
         // refresh that landed mid-flight is recognized as stale and retried

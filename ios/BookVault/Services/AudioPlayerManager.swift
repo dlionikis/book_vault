@@ -683,7 +683,6 @@ class AudioPlayerManager: ObservableObject {
             return
         }
 
-
         guard let url = URL(string: streamUrlString) else {
             DebugLogger.error("Invalid audio URL")
             self.error = NSError(
@@ -738,7 +737,6 @@ class AudioPlayerManager: ObservableObject {
                 self.isLoading = false
                 return
             }
-
 
             // Create resource loader delegate with live token provider and refresh capability
             // This allows the delegate to get fresh tokens after refresh and handle 401s
