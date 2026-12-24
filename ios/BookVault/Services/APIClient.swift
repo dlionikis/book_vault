@@ -191,36 +191,6 @@ final class APIClient: APIClientProtocol {
 
     // MARK: - Private Helpers
 
-    /// Truncates large API response bodies for debug logging
-    /// Only called via @autoclosure, so this is skipped entirely in release builds
-    private static func truncatedResponseBody(from data: Data) -> String? {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return String(data: data, encoding: .utf8)
-        }
-
-        // Check for common array fields (books, library, items, etc.)
-        let arrayKeys = ["books", "library", "items", "results", "data"]
-        var truncated = json
-        var truncationNote: String?
-
-        for key in arrayKeys {
-            if let array = json[key] as? [[String: Any]], array.count > 1 {
-                // Keep only first item
-                truncated[key] = [array[0]]
-                truncationNote = "[\(key): showing 1 of \(array.count) items, rest truncated]"
-                break
-            }
-        }
-
-        if let note = truncationNote,
-           let truncatedData = try? JSONSerialization.data(withJSONObject: truncated),
-           let truncatedString = String(data: truncatedData, encoding: .utf8) {
-            return "\(note)\n\(truncatedString)"
-        }
-
-        return String(data: data, encoding: .utf8)
-    }
-
     /// Creates a URL request with common headers
     private func createRequest(
         path: String,
@@ -293,12 +263,7 @@ final class APIClient: APIClientProtocol {
             throw APIError.invalidResponse
         }
 
-        // Debug logging - uses @autoclosure so truncation only runs in debug builds
-        DebugLogger.apiResponse(
-            path: request.url?.absoluteString ?? "unknown",
-            statusCode: httpResponse.statusCode,
-            body: Self.truncatedResponseBody(from: data)
-        )
+        DebugLogger.apiResponse(path: request.url?.path ?? "unknown", statusCode: httpResponse.statusCode)
 
         // Handle HTTP error codes
         switch httpResponse.statusCode {
@@ -342,13 +307,7 @@ final class APIClient: APIClientProtocol {
             throw APIError.invalidResponse
         }
 
-        // Debug logging
-        let responseBody = String(data: data, encoding: .utf8)
-        DebugLogger.apiResponse(
-            path: request.url?.absoluteString ?? "unknown",
-            statusCode: httpResponse.statusCode,
-            body: responseBody
-        )
+        DebugLogger.apiResponse(path: request.url?.path ?? "unknown", statusCode: httpResponse.statusCode)
 
         switch httpResponse.statusCode {
         case 200 ... 299:
@@ -386,11 +345,7 @@ final class APIClient: APIClientProtocol {
             throw APIError.invalidResponse
         }
 
-        DebugLogger.apiResponse(
-            path: request.url?.absoluteString ?? "unknown",
-            statusCode: httpResponse.statusCode,
-            body: Self.truncatedResponseBody(from: data)
-        )
+        DebugLogger.apiResponse(path: path, statusCode: httpResponse.statusCode)
 
         switch httpResponse.statusCode {
         case 200 ... 299:
@@ -524,7 +479,6 @@ final class APIClient: APIClientProtocol {
     /// Refresh access token
     /// NOTE: Uses executeWithoutRefresh to avoid deadlock if refresh endpoint returns 401
     func refreshToken(refreshToken: UUID) async throws -> RefreshToken200Response {
-        DebugLogger.auth("APIClient.refreshToken called with token: \(String(refreshToken.uuidString.prefix(8)))...")
 
         let requestBody = RefreshTokenRequest(refreshToken: refreshToken)
         let request = try createRequest(

@@ -91,7 +91,7 @@ class AuthManager: ObservableObject, AuthManaging {
 
     /// Login with username and password
     func login(username: String, password: String) async {
-        DebugLogger.auth("Login attempt for username: \(username)")
+        DebugLogger.auth("Login attempt")
         isLoading = true
         errorMessage = nil
 
@@ -102,7 +102,7 @@ class AuthManager: ObservableObject, AuthManaging {
             // Store tokens securely
             try keychain.save(key: accessTokenKey, value: response.accessToken)
             try keychain.save(key: refreshTokenKey, value: response.refreshToken.uuidString)
-            DebugLogger.auth("Tokens saved to keychain - refreshToken: \(String(response.refreshToken.uuidString.prefix(8)))...")
+            DebugLogger.auth("Tokens saved to keychain")
 
             // Store user data
             let userData = try JSONEncoder().encode(response.user)
@@ -116,10 +116,10 @@ class AuthManager: ObservableObject, AuthManaging {
             self.refreshTokenValue = response.refreshToken
             self.isAuthenticated = true
 
-            DebugLogger.auth("Login successful - user: \(response.user.username), tokenExpiresIn: \(response.expiresIn)s")
+            DebugLogger.auth("Login successful - tokenExpiresIn: \(response.expiresIn)s")
             isLoading = false
         } catch {
-            DebugLogger.error("Login failed for \(username)", error: error)
+            DebugLogger.error("Login failed", error: error)
             isLoading = false
             errorMessage = error.localizedDescription
         }
@@ -166,7 +166,7 @@ class AuthManager: ObservableObject, AuthManaging {
             return false
         }
 
-        DebugLogger.auth("Refresh attempt starting - refreshToken: \(String(refreshToken.uuidString.prefix(8)))...")
+        DebugLogger.auth("Refresh attempt starting")
 
         // Do not attempt (or let a failure tear down the session) when offline.
         // A network-caused refresh failure is transient, not an auth rejection,
@@ -189,7 +189,7 @@ class AuthManager: ObservableObject, AuthManaging {
             // Store the rotated refresh token (token rotation for security)
             try keychain.save(key: refreshTokenKey, value: response.refreshToken.uuidString)
             self.refreshTokenValue = response.refreshToken
-            DebugLogger.auth("Rotated refresh token saved - new token: \(String(response.refreshToken.uuidString.prefix(8)))...")
+            DebugLogger.auth("Rotated refresh token saved")
 
             // Update APIClient's token so subsequent requests use the new token
             apiClient.accessToken = response.accessToken
@@ -286,7 +286,7 @@ class AuthManager: ObservableObject, AuthManaging {
         isOfflineMode = true
         isRestoringSession = false
         errorMessage = nil
-        DebugLogger.auth("Entered offline mode for user: \(user.username)")
+        DebugLogger.auth("Entered offline mode")
     }
 
     /// Called when connectivity returns during an offline session. Attempts a
@@ -393,7 +393,7 @@ class AuthManager: ObservableObject, AuthManaging {
 
         wasBlockedByLockedKeychain = false
 
-        DebugLogger.auth("Found refresh token in keychain: \(String(refreshTokenString.prefix(8)))...")
+        DebugLogger.auth("Found refresh token in keychain")
 
         do {
             let user = try JSONDecoder().decode(User.self, from: userData)
@@ -409,7 +409,7 @@ class AuthManager: ObservableObject, AuthManaging {
             self.currentUser = user
             self.isAuthenticated = true
 
-            DebugLogger.auth("Session restored for user: \(user.username) - access token may be expired, refresh will happen on first 401")
+            DebugLogger.auth("Session restored - access token may be expired, refresh will happen on first 401")
         } catch {
             // If we can't decode user data, clear everything
             DebugLogger.error("Session restoration failed - could not decode user data", error: error)

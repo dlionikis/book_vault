@@ -290,16 +290,6 @@ struct BookDetailView: View {
                 .presentationDragIndicator(.visible)
         }
         .onAppear {
-            // DEBUG: Log book data once when view appears (only in debug builds)
-            DebugLogger.ui("📖 Book Detail Appeared: \(book.title) (ID: \(book.id))")
-            DebugLogger.verbose("Categories: \(book.categories?.map(\.name).joined(separator: ", ") ?? "none")")
-
-            // Dump full JSON only if verbose logging is enabled
-            if let jsonData = try? JSONEncoder().encode(book),
-               let jsonString = String(data: jsonData, encoding: .utf8) {
-                DebugLogger.verbose("Full Book JSON:\n\(jsonString)")
-            }
-
             // Check library status
             Task {
                 await checkLibraryStatus()
