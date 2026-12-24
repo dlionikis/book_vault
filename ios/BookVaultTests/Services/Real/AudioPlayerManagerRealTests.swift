@@ -354,6 +354,19 @@ final class AudioPlayerManagerRealTests: XCTestCase {
         XCTAssertFalse(sut.isPlayingOffline)
         XCTAssertTrue(sut.chapters.isEmpty)
         XCTAssertNil(sut.currentChapterId)
+        try await waitUntil { self.mockProgressManager.saveCallCount == 1 }
+        XCTAssertEqual(mockProgressManager.savedProgress[book.id.uuidString], 150)
+    }
+
+    func testPauseCapturesPositionBeforeAnotherBookIsLoaded() async throws {
+        let book = TestFixtures.makeBook()
+        sut.currentBook = book
+        sut.currentTime = 42
+        sut.pause()
+        sut.currentBook = TestFixtures.makeBook(id: UUID())
+        sut.currentTime = 240
+        try await waitUntil { self.mockProgressManager.saveCallCount == 1 }
+        XCTAssertEqual(mockProgressManager.savedProgress[book.id.uuidString], 42)
     }
 
     // MARK: - Auth Token Provider Tests
