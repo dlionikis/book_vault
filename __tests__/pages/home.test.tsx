@@ -9,6 +9,7 @@ jest.mock('@/lib/db', () => ({
       findMany: jest.fn(),
       count: jest.fn(),
     },
+    $queryRaw: jest.fn(),
     $disconnect: jest.fn(),
   },
 }));
@@ -136,7 +137,7 @@ describe('Home Page', () => {
           narrators: expect.any(Object),
           series: expect.any(Object),
         }),
-        orderBy: { title: 'asc' },
+        orderBy: [{ title: 'asc' }, { id: 'asc' }],
       })
     );
 
@@ -196,9 +197,37 @@ describe('Home Page', () => {
 
     expect(prisma.book.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        orderBy: { title: 'asc' },
+        orderBy: [{ title: 'asc' }, { id: 'asc' }],
       })
     );
+  });
+
+  it.each(['author', 'narrator', 'series'])('renders page two in global %s order', async (sort) => {
+    // The page of ranked IDs comes back first. The relation lookup for those
+    // IDs has no ordering guarantee and can return them in the opposite order.
+    const ids = ['b', 'a'];
+    (prisma.$queryRaw as jest.Mock).mockResolvedValue(ids.map((id) => ({ id })));
+    (prisma.book.findMany as jest.Mock).mockResolvedValue(
+      ['a', 'b'].map((id) => ({
+        id,
+        title: id,
+        authors: [],
+        narrators: [],
+        series: [],
+        categories: [],
+      }))
+    );
+    (prisma.book.count as jest.Mock).mockResolvedValue(22);
+
+    render(await Home({ searchParams: Promise.resolve({ page: '2', sort }) }));
+
+    expect(prisma.$queryRaw).toHaveBeenCalledWith(expect.anything(), expect.anything(), 20, 20);
+    expect(prisma.book.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { hiddenAt: null, id: { in: ids } },
+      })
+    );
+    expect(screen.getAllByTestId('book-item').map((el) => el.textContent)).toEqual(ids);
   });
 
   it('displays total book count', async () => {

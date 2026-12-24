@@ -11,38 +11,13 @@ import Link from 'next/link';
 import { getCatalogBooks } from '@/lib/queries/catalog-books';
 
 async function getBooks(page?: string, sort?: string): Promise<BooksResponse> {
-  const pageNum = parseInt(page || '1');
+  const pageNum = Math.max(1, parseInt(page || '1', 10) || 1);
   const limit = 20;
   const skip = (pageNum - 1) * limit;
-  const sortBy = sort || 'title';
-
-  // Shared with /api/books — hidden books stay off the catalog grid and out of
-  // the total, so the last page isn't short.
-  const { books: transformedBooks, total } = await getCatalogBooks({ skip, limit });
-
-  // Apply client-side sorting for author/narrator/series
-  if (sortBy === 'author') {
-    transformedBooks.sort((a, b) => {
-      const aAuthor = a.authors[0]?.name || '';
-      const bAuthor = b.authors[0]?.name || '';
-      return aAuthor.localeCompare(bAuthor);
-    });
-  } else if (sortBy === 'narrator') {
-    transformedBooks.sort((a, b) => {
-      const aNarrator = a.narrators[0]?.name || '';
-      const bNarrator = b.narrators[0]?.name || '';
-      return aNarrator.localeCompare(bNarrator);
-    });
-  } else if (sortBy === 'series') {
-    transformedBooks.sort((a, b) => {
-      const aSeries = a.series[0]?.title || '';
-      const bSeries = b.series[0]?.title || '';
-      return aSeries.localeCompare(bSeries);
-    });
-  }
+  const { books, total } = await getCatalogBooks({ skip, limit, sort });
 
   return {
-    books: transformedBooks,
+    books,
     pagination: {
       page: pageNum,
       limit,

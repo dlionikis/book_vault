@@ -52,15 +52,16 @@ describe('SortDropdown', () => {
     expect(select.value).toBe('author');
   });
 
-  it('navigates with sort parameter when changed', () => {
+  it('starts a new sort at page one and preserves other parameters', () => {
     mockGet.mockReturnValue(null);
+    mockUseSearchParams.mockReturnValue(new URLSearchParams('page=3&view=books') as any);
     render(<SortDropdown />);
     const select = screen.getByRole('combobox');
 
     fireEvent.change(select, { target: { value: 'narrator' } });
 
     // The component uses URLSearchParams which includes existing params
-    expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('sort=narrator'));
+    expect(mockPush).toHaveBeenCalledWith('/?view=books&sort=narrator');
   });
 
   it('defaults to title sort when no parameter', () => {
