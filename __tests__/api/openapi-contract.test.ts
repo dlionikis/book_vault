@@ -28,6 +28,9 @@ const openApiPath = path.join(__dirname, '../../docs/api/openapi.yaml');
 jestOpenAPI(openApiPath);
 
 // Test configuration
+// Live requests include Next dev's first compilation of each endpoint.
+jest.setTimeout(30_000);
+
 const BASE_URL = process.env.TEST_API_URL || 'http://localhost:3000';
 const TEST_USER = {
   username: process.env.TEST_USER_USERNAME || 'testuser',
