@@ -7,6 +7,7 @@
 //  Downloads → Restore Requests. Auto-refreshes while any restore is active.
 //
 
+import Combine
 import SwiftUI
 
 // MARK: - RestoreRequestsViewModel
