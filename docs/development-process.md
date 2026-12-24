@@ -157,17 +157,16 @@ Five workflows run on PRs to `main`:
 | `main.yml`      | format, lint, type-check, unit+integration (live PG), `npm audit`                                | no                                                             | yes (audit is `continue-on-error`) |
 | `api.yml`       | spec lint, TS drift, **Swift drift**, endpoint coverage, contract tests (builds + boots the app) | no                                                             | yes                                |
 | `e2e.yml`       | Playwright smoke                                                                                 | yes — `app/`, `components/`, `lib/`, `e2e/`, `prisma/`, config | yes when triggered                 |
-| `ios-tests.yml` | SwiftLint (`continue-on-error`), build, XCTest + coverage                                        | yes — `ios/**`                                                 | build/test yes; lint + coverage no |
+| `ios-tests.yml` | Strict SwiftLint, unit tests, app coverage and fixture-based UI checks                           | yes — `ios/**`                                                 | yes when triggered                 |
 | `storybook.yml` | `build-storybook`                                                                                | no                                                             | yes                                |
 
 **Gaps to know about** (so local runs catch what CI won't fail on):
 
 - **`npm audit`** is `continue-on-error` in `main.yml` → a new high-severity advisory
   won't block a PR. Run `npm run security:audit` locally when touching dependencies.
-- **SwiftLint** is `continue-on-error` in `ios-tests.yml` → lint violations surface as
-  annotations but don't fail the build. `npm run ios:lint` runs `--strict` locally and
-  **will** fail — treat local as authoritative.
-- **iOS coverage** threshold (70% target) is a warning, never a failure.
+- The iOS job measures the BookVault.app target alone. The 22% line-coverage floor is based on
+  the December 24 unit baseline of 23.77%. The two UI lanes exercise sign-in, offline layout
+  at larger text and chapter seeking. Seeded flows run separately.
 - **E2E and iOS** are path-filtered. A change outside their paths won't trigger them.
   If you touch shared code that affects them indirectly, run them locally.
 - CI Postgres is on **:5432**; local docker-compose is on **:5433**. Don't hard-code
