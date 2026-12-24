@@ -1109,7 +1109,7 @@ class AudioPlayerManager: ObservableObject {
             }
     }
 
-    private func setupDurationObserver(for playerItem: AVPlayerItem) {
+    private func setupDurationObserver(for playerItem: AVPlayerItem, startPlaying: Bool = true) {
         // Observe status to get duration
         itemStatusObserver = playerItem.publisher(for: \.status)
             .receive(on: DispatchQueue.main)
@@ -1132,38 +1132,11 @@ class AudioPlayerManager: ObservableObject {
                             Task { @MainActor in
                                 guard finished, let self, let item = self.player?.currentItem,
                                       ObjectIdentifier(item) == identity else { return }
-                                // Start playback after seek completes
-                                self.player?.play()
-
-                                // Set playback rate after calling play()
-                                if self.playbackRate != 1.0 {
-                                    self.player?.rate = self.playbackRate
-                                }
-
-                                self.isPlaying = true
-                                self.updateNowPlayingInfo()
-
-                                // Start auto-save timer
-                                self.startProgressSaveTimer()
+                                self.finishPreparingItem(startPlaying: startPlaying)
                             }
                         }
                     } else {
-                        // Start playback now that we're ready
-                        DebugLogger.audio("Starting playback...")
-                        self.player?.play()
-
-                        // Set playback rate after calling play()
-                        if self.playbackRate != 1.0 {
-                            self.player?.rate = self.playbackRate
-                        }
-
-                        self.isPlaying = true
-
-                        // Update lock screen metadata
-                        self.updateNowPlayingInfo()
-
-                        // Start auto-save timer
-                        self.startProgressSaveTimer()
+                        self.finishPreparingItem(startPlaying: startPlaying)
                     }
 
                     DebugLogger.verbose("Player rate: \(self.player?.rate ?? 0)")
@@ -1174,6 +1147,16 @@ class AudioPlayerManager: ObservableObject {
                     self.isLoading = false
                 }
             }
+    }
+
+    private func finishPreparingItem(startPlaying: Bool) {
+        if startPlaying {
+            player?.play()
+            player?.rate = playbackRate
+            startProgressSaveTimer()
+        }
+        isPlaying = startPlaying
+        updateNowPlayingInfo()
     }
 
     @objc private func playerDidFinishPlaying() {
@@ -1411,7 +1394,7 @@ class AudioPlayerManager: ObservableObject {
         setupTimeObserver()
 
         // Setup duration observer which will handle readyToPlay and start playback
-        setupDurationObserver(for: playerItem)
+        setupDurationObserver(for: playerItem, startPlaying: wasPlaying)
 
         DebugLogger.audio("Local file player item configured, waiting for readyToPlay")
 
