@@ -76,10 +76,11 @@ final class RecentlyAddedUITests: UITestCase {
         ["BOOKVAULT_TEST_USERNAME": "testuser", "BOOKVAULT_TEST_PASSWORD": "password123"]
     }
 
-    func testRecentlyAddedOpensFromBrowseAndNavigatesToBookDetails() {
-        require(app.tabBars.buttons["Catalog"], "the Catalog tab").tap()
-        require(app.buttons["Browse"], "Browse in Catalog").tap()
-        require(app.buttons["Recently Added"], "Recently Added in Browse").tap()
+    func testRecentlyAddedOpensFromSearchAndNavigatesToBookDetails() {
+        require(app.tabBars.buttons["Search"], "the Search tab").tap()
+        let recent = require(app.buttons["Recently Added"], "Recently Added in Search")
+        if !recent.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        recent.tap()
         require(app.navigationBars["Recently Added"], "the Recently Added screen")
         require(anyBookCell, "a recently added book").tap()
         require(element(withIdentifier: A11yID.BookDetail.root), "the selected book detail")

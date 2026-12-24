@@ -85,21 +85,30 @@ final class PaletteUITests: XCTestCase {
         attach(app.screenshot(), "forest-Dark-book-detail")
     }
 
-    func testCopperBrowseAndSelectedTab() throws {
+    func testCopperSearchShortcutsAndSelectedTab() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--uitesting", "--harness-library", "-selectedTheme", "Light", "-selectedPalette", "copper"]
         app.launch()
         let catalog = app.tabBars.buttons["Catalog"]
         XCTAssertTrue(catalog.waitForExistence(timeout: 10))
         catalog.tap()
-        app.buttons["Browse"].tap()
-        XCTAssertTrue(app.navigationBars["Browse"].waitForExistence(timeout: 10))
-        XCTAssertTrue(catalog.isSelected)
+        XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Browse"].exists)
+
+        let search = app.tabBars.buttons["Search"]
+        search.tap()
+        for title in ["Recently Added", "Authors", "Narrators", "Categories"] {
+            XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5), title)
+        }
+        let recent = app.buttons["Recently Added"]
+        XCTAssertTrue(recent.isHittable)
+        XCTAssertLessThanOrEqual(recent.frame.maxY, app.buttons[A11yID.MiniPlayer.playPause].frame.minY)
+        XCTAssertTrue(search.isSelected)
         let screen = app.screenshot()
         try verifyColor([229, 214, 204], coversAtLeast: 0.15, of: screen)
         try verifyColor([247, 242, 239], coversAtLeast: 0.01, of: screen)
         try verifyColor([81, 41, 15], coversAtLeast: 0.0001, of: screen)
-        attach(screen, "copper-Light-browse")
+        attach(screen, "copper-Light-search")
     }
 
     func testSettingsShowsAllAlternateIconPreviewsAndSavedSelection() {

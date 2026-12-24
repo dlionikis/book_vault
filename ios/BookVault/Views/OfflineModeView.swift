@@ -15,7 +15,7 @@ import SwiftUI
 struct OfflineModeView: View {
     private let networkMonitor = NetworkMonitor.shared
     @Binding var selectedTab: Tab
-    var explanation = "Catalog, Browse, Search, and Restores require an internet connection."
+    var explanation = "Catalog, Search, and Restore Requests require an internet connection."
 
     var body: some View {
         NavigationStack {

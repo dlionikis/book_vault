@@ -152,7 +152,7 @@ private struct BrowseCategoryRow: View {
 
 // MARK: - RecentlyAddedView
 
-private struct RecentlyAddedView: View {
+struct RecentlyAddedView: View {
     @StateObject private var model = RecentlyAddedViewModel()
 
     var body: some View {

@@ -137,9 +137,6 @@ struct CatalogView: View {
             .paletteScreen()
             .navigationTitle("Catalog")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink("Browse") { BrowseView() }
-                }
                 ToolbarItem(placement: .principal) {
                     Picker("Mode", selection: $viewModel.mode) {
                         Text(CatalogMode.books.rawValue).tag(CatalogMode.books)

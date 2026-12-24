@@ -274,27 +274,33 @@ struct SearchView: View {
     @ViewBuilder
     private var emptyStateView: some View {
         VStack(spacing: 20) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 60))
-                .foregroundStyle(PaletteColor.secondaryText)
-
-            VStack(spacing: 8) {
-                Text("Search Your Library")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-
-                Text("Find books by title, author, narrator, or series")
-                    .font(.subheadline)
+            if !isSearchFieldFocused {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 60))
                     .foregroundStyle(PaletteColor.secondaryText)
-                    .multilineTextAlignment(.center)
-            }
 
-            Divider()
-                .padding(.horizontal, 40)
+                VStack(spacing: 8) {
+                    Text("Search Your Library")
+                        .font(.title2)
+                        .fontWeight(.semibold)
+
+                    Text("Find books by title, author, narrator, or series")
+                        .font(.subheadline)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .multilineTextAlignment(.center)
+                }
+
+                Divider()
+                    .padding(.horizontal, 40)
+            }
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Browse by category:")
                     .font(.headline)
+
+                NavigationLink(destination: RecentlyAddedView()) {
+                    browseShortcut(icon: "clock", title: "Recently Added")
+                }
 
                 NavigationLink(destination: AuthorListView()) {
                     browseShortcut(icon: "person.fill", title: "Authors")
@@ -310,7 +316,7 @@ struct SearchView: View {
             }
             .padding(.horizontal, 40)
         }
-        .padding(.top, 60)
+        .padding(.top, isSearchFieldFocused ? 16 : 60)
     }
 
     @ViewBuilder
@@ -332,6 +338,8 @@ struct SearchView: View {
         .padding()
         .background(PaletteColor.surface)
         .cornerRadius(10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
     }
 
     // MARK: - Search Actions
