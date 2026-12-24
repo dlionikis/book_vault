@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/api-auth';
 import { logger } from '@/lib/logger';
+import { addBooksToLibrary } from '@/lib/personal-library';
 import { prisma } from '@/lib/db';
 import { normalizeUuid, isValidUuid } from '@/lib/api-utils';
 import { VISIBLE_BOOK_WHERE } from '@/lib/book-transformer';
@@ -35,46 +36,10 @@ export async function POST(request: NextRequest, props: { params: Promise<{ seri
       return NextResponse.json({ error: 'Series not found or has no books' }, { status: 404 });
     }
 
-    // Get or create user's library
-    let library = await prisma.userList.findFirst({
-      where: {
-        userId: user.id,
-        name: 'My Library',
-      },
-    });
-
-    if (!library) {
-      library = await prisma.userList.create({
-        data: {
-          userId: user.id,
-          name: 'My Library',
-          description: 'Your personal audiobook library',
-        },
-      });
-    }
-
-    // Add all books to library (skip duplicates)
-    let addedCount = 0;
-    for (const { bookId } of seriesBooks) {
-      const existing = await prisma.userListBook.findUnique({
-        where: {
-          listId_bookId: {
-            listId: library.id,
-            bookId,
-          },
-        },
-      });
-
-      if (!existing) {
-        await prisma.userListBook.create({
-          data: {
-            listId: library.id,
-            bookId,
-          },
-        });
-        addedCount++;
-      }
-    }
+    const addedCount = await addBooksToLibrary(
+      user.id,
+      seriesBooks.map(({ bookId }) => bookId)
+    );
 
     return NextResponse.json({
       message: `Added ${addedCount} book${addedCount !== 1 ? 's' : ''} to library`,
