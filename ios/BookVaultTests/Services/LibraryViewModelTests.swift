@@ -24,6 +24,25 @@ final class LibraryViewModelTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: LibraryViewModel.modeDefaultsKey)
     }
 
+    func testOfflinePaginationUsesOneConsistentDiskSnapshot() async {
+        let cache = MockLibraryCacheManager()
+        let network = MockNetworkMonitor()
+        network.isConnected = false
+        let manager = LibraryManager(apiClient: mockAPIClient, libraryCacheManager: cache,
+                                     coverCacheManager: MockCoverCacheManager(), networkMonitor: network,
+                                     storageManager: MockStorageManager())
+        let model = LibraryViewModel(apiClient: mockAPIClient, libraryManager: manager)
+        let books = (0 ..< 101).map { _ in TestFixtures.makeLibraryBook(id: UUID()) }
+        cache.preloadCache(books: books)
+        await model.loadLibrary()
+        XCTAssertEqual(model.books.count, 20)
+        cache.preloadCache(books: Array(books.reversed()))
+        for _ in 0 ..< 5 { model.loadMoreBooks() }
+        XCTAssertFalse(model.hasMorePages)
+        XCTAssertEqual(model.books.map(\.id), books.map(\.id))
+        XCTAssertEqual(cache.loadLibraryCalls, 1)
+    }
+
     private func makeSeriesItem(
         title: String,
         bookCount: Int = 1,

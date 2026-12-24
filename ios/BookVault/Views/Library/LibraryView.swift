@@ -247,11 +247,7 @@ private struct LibraryBooksGrid: View {
             if viewModel.shouldPaginate, viewModel.hasMorePages {
                 ProgressView()
                     .gridCellColumns(columns.count)
-                    .onAppear {
-                        Task {
-                            await viewModel.loadMoreBooks()
-                        }
-                    }
+                    .onAppear { viewModel.loadMoreBooks() }
             }
         }
         .padding(.horizontal)
@@ -304,10 +300,9 @@ class LibraryViewModel: ObservableObject {
     @Published var isLoadingSeriesView = false
     @Published var seriesViewErrorMessage: String?
 
-    private let libraryManager = LibraryManager.shared
+    private let libraryManager: LibraryManager
     private let apiClient: any APIClientProtocol
-    private var totalBooks = 0
-    private var currentPage = 1
+    private var remainingBooks: ArraySlice<LibraryBook> = []
     private let pageSize = 20
     private let paginationThreshold = 50
     private var cancellables = Set<AnyCancellable>()
@@ -326,7 +321,8 @@ class LibraryViewModel: ObservableObject {
     /// another page can't spin forever.
     private let seriesViewMaxPages = 50
 
-    init(apiClient: any APIClientProtocol = APIClient.shared) {
+    init(apiClient: any APIClientProtocol = APIClient.shared, libraryManager: LibraryManager = .shared) {
+        self.libraryManager = libraryManager
         self.apiClient = apiClient
 
         // Observe library changes and auto-reload when library is modified
@@ -450,26 +446,11 @@ class LibraryViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         isOfflineNoCache = false
-        currentPage = 1
 
         do {
             // Fetch library books (backend returns sorted by addedAt desc)
             let fetchedBooks = try await libraryManager.fetchLibraryBooks()
-            self.books = fetchedBooks
-            self.totalBooks = fetchedBooks.count
-
-            // Smart pagination: only paginate if >= 50 books
-            self.shouldPaginate = totalBooks >= paginationThreshold
-
-            if shouldPaginate {
-                // If paginating, only show first page
-                self.books = Array(fetchedBooks.prefix(pageSize))
-                self.hasMorePages = totalBooks > pageSize
-            } else {
-                // If not paginating, show all books
-                self.hasMorePages = false
-            }
-
+            showFirstPage(of: fetchedBooks)
             isLoading = false
         } catch let error as LibraryError {
             isLoading = false
@@ -484,34 +465,20 @@ class LibraryViewModel: ObservableObject {
         }
     }
 
-    func loadMoreBooks() async {
-        guard !isLoading, hasMorePages, shouldPaginate else { return }
+    private func showFirstPage(of snapshot: [LibraryBook]) {
+        shouldPaginate = snapshot.count >= paginationThreshold
+        let firstPageSize = shouldPaginate ? pageSize : snapshot.count
+        books = Array(snapshot.prefix(firstPageSize))
+        remainingBooks = snapshot.dropFirst(firstPageSize)
+        hasMorePages = !remainingBooks.isEmpty
+    }
 
-        isLoading = true
-        currentPage += 1
-
-        do {
-            // Fetch fresh data to get the next page
-            let fetchedBooks = try await libraryManager.fetchLibraryBooks()
-
-            // Calculate which books to show for this page
-            let startIndex = (currentPage - 1) * pageSize
-            let endIndex = min(startIndex + pageSize, fetchedBooks.count)
-
-            if startIndex < fetchedBooks.count {
-                let newBooks = Array(fetchedBooks[startIndex ..< endIndex])
-                self.books.append(contentsOf: newBooks)
-                self.hasMorePages = endIndex < fetchedBooks.count
-            } else {
-                self.hasMorePages = false
-            }
-
-            isLoading = false
-        } catch {
-            isLoading = false
-            errorMessage = error.localizedDescription
-            DebugLogger.error("Failed to load more library books", error: error)
-        }
+    func loadMoreBooks() {
+        guard !isLoading, !remainingBooks.isEmpty else { return }
+        let page = remainingBooks.prefix(pageSize)
+        books.append(contentsOf: page)
+        remainingBooks = remainingBooks.dropFirst(page.count)
+        hasMorePages = !remainingBooks.isEmpty
     }
 
     func refreshLibrary() async {
@@ -524,19 +491,7 @@ class LibraryViewModel: ObservableObject {
             let fetchedBooks = try await libraryManager.fetchLibraryBooks(forceRefresh: true)
 
             // Only update @Published properties AFTER the network call succeeds
-            self.books = fetchedBooks
-            self.totalBooks = fetchedBooks.count
-            self.currentPage = 1
-
-            // Smart pagination: only paginate if >= 50 books
-            self.shouldPaginate = totalBooks >= paginationThreshold
-
-            if shouldPaginate {
-                self.books = Array(fetchedBooks.prefix(pageSize))
-                self.hasMorePages = totalBooks > pageSize
-            } else {
-                self.hasMorePages = false
-            }
+            showFirstPage(of: fetchedBooks)
         } catch let error as LibraryError {
             // Only show error if it wasn't a cancellation
             let nsError = error as NSError
