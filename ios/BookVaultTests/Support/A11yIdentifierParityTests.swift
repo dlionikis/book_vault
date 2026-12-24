@@ -27,7 +27,7 @@ final class A11yIdentifierParityTests: XCTestCase {
 
     func testTabIdentifiers() {
         XCTAssertEqual(A11y.Tab.catalog, "tab.catalog")
-        XCTAssertEqual(A11y.Tab.search, "tab.search")
+        XCTAssertEqual(A11y.Tab.settings, "tab.settings")
         XCTAssertEqual(A11y.Tab.library, "tab.library")
         XCTAssertEqual(A11y.Tab.downloads, "tab.downloads")
     }

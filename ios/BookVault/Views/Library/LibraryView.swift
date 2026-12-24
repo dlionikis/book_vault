@@ -201,10 +201,6 @@ struct LibraryView: View {
                     .frame(width: 180)
                 }
 
-                ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink("Settings") { SettingsView() }
-                }
-
                 // Show offline indicator in toolbar when offline
                 if !networkMonitor.isConnected {
                     ToolbarItem(placement: .navigationBarTrailing) {

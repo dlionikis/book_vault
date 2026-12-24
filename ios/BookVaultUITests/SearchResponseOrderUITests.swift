@@ -14,9 +14,10 @@ final class SearchResponseOrderUITests: XCTestCase {
         await MainActor.run {
             app.launchArguments = ["--uitesting", "--harness-library"]
             app.launch()
-            let tab = app.tabBars.buttons["Search"]
+            let tab = app.tabBars.buttons["Catalog"]
             XCTAssertTrue(tab.waitForExistence(timeout: 10))
             tab.tap()
+            app.buttons["Search catalog"].tap()
         }
     }
 

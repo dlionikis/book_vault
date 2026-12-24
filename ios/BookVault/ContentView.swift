@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Tab
 
 enum Tab {
-    case catalog, library, downloads, search
+    case catalog, library, downloads, settings
 }
 
 // MARK: - ContentView
@@ -57,11 +57,18 @@ struct ContentView: View {
             .paletteScreen()
         } else if authManager.isAuthenticated || authManager.isOfflineMode {
             TabView(selection: $selectedTab) {
-                Group {
-                    if online {
-                        CatalogView()
-                    } else {
-                        OfflineModeView(selectedTab: $selectedTab)
+                NavigationStack {
+                    Group {
+                        if online {
+                            CatalogView()
+                        } else {
+                            OfflineModeView(selectedTab: $selectedTab)
+                        }
+                    }
+                    .navigationDestination(for: CatalogRoute.self) { route in
+                        switch route {
+                        case .search: SearchView(online: online, selectedTab: $selectedTab)
+                        }
                     }
                 }
                 .tabItem {
@@ -84,12 +91,14 @@ struct ContentView: View {
                     }
                     .tag(Tab.downloads)
 
-                SearchView(online: online, selectedTab: $selectedTab)
-                    .tabItem {
-                        Label("Search", systemImage: "magnifyingglass")
-                            .accessibilityIdentifier(A11y.Tab.search)
-                    }
-                    .tag(Tab.search)
+                NavigationStack {
+                    SettingsView()
+                }
+                .tabItem {
+                    Label("Settings", systemImage: "gearshape")
+                        .accessibilityIdentifier(A11y.Tab.settings)
+                }
+                .tag(Tab.settings)
             }
             .onChange(of: networkMonitor.isConnected, initial: true) { _, connected in
                 if connected, authManager.isOfflineMode {

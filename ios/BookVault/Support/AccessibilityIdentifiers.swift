@@ -31,7 +31,7 @@ enum A11y {
 
     enum Tab {
         static let catalog = "tab.catalog"
-        static let search = "tab.search"
+        static let settings = "tab.settings"
         static let library = "tab.library"
         static let downloads = "tab.downloads"
     }

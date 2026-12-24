@@ -141,11 +141,10 @@
     </article>
   </main>
   <script>
-    const tabs = ['Catalog', 'Library', 'Downloads', 'Search'];
+    const tabs = ['Catalog', 'Library', 'Downloads', 'Settings'];
     const paths = Object.fromEntries(tabs.map((t) => [t, [t]]));
     const links = {
       Search: ['Recently Added', 'Authors', 'Narrators', 'Categories'],
-      Library: ['Settings'],
       Downloads: ['Restore Requests', 'Download Settings'],
     };
     const descriptions = {
@@ -180,7 +179,7 @@
       nav.replaceChildren();
       const path = paths[tab];
       const page = path.at(-1);
-      const blocked = !online && ['Catalog', 'Search'].includes(tab);
+      const blocked = !online && tab === 'Catalog';
       if (!blocked && path.length > 1) {
         screen.append(
           button(
@@ -217,6 +216,14 @@
             })
           );
       } else {
+        if (page === 'Catalog') {
+          screen.append(
+            button('Search catalog', () => {
+              path.push('Search');
+              render();
+            })
+          );
+        }
         if (page in modes) {
           const group = document.createElement('div');
           group.className = 'modes';

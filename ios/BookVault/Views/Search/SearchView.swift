@@ -31,96 +31,94 @@ struct SearchView: View {
     }
 
     private var onlineSearch: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Search bar
-                HStack(spacing: 12) {
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(PaletteColor.secondaryText)
+        VStack(spacing: 0) {
+            // Search bar
+            HStack(spacing: 12) {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(PaletteColor.secondaryText)
 
-                        TextField("Search audiobooks...", text: Binding(get: { search.text }, set: { search.edit($0) }))
-                            .textFieldStyle(.plain)
-                            .focused($isSearchFieldFocused)
-                            .autocapitalization(.none)
-                            .autocorrectionDisabled()
-                            .submitLabel(.search)
-                            .onSubmit {
-                                search.submit()
-                            }
-                            .accessibilityLabel("Search audiobooks")
-
-                        if !search.text.isEmpty {
-                            Button {
-                                search.edit("")
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(PaletteColor.secondaryText)
-                            }
-                            .accessibilityLabel("Clear search")
+                    TextField("Search audiobooks...", text: Binding(get: { search.text }, set: { search.edit($0) }))
+                        .textFieldStyle(.plain)
+                        .focused($isSearchFieldFocused)
+                        .autocapitalization(.none)
+                        .autocorrectionDisabled()
+                        .submitLabel(.search)
+                        .onSubmit {
+                            search.submit()
                         }
-                    }
-                    .padding(10)
-                    .background(PaletteColor.surface)
-                    .cornerRadius(10)
+                        .accessibilityLabel("Search audiobooks")
 
                     if !search.text.isEmpty {
-                        Button("Cancel") {
+                        Button {
                             search.edit("")
-                            isSearchFieldFocused = false
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(PaletteColor.secondaryText)
                         }
+                        .accessibilityLabel("Clear search")
                     }
                 }
-                .padding()
+                .padding(10)
+                .background(PaletteColor.surface)
+                .cornerRadius(10)
 
-                Divider()
-
-                // Content area
-                ScrollView {
-                    if search.isLoadingResults, search.results == nil {
-                        // Loading state
-                        ProgressView("Searching...")
-                            .padding(.top, 100)
-                            .accessibilityLabel("Searching for books")
-                    } else if let error = search.errorMessage, search.results == nil {
-                        // Error state
-                        VStack(spacing: 16) {
-                            Image(systemName: "exclamationmark.triangle")
-                                .font(.system(size: 48))
-                                .foregroundColor(.orange)
-
-                            Text("Search Error")
-                                .font(.headline)
-
-                            Text(error)
-                                .font(.subheadline)
-                                .foregroundStyle(PaletteColor.secondaryText)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-
-                            Button("Try Again") {
-                                search.submit()
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                        .padding()
-                    } else if let results = search.results {
-                        // Search results
-                        searchResultsView(results)
-                    } else if !search.text.isEmpty, let suggestions = search.suggestions {
-                        // Suggestions while typing
-                        suggestionsView(suggestions)
-                    } else {
-                        // Empty state
-                        emptyStateView
+                if !search.text.isEmpty {
+                    Button("Cancel") {
+                        search.edit("")
+                        isSearchFieldFocused = false
                     }
                 }
             }
-            .miniPlayerInset()
-            .paletteScreen()
-            .navigationTitle("Search")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding()
+
+            Divider()
+
+            // Content area
+            ScrollView {
+                if search.isLoadingResults, search.results == nil {
+                    // Loading state
+                    ProgressView("Searching...")
+                        .padding(.top, 100)
+                        .accessibilityLabel("Searching for books")
+                } else if let error = search.errorMessage, search.results == nil {
+                    // Error state
+                    VStack(spacing: 16) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 48))
+                            .foregroundColor(.orange)
+
+                        Text("Search Error")
+                            .font(.headline)
+
+                        Text(error)
+                            .font(.subheadline)
+                            .foregroundStyle(PaletteColor.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+
+                        Button("Try Again") {
+                            search.submit()
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    .padding()
+                } else if let results = search.results {
+                    // Search results
+                    searchResultsView(results)
+                } else if !search.text.isEmpty, let suggestions = search.suggestions {
+                    // Suggestions while typing
+                    suggestionsView(suggestions)
+                } else {
+                    // Empty state
+                    emptyStateView
+                }
+            }
         }
+        .miniPlayerInset()
+        .paletteScreen()
+        .navigationTitle("Search")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: search.request) { [request = search.request] in
             if let request { await load(request) }
         }
@@ -370,10 +368,10 @@ struct SearchView: View {
 // MARK: - Previews
 
 #Preview("Search View (Empty)") {
-    SearchView(online: true, selectedTab: .constant(.search))
+    NavigationStack { SearchView(online: true, selectedTab: .constant(.catalog)) }
 }
 
 #Preview("Search View (Dark)") {
-    SearchView(online: true, selectedTab: .constant(.search))
+    NavigationStack { SearchView(online: true, selectedTab: .constant(.catalog)) }
         .preferredColorScheme(.dark)
 }

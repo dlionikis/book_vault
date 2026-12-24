@@ -95,7 +95,10 @@ final class PaletteUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Browse"].exists)
 
-        let search = app.tabBars.buttons["Search"]
+        let search = app.buttons["Search catalog"]
+        let picker = app.segmentedControls.firstMatch
+        XCTAssertLessThanOrEqual(search.frame.maxY, picker.frame.minY)
+        picker.buttons["Series"].tap()
         search.tap()
         for title in ["Recently Added", "Authors", "Narrators", "Categories"] {
             XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5), title)
@@ -103,12 +106,16 @@ final class PaletteUITests: XCTestCase {
         let recent = app.buttons["Recently Added"]
         XCTAssertTrue(recent.isHittable)
         XCTAssertLessThanOrEqual(recent.frame.maxY, app.buttons[A11yID.MiniPlayer.playPause].frame.minY)
-        XCTAssertTrue(search.isSelected)
+        XCTAssertTrue(catalog.isSelected)
         let screen = app.screenshot()
         try verifyColor([229, 214, 204], coversAtLeast: 0.15, of: screen)
         try verifyColor([247, 242, 239], coversAtLeast: 0.01, of: screen)
         try verifyColor([81, 41, 15], coversAtLeast: 0.0001, of: screen)
         attach(screen, "copper-Light-search")
+        app.navigationBars["Search"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.buttons["Series"].isSelected)
+        picker.buttons["Books"].tap()
     }
 
     func testSettingsShowsAllAlternateIconPreviewsAndSavedSelection() {
@@ -125,7 +132,8 @@ final class PaletteUITests: XCTestCase {
     }
 
     private func openSettings(in app: XCUIApplication) {
-        let settings = app.buttons["Settings"]
+        XCTAssertFalse(app.navigationBars["Library"].buttons["Settings"].exists)
+        let settings = app.tabBars.buttons["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         XCTAssertTrue(app.buttons[A11yID.Settings.colorPalette].waitForExistence(timeout: 5))

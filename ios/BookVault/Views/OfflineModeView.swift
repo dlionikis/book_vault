@@ -18,112 +18,110 @@ struct OfflineModeView: View {
     var explanation = "Catalog, Search, and Restore Requests require an internet connection."
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    // Offline icon
-                    Image(systemName: "wifi.slash")
-                        .font(.system(size: 56))
-                        .foregroundColor(.orange)
+        ScrollView {
+            VStack(spacing: 20) {
+                // Offline icon
+                Image(systemName: "wifi.slash")
+                    .font(.system(size: 56))
+                    .foregroundColor(.orange)
 
-                    // Title
-                    Text("You're Offline")
-                        .font(.title)
-                        .fontWeight(.bold)
-                        .accessibilityAddTraits(.isHeader)
+                // Title
+                Text("You're Offline")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
 
-                    // Description
-                    Text(explanation)
-                        .font(.body)
-                        .foregroundStyle(PaletteColor.secondaryText)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
+                // Description
+                Text(explanation)
+                    .font(.body)
+                    .foregroundStyle(PaletteColor.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
 
-                    // Available features card
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Available Offline")
-                            .font(.headline)
-                            .foregroundStyle(PaletteColor.primaryText)
+                // Available features card
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Available Offline")
+                        .font(.headline)
+                        .foregroundStyle(PaletteColor.primaryText)
 
-                        VStack(alignment: .leading, spacing: 12) {
-                            OfflineFeatureRow(
-                                icon: "books.vertical",
-                                title: "Your Library",
-                                description: "Browse your cached library books"
-                            )
+                    VStack(alignment: .leading, spacing: 12) {
+                        OfflineFeatureRow(
+                            icon: "books.vertical",
+                            title: "Your Library",
+                            description: "Browse your cached library books"
+                        )
 
-                            OfflineFeatureRow(
-                                icon: "arrow.down.circle.fill",
-                                title: "Downloads",
-                                description: "Play downloaded audiobooks"
-                            )
+                        OfflineFeatureRow(
+                            icon: "arrow.down.circle.fill",
+                            title: "Downloads",
+                            description: "Play downloaded audiobooks"
+                        )
 
-                            OfflineFeatureRow(
-                                icon: "clock",
-                                title: "Playback Progress",
-                                description: "Syncs when you're back online"
-                            )
-                        }
-                    }
-                    .padding(20)
-                    .background(PaletteColor.surface)
-                    .cornerRadius(12)
-                    .padding(.horizontal, 24)
-
-                    // Action buttons
-                    VStack(spacing: 12) {
-                        // Retry connection button
-                        Button {
-                            Task {
-                                await retryConnection()
-                            }
-                        } label: {
-                            HStack {
-                                Image(systemName: "arrow.clockwise")
-                                Text("Retry Connection")
-                            }
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .padding(.horizontal, 24)
-
-                        Button {
-                            selectedTab = .library
-                        } label: {
-                            HStack {
-                                Image(systemName: "books.vertical")
-                                Text("Go to Library")
-                            }
-                            .fontWeight(.medium)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                        }
-                        .buttonStyle(.bordered)
-                        .padding(.horizontal, 24)
-
-                        Button {
-                            selectedTab = .downloads
-                        } label: {
-                            HStack {
-                                Image(systemName: "arrow.down.circle")
-                                Text("Go to Downloads")
-                            }
-                            .fontWeight(.medium)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                        }
-                        .buttonStyle(.bordered)
-                        .padding(.horizontal, 24)
+                        OfflineFeatureRow(
+                            icon: "clock",
+                            title: "Playback Progress",
+                            description: "Syncs when you're back online"
+                        )
                     }
                 }
-                .padding(.vertical, 16)
+                .padding(20)
+                .background(PaletteColor.surface)
+                .cornerRadius(12)
+                .padding(.horizontal, 24)
+
+                // Action buttons
+                VStack(spacing: 12) {
+                    // Retry connection button
+                    Button {
+                        Task {
+                            await retryConnection()
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: "arrow.clockwise")
+                            Text("Retry Connection")
+                        }
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .padding(.horizontal, 24)
+
+                    Button {
+                        selectedTab = .library
+                    } label: {
+                        HStack {
+                            Image(systemName: "books.vertical")
+                            Text("Go to Library")
+                        }
+                        .fontWeight(.medium)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.horizontal, 24)
+
+                    Button {
+                        selectedTab = .downloads
+                    } label: {
+                        HStack {
+                            Image(systemName: "arrow.down.circle")
+                            Text("Go to Downloads")
+                        }
+                        .fontWeight(.medium)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.horizontal, 24)
+                }
             }
-            .miniPlayerInset()
-            .paletteScreen()
-            .toolbar(.hidden, for: .navigationBar)
+            .padding(.vertical, 16)
         }
+        .miniPlayerInset()
+        .paletteScreen()
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     /// Retry connection with multiple attempts
@@ -196,7 +194,7 @@ struct OfflineFeatureRow: View {
         @State private var tab: Tab = .catalog
 
         var body: some View {
-            OfflineModeView(selectedTab: $tab)
+            NavigationStack { OfflineModeView(selectedTab: $tab) }
         }
     }
 

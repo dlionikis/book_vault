@@ -66,9 +66,10 @@ final class OfflineLibraryUITests: XCTestCase {
 
     func testSearchBrowseShortcutsKeepMiniPlayerAboveTabs() throws {
         launch(offline: false)
-        let search = app.tabBars.buttons["Search"]
-        XCTAssertTrue(search.waitForExistence(timeout: 10))
-        search.tap()
+        let catalog = app.tabBars.buttons["Catalog"]
+        XCTAssertTrue(catalog.waitForExistence(timeout: 10))
+        catalog.tap()
+        app.buttons["Search catalog"].tap()
 
         let player = app.buttons[A11yID.MiniPlayer.playPause]
         for title in ["Authors", "Narrators", "Categories", "Recently Added"] {
@@ -82,7 +83,7 @@ final class OfflineLibraryUITests: XCTestCase {
             XCTAssertTrue(player.waitForExistence(timeout: 5), title)
             XCTAssertEqual(app.buttons.matching(identifier: A11yID.MiniPlayer.playPause).count, 1, title)
             XCTAssertTrue(player.isHittable, title)
-            XCTAssertLessThanOrEqual(player.frame.maxY, search.frame.minY, title)
+            XCTAssertLessThanOrEqual(player.frame.maxY, catalog.frame.minY, title)
             let nextLabel = player.label == "Play" ? "Pause" : "Play"
             player.tap()
             let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", nextLabel), object: player)
@@ -182,10 +183,11 @@ final class OfflineLibraryUITests: XCTestCase {
     func testSearchKeepsQueryAndTabOrderAcrossConnectivityChanges() {
         launch(offline: false)
         let tabs = app.tabBars.buttons
-        XCTAssertTrue(tabs["Search"].waitForExistence(timeout: 10))
-        let expected = ["Catalog", "Library", "Downloads", "Search"]
+        XCTAssertTrue(tabs["Catalog"].waitForExistence(timeout: 10))
+        let expected = ["Catalog", "Library", "Downloads", "Settings"]
         XCTAssertEqual(tabs.allElementsBoundByIndex.map(\.label), expected)
-        tabs["Search"].tap()
+        tabs["Catalog"].tap()
+        app.buttons["Search catalog"].tap()
         let field = app.textFields["Search audiobooks"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
@@ -193,10 +195,10 @@ final class OfflineLibraryUITests: XCTestCase {
         setConnectivity("offline")
         XCTAssertTrue(app.staticTexts["You're Offline"].waitForExistence(timeout: 10))
         XCTAssertEqual(tabs.allElementsBoundByIndex.map(\.label), expected)
-        XCTAssertTrue(tabs["Search"].isSelected)
+        XCTAssertTrue(tabs["Catalog"].isSelected)
         setConnectivity("online")
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         XCTAssertEqual(field.value as? String, "atlas")
-        XCTAssertTrue(tabs["Search"].isSelected)
+        XCTAssertTrue(tabs["Catalog"].isSelected)
     }
 }
