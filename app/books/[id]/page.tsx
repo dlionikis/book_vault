@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Book, SeriesInfo, Author, Narrator, Category } from '@/lib/types';
@@ -137,7 +137,7 @@ export default async function BookDetailPage(props: { params: Promise<{ id: stri
             <div className="md:w-1/3 lg:w-1/4 flex-shrink-0">
               {book.coverUrl ? (
                 <div className="relative aspect-[2/3] w-full max-h-[600px]">
-                  <Image
+                  <CoverImage
                     src={book.coverUrl}
                     alt={`Cover of ${book.title}`}
                     fill
@@ -453,7 +453,7 @@ export default async function BookDetailPage(props: { params: Promise<{ id: stri
                 <div className="hidden sm:block">
                   {book.coverUrl && (
                     <div className="relative w-12 h-12">
-                      <Image
+                      <CoverImage
                         src={book.coverUrl}
                         alt={book.title}
                         fill

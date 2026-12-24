@@ -19,6 +19,16 @@ describe('BookCard', () => {
     releaseDate: '2024-01-01',
   };
 
+  it.each(['/api/images/test.jpg', 'http://localhost:3000/api/images/test.jpg'])(
+    'loads authenticated cover %s directly in the browser',
+    (coverUrl) => {
+      render(<BookCard book={{ ...mockBook, coverUrl }} />);
+      const cover = screen.getByRole('img', { name: 'Cover of Test Book' });
+      expect(cover).toHaveAttribute('src', coverUrl);
+      expect(cover).not.toHaveAttribute('srcset');
+    }
+  );
+
   it('renders book title', () => {
     render(<BookCard book={mockBook} />);
     expect(screen.getByText('Test Book')).toBeInTheDocument();
