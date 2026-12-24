@@ -25,6 +25,7 @@ struct NowPlayingHarnessView: View {
 
                 // Mid-chapter-2, so every time label has a non-trivial value
                 // and "time left in book" is neither the full runtime nor zero.
+                manager.isPlaying = ProcessInfo.processInfo.arguments.contains("--harness-playing")
                 manager.currentTime = 2000
                 manager.duration = 29_520
 

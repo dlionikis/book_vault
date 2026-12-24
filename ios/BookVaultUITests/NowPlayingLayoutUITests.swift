@@ -29,15 +29,17 @@ final class NowPlayingLayoutUITests: XCTestCase {
     }
 
     func testTransportAndOptionsHaveNamedTapTargets() {
+        // XCTest can return 43.99999999999999 for a 44-point SwiftUI frame.
+        let minimum = CGFloat(44) - 0.001
         for name in ["Previous Chapter", "Skip backward 30 seconds", "Play", "Skip forward 30 seconds", "Next Chapter",
                      "The Last Cartographer", "Sleep timer, off", "Playback speed, 1×"] {
             let button = app.buttons[name]
             XCTAssertTrue(button.isHittable, name)
-            XCTAssertGreaterThanOrEqual(button.frame.width, 44, name)
-            XCTAssertGreaterThanOrEqual(button.frame.height, 44, name)
+            XCTAssertGreaterThanOrEqual(button.frame.width, minimum, name)
+            XCTAssertGreaterThanOrEqual(button.frame.height, minimum, name)
         }
         let chapter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Chapter 2:'")).firstMatch
-        XCTAssertGreaterThanOrEqual(chapter.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(chapter.frame.height, minimum)
     }
 
     func testLargestTextKeepsChapterAndSpeedSheetReachable() {
@@ -122,7 +124,7 @@ final class NowPlayingLayoutUITests: XCTestCase {
 
     func testBookTimelineExposesPositionAndSupportsDragging() {
         app.terminate()
-        app.launchArguments.append("--without-chapters")
+        app.launchArguments += ["--without-chapters", "--harness-playing"]
         app.launch()
 
         let timeline = app.descendants(matching: .any).matching(
@@ -136,6 +138,12 @@ final class NowPlayingLayoutUITests: XCTestCase {
         start.press(forDuration: 0.2, thenDragTo: end)
         let halfway = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "4:0[56]:[0-5][0-9]"))
         XCTAssertTrue(halfway.firstMatch.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Pause"].isHittable)
+        XCTAssertFalse(app.buttons["Next Chapter"].exists)
+        app.buttons["Sleep timer, off"].tap()
+        let endOfChapter = app.buttons["End of Chapter"]
+        XCTAssertTrue(endOfChapter.waitForExistence(timeout: 5))
+        XCTAssertFalse(endOfChapter.isEnabled)
     }
 
     /// The controls block should sit against the bottom of the sheet rather
