@@ -28,6 +28,11 @@ final class NowPlayingLayoutUITests: XCTestCase {
         try super.tearDownWithError()
     }
 
+    func testPlayerAccessibilityAudit() throws {
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
+        try app.performAccessibilityAudit(for: [.elementDetection, .trait, .sufficientElementDescription])
+    }
+
     func testTransportAndOptionsHaveNamedTapTargets() {
         // XCTest can return 43.99999999999999 for a 44-point SwiftUI frame.
         let minimum = CGFloat(44) - 0.001

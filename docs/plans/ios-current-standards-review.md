@@ -217,3 +217,9 @@ The local Xcode 27.3 installation includes iOS 26.2, 26.4.1, 26.5 and 27.0 simul
 - Failed restores remain visible for retry. A failed-only list stops polling. Pull-to-refresh, timer and initial loads share a guard against overlapping requests. [Restore list tests](../../ios/BookVaultTests/Services/RestoreRequestsViewModelTests.swift)
 
 The CI matrix described above is a local workflow change. Publishing it requires a GitHub identity with workflow write access. The phone build and app changes can be tested independently.
+
+### Integrated validation
+
+The December 24 combined gate passed formatting, lint, type checking, both generated-model drift checks, 597 default Jest tests, 48 database integration tests, 295 API suite tests in contract mode, the Chromium smoke journey, and the iOS build and unit suite. XCTest executed 856 cases with eight skips and zero failures. BookVault.app covered 6,445 of 26,352 executable lines (24.46%). An additional WebKit smoke run passed.
+
+Five focused UI cases passed together on iPhone 18 Pro Max, iOS 27.0: chapter seeking, the largest-text speed sheet, cached playback after offline launch, hiding/restoring the mini-player, and keeping the search query across connectivity changes. A separate XCTest accessibility audit passed element detection, trait and description checks on the rendered full player. The iOS 26.5 simulator built the app but stalled launching the test runner on this Mac on two attempts. The compatibility-inset exercise on iOS 27 is documented in the mini-player report. A physical iOS 17 result is still needed.
