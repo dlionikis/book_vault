@@ -116,7 +116,7 @@ final class MockAPIClientForAuth: APIClientProtocol, @unchecked Sendable { // @u
         fatalError("Not implemented for auth tests")
     }
 
-    func updateProgress(bookId _: UUID, positionSeconds _: Double) async throws -> UpdateProgress200Response {
+    func updateProgress(bookId _: UUID, positionSeconds _: Double, timestamp _: Date?) async throws -> UpdateProgress200Response {
         fatalError("Not implemented for auth tests")
     }
 

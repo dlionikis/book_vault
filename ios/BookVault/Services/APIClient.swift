@@ -186,7 +186,10 @@ final class APIClient: APIClientProtocol {
 
         // Configure JSON encoder
         self.encoder = JSONEncoder()
-        self.encoder.dateEncodingStrategy = .iso8601
+        self.encoder.dateEncodingStrategy = .custom { date, encoder in
+            var value = encoder.singleValueContainer()
+            try value.encode(date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+        }
     }
 
     // MARK: - Private Helpers
@@ -620,8 +623,8 @@ final class APIClient: APIClientProtocol {
     }
 
     /// Update user's progress for a book
-    func updateProgress(bookId: UUID, positionSeconds: Double) async throws -> UpdateProgress200Response {
-        let requestBody = UpdateProgressRequest(bookId: bookId, positionSeconds: positionSeconds)
+    func updateProgress(bookId: UUID, positionSeconds: Double, timestamp: Date? = nil) async throws -> UpdateProgress200Response {
+        let requestBody = UpdateProgressRequest(bookId: bookId, positionSeconds: positionSeconds, timestamp: timestamp)
         let request = try createRequest(
             path: "/api/progress",
             method: "POST",

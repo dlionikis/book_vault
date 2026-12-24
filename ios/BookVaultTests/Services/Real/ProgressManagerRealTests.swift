@@ -43,6 +43,21 @@ final class ProgressManagerRealTests: XCTestCase {
         mockNetworkMonitor = nil
     }
 
+    @MainActor
+    func testOfflineReplayKeepsOriginalTimeAndAdoptsNewerServerPlay() async throws {
+        let id = UUID()
+        let original = Date(timeIntervalSince1970: 1000.5)
+        let newer = original.addingTimeInterval(10)
+        mockOfflineStore.addPendingProgress(bookId: id.uuidString, position: 30, lastPlayed: original)
+        mockAPIClient.updateProgressResult = .success(.init(positionSeconds: 75, completed: false,
+                                                            lastPlayed: newer, updated: false))
+        _ = try await progressManager.saveProgress(for: id.uuidString, positionSeconds: 30, timestamp: original)
+        XCTAssertEqual(mockAPIClient.updateProgressCalls.first?.timestamp, original)
+        XCTAssertTrue(mockOfflineStore.saveProgressCalls.isEmpty)
+        XCTAssertEqual(mockOfflineStore.getProgress(bookId: id.uuidString)?.positionSeconds, 75)
+        XCTAssertFalse(mockOfflineStore.hasPendingSync)
+    }
+
     // MARK: - Fetch Progress Tests (Online)
 
     @MainActor

@@ -441,11 +441,22 @@ final class APIClientRealTests: XCTestCase, @unchecked Sendable {
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.url?.path, "/api/progress")
             XCTAssertEqual(request.httpMethod, "POST")
+            let body: Any
+            if let data = request.httpBody {
+                body = try JSONSerialization.jsonObject(with: data)
+            } else {
+                let stream = try XCTUnwrap(request.httpBodyStream)
+                stream.open()
+                defer { stream.close() }
+                body = try JSONSerialization.jsonObject(with: stream)
+            }
+            let fields = try XCTUnwrap(body as? [String: Any])
+            XCTAssertEqual(fields["timestamp"] as? String, "1970-01-01T00:16:40.500Z")
             return self.makeResponse(statusCode: 200, data: responseData)
         }
 
         // When
-        let response = try await sut.updateProgress(bookId: bookId, positionSeconds: 123.45)
+        let response = try await sut.updateProgress(bookId: bookId, positionSeconds: 123.45, timestamp: Date(timeIntervalSince1970: 1000.5))
 
         // Then
         XCTAssertTrue(response.updated)

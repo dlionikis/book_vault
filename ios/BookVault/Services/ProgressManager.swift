@@ -169,19 +169,27 @@ class ProgressManager: ObservableObject, ProgressManaging {
     /// - Parameters:
     ///   - bookId: The book's UUID string
     ///   - positionSeconds: Current playback position in seconds
-    ///   - timestamp: Optional timestamp for conflict resolution (not currently used by APIClient)
+    ///   - timestamp: Original timestamp when replaying a pending offline save
     /// - Returns: SaveProgressResponse with updated status
     @discardableResult
     func saveProgress(
         for bookId: String,
         positionSeconds: Double,
-        timestamp _: Date? = nil
+        timestamp: Date? = nil
     ) async throws -> SaveProgressResponse {
         // Invalidate cache so next fetch gets fresh data
         progressCache.removeValue(forKey: bookId)
 
-        // Always save locally first (local-first approach)
-        offlineProgressStore.saveProgress(bookId: bookId, position: positionSeconds, completed: false)
+        // A replay already has a durable entry. Re-saving it here would advance
+        // its timestamp and make an old offline play appear newest.
+        if timestamp == nil {
+            offlineProgressStore.saveProgress(bookId: bookId, position: positionSeconds, completed: false)
+        }
+        let pending = offlineProgressStore.getProgress(bookId: bookId)
+        if let timestamp {
+            guard pending?.needsSync == true, pending?.lastPlayed == timestamp,
+                  pending?.positionSeconds == positionSeconds else { throw CancellationError() }
+        }
 
         // If offline, return a synthetic response
         if !networkMonitor.isConnected {
@@ -206,16 +214,17 @@ class ProgressManager: ObservableObject, ProgressManaging {
 
         let generation = sessionGeneration
         do {
-            let response = try await apiClient.updateProgress(bookId: uuid, positionSeconds: positionSeconds)
+            let response = try await apiClient.updateProgress(bookId: uuid, positionSeconds: positionSeconds, timestamp: timestamp)
             guard generation == sessionGeneration else { throw CancellationError() }
 
-            // Mark as synced since server accepted it
-            offlineProgressStore.markSynced(bookId: bookId)
-
-            if response.updated {
-                DebugLogger.success("Progress saved and synced successfully")
-            } else {
-                DebugLogger.warning("Progress not updated (conflict detected)")
+            // Do not acknowledge a newer play that arrived during this request.
+            if offlineProgressStore.getProgress(bookId: bookId) == pending {
+                if response.updated {
+                    offlineProgressStore.markSynced(bookId: bookId)
+                } else {
+                    offlineProgressStore.updateFromServer(bookId: bookId, position: response.positionSeconds,
+                                                          completed: response.completed, lastPlayed: response.lastPlayed)
+                }
             }
 
             // Convert API response to SaveProgressResponse
@@ -230,6 +239,7 @@ class ProgressManager: ObservableObject, ProgressManaging {
             )
         } catch {
             guard generation == sessionGeneration else { throw CancellationError() }
+            if timestamp != nil { throw error }
             // Server sync failed, but local save succeeded
             DebugLogger.error("Progress sync failed, will retry later", error: error)
 
