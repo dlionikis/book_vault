@@ -46,7 +46,7 @@ class AuthManager: ObservableObject, AuthManaging {
 
     // Callback for clearing caches on logout (enables DI for testing)
     var clearCachesOnLogout: () -> Void = {
-        LibraryCacheManager.shared.clearCache()
+        LibraryManager.shared.clearCache()
         OfflineProgressStore.shared.clearCache()
         ProgressManager.shared.clearCache()
         AudioPlayerManager.shared.stop()  // Stop audio playback on logout

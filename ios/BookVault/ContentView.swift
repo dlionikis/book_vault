@@ -21,8 +21,12 @@ struct ContentView: View {
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var deepLinkManager = DeepLinkManager.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hasLoadedInitialBook = false
     @State private var selectedTab: Tab = .library
+
+    private struct StartupSession: Equatable {
+        let reader: UUID?
+        let online: Bool
+    }
 
     private var online: Bool {
         networkMonitor.isConnected && !authManager.isOfflineMode
@@ -105,14 +109,9 @@ struct ContentView: View {
                     Task { await authManager.promoteToOnlineIfPossible() }
                 }
             }
-            .task {
-                // Auto-load most recently played book on first appearance.
-                // Suppressed under UI testing so the mini player only appears
-                // as a result of playback the test actually started.
-                if !UITestEnvironment.shouldSkipInitialBookLoad,
-                   !hasLoadedInitialBook, audioPlayer.currentBook == nil {
+            .task(id: StartupSession(reader: authManager.currentUser?.id, online: online)) {
+                if !UITestEnvironment.shouldSkipInitialBookLoad, audioPlayer.currentBook == nil {
                     await loadMostRecentlyPlayedBook()
-                    hasLoadedInitialBook = true
                 }
             }
             .animation(
@@ -146,39 +145,14 @@ struct ContentView: View {
     }
 
     private func loadMostRecentlyPlayedBook() async {
+        guard let reader = authManager.currentUser?.id else { return }
         do {
-            // Fetch only books in user's library (not all books)
-            let libraryBooks = try await LibraryManager.shared.fetchLibraryBooks()
-            var booksWithProgress: [(book: Book, progress: UserProgress)] = []
-
-            for libraryBook in libraryBooks {
-                let book = libraryBook.asBook
-                if let progress = try? await ProgressManager.shared.fetchProgress(for: book.id.uuidString) {
-                    // Only include books with position > 0 and last played date
-                    if progress.positionSeconds > 0, progress.lastPlayed != nil {
-                        booksWithProgress.append((book, progress))
-                    }
-                }
-            }
-
-            // Sort by last played (most recent first)
-            booksWithProgress.sort { lhs, rhs in
-                guard let lhsDate = lhs.progress.lastPlayed, let rhsDate = rhs.progress.lastPlayed else {
-                    return false
-                }
-                return lhsDate > rhsDate
-            }
-
-            // Load the most recent book for mini-player display only (no playback/download)
-            if let mostRecent = booksWithProgress.first {
-                await MainActor.run {
-                    audioPlayer.loadForMiniPlayer(
-                        book: mostRecent.book,
-                        savedPosition: mostRecent.progress.positionSeconds
-                    )
-                }
-                // loadForMiniPlayer loads chapters itself; no fetch needed here.
-            }
+            let recent = try await LibraryManager.shared.mostRecentlyPlayed(online: online)
+            guard !Task.isCancelled, authManager.currentUser?.id == reader,
+                  audioPlayer.currentBook == nil, let recent else { return }
+            audioPlayer.loadForMiniPlayer(book: recent.book, savedPosition: recent.position)
+        } catch is CancellationError {
+            return
         } catch {
             DebugLogger.error("Failed to load most recently played book", error: error)
         }

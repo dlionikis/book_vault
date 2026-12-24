@@ -63,6 +63,19 @@ class MockOfflineProgressStore: OfflineStoring {
         return progressData[bookId]
     }
 
+    func mergeLibraryProgress(_ books: [LibraryBook]) {
+        for book in books {
+            guard let snapshot = book.progress else { continue }
+            let key = book.id.uuidString
+            if let date = snapshot.lastPlayed {
+                updateFromServer(bookId: key, position: snapshot.positionSeconds,
+                                 completed: snapshot.completed, lastPlayed: date)
+            } else if progressData[key]?.needsSync != true {
+                progressData.removeValue(forKey: key)
+            }
+        }
+    }
+
     func getPendingSync() -> [OfflineProgressStore.LocalProgress] {
         getPendingSyncCallCount += 1
         return progressData.values.filter(\.needsSync)

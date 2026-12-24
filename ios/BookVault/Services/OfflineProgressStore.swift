@@ -26,7 +26,7 @@ class OfflineProgressStore: ObservableObject, OfflineStoring {
 
     // MARK: - Data Structures
 
-    struct LocalProgress: Codable {
+    struct LocalProgress: Codable, Equatable {
         let bookId: String
         var positionSeconds: Double
         var completed: Bool
@@ -120,6 +120,35 @@ class OfflineProgressStore: ObservableObject, OfflineStoring {
         }
 
         return cache.progress[bookId]
+    }
+
+    /// Merge one fresh library snapshot with at most one persistence write.
+    /// An absent server row clears synced progress but retains an unsent play.
+    func mergeLibraryProgress(_ books: [LibraryBook]) {
+        guard let userId = getCurrentUserId() else { return }
+        if progressCache?.userId != userId {
+            progressCache = ProgressCache(progress: [:], userId: userId)
+        }
+        var changed = false
+        for book in books {
+            guard let server = book.progress else { continue }
+            let key = book.id.uuidString
+            let local = progressCache?.progress[key]
+            let effective: LocalProgress?
+            if let date = server.lastPlayed {
+                guard date >= (local?.lastPlayed ?? .distantPast) else { continue }
+                effective = LocalProgress(bookId: key, positionSeconds: server.positionSeconds,
+                                          completed: server.completed, lastPlayed: date, needsSync: false)
+            } else {
+                guard local?.needsSync != true else { continue }
+                effective = nil
+            }
+            if effective != local {
+                progressCache?.progress[key] = effective
+                changed = true
+            }
+        }
+        if changed { saveCacheToDisk() }
     }
 
     /// Get all entries that need to be synced to the server
