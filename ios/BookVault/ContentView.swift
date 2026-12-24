@@ -21,6 +21,7 @@ struct ContentView: View {
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var deepLinkManager = DeepLinkManager.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var initialBookReader: UUID?
     @State private var selectedTab: Tab = .library
 
     private struct StartupSession: Equatable {
@@ -110,10 +111,15 @@ struct ContentView: View {
                 }
             }
             .task(id: StartupSession(reader: authManager.currentUser?.id, online: online)) {
-                if !UITestEnvironment.shouldSkipInitialBookLoad, audioPlayer.currentBook == nil {
-                    await loadMostRecentlyPlayedBook()
-                }
+                guard !UITestEnvironment.shouldSkipInitialBookLoad,
+                      let reader = authManager.currentUser?.id, initialBookReader != reader else { return }
+                if audioPlayer.currentBook == nil { await loadMostRecentlyPlayedBook() }
+                guard !Task.isCancelled, authManager.currentUser?.id == reader else { return }
+                // Retry an empty offline launch on reconnect. Once restored, the
+                // reader can stop the player without a network change reopening it.
+                if audioPlayer.currentBook != nil || online { initialBookReader = reader }
             }
+            .onDisappear { initialBookReader = nil }
             .animation(
                 reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8),
                 value: audioPlayer.currentBook != nil
