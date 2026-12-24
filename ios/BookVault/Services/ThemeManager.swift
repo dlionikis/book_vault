@@ -82,7 +82,7 @@ enum PaletteColor: ShapeStyle {
         let dark = environment.colorScheme == .dark
         let accent = environment.bookPalette.accent.resolve(in: environment)
         let neutral: Double
-        let accentWeight: Double
+        var accentWeight: Double
         switch self {
         case .canvas:
             neutral = dark ? 0 : 1
@@ -96,6 +96,11 @@ enum PaletteColor: ShapeStyle {
         case .secondaryText:
             neutral = dark ? 0.60 : 0.31
             accentWeight = 0.50
+        }
+
+        if environment.colorSchemeContrast == .increased {
+            // Move the background and text toward their neutral endpoints.
+            accentWeight *= 0.5
         }
 
         func mix(_ channel: Float) -> Double {

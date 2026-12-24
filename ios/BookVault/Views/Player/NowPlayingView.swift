@@ -48,16 +48,12 @@ struct NowPlayingView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // Background gradient
-                LinearGradient(
-                    colors: [
-                        palette.accent.opacity(0.22),
-                        palette.gradientEnd.opacity(0.18),
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+                Rectangle()
+                    .fill(PaletteColor.surface)
+                    .mask {
+                        LinearGradient(colors: [.black, .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+                    .ignoresSafeArea()
 
                 if typeSize.isAccessibilitySize || geometry.size.height < 500 {
                     ScrollView {
@@ -586,7 +582,7 @@ struct ProgressBarView: View {
             ZStack(alignment: .leading) {
                 // Background track
                 Capsule()
-                    .fill(Color.gray.opacity(0.3))
+                    .strokeBorder(PaletteColor.secondaryText, lineWidth: 1.5)
                     .frame(height: 6)
 
                 // Progress track
@@ -596,7 +592,8 @@ struct ProgressBarView: View {
 
                 // Thumb
                 Circle()
-                    .fill(Color.white)
+                    .fill(AppPalette.onAccent)
+                    .overlay { Circle().strokeBorder(palette.accent, lineWidth: 2) }
                     .frame(width: 20, height: 20)
                     .shadow(radius: 2)
                     .offset(x: max(0, min(geometry.size.width * progress - 10, geometry.size.width - 20)))

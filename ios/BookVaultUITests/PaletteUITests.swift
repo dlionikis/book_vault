@@ -26,6 +26,8 @@ final class PaletteUITests: XCTestCase {
         app.launch()
         let speed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Playback speed,")).firstMatch
         XCTAssertTrue(speed.waitForExistence(timeout: 15))
+        let timeline = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Chapter position'")).firstMatch
+        try verifyTimelineContrast(timeline)
         attach(app.screenshot(), "\(palette)-\(appearance)-player")
         speed.tap()
 
@@ -142,6 +144,29 @@ final class PaletteUITests: XCTestCase {
     private func selectPalette(_ name: String, in app: XCUIApplication) {
         app.buttons[A11yID.Settings.colorPalette].tap()
         app.buttons[name].tap()
+    }
+
+    /// Compare both parts of the actual track with the unobstructed background
+    /// just below them. The inactive track is outlined, so sample its upper edge.
+    private func verifyTimelineContrast(_ timeline: XCUIElement) throws {
+        let screenshot = timeline.screenshot().image
+        let image = try CIImage(cgImage: XCTUnwrap(screenshot.cgImage))
+        let context = CIContext()
+        func luminance(x: CGFloat, offset: CGFloat) -> Double {
+            let pixel = CGRect(x: floor(image.extent.width * x), y: floor(image.extent.midY + offset * screenshot.scale), width: 1, height: 1)
+            var rgb = [UInt8](repeating: 0, count: 4)
+            context.render(image, toBitmap: &rgb, rowBytes: 4, bounds: pixel, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+            let linear = rgb.prefix(3).map {
+                let value = Double($0) / 255
+                return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        for (x, offset) in [(0.05, 0.0), (0.75, 2.0)] {
+            let track = luminance(x: x, offset: offset)
+            let background = luminance(x: x, offset: -12)
+            XCTAssertGreaterThanOrEqual((max(track, background) + 0.05) / (min(track, background) + 0.05), 3)
+        }
     }
 
     /// Sample inside the filled button, away from the rounded edges and its centered text.
