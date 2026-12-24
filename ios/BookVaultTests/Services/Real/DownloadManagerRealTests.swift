@@ -170,6 +170,28 @@ final class DownloadManagerRealTests: XCTestCase {
         testDefaultsSuiteName = nil
     }
 
+    func testHTTPErrorBodyCannotReplaceAudioAndSuccessfulRetryCan() throws {
+        let files = FileManager.default
+        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: directory) }
+        let destination = directory.appendingPathComponent("book.m4b")
+        let previous = Data("existing fixture".utf8)
+        try previous.write(to: destination)
+        let temp = directory.appendingPathComponent("response")
+        try Data("AccessDenied".utf8).write(to: temp)
+        let url = try XCTUnwrap(URL(string: "https://example.org/book"))
+        let denied = HTTPURLResponse(url: url, statusCode: 403, httpVersion: nil, headerFields: nil)
+        XCTAssertThrowsError(try DownloadManager.storeDownloadedFile(at: temp, response: denied, destination: destination))
+        XCTAssertEqual(try Data(contentsOf: destination), previous)
+
+        let replacement = Data("new fixture".utf8)
+        try replacement.write(to: temp)
+        let ok = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+        try DownloadManager.storeDownloadedFile(at: temp, response: ok, destination: destination)
+        XCTAssertEqual(try Data(contentsOf: destination), replacement)
+    }
+
     // MARK: - Initial State Tests
 
     func testInitialState() {
