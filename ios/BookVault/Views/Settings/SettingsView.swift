@@ -302,7 +302,7 @@ struct SettingsView: View {
         .miniPlayerInset()
         .paletteScreen()
         .navigationTitle("Settings")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Log Out", isPresented: $showingLogoutConfirmation) {
             Button("Log Out", role: .destructive) {
                 Task {

@@ -133,6 +133,7 @@ struct DownloadsView: View {
             .miniPlayerInset()
             .paletteScreen()
             .navigationTitle("Downloads")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .restores: RestoreRequestsView()

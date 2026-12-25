@@ -17,6 +17,34 @@ enum CatalogMode: String {
 
 enum CatalogRoute: Hashable { case search }
 
+struct BooksSeriesHeader: View {
+    @Binding var mode: CatalogMode
+    var showsCatalogSearch = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if showsCatalogSearch {
+                NavigationLink(value: CatalogRoute.search) {
+                    Label("Search catalog", systemImage: "magnifyingglass")
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .background(PaletteColor.surface, in: RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+            }
+            Picker("Mode", selection: $mode) {
+                Text(CatalogMode.books.rawValue).tag(CatalogMode.books)
+                Text(CatalogMode.series.rawValue).tag(CatalogMode.series)
+            }
+            .pickerStyle(.segmented)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(PaletteColor.canvas)
+    }
+}
+
 // MARK: - CatalogView
 
 struct CatalogView: View {
@@ -139,24 +167,7 @@ struct CatalogView: View {
         .navigationTitle("Catalog")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            VStack(spacing: 10) {
-                NavigationLink(value: CatalogRoute.search) {
-                    Label("Search catalog", systemImage: "magnifyingglass")
-                        .foregroundStyle(PaletteColor.secondaryText)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .padding(.horizontal, 12)
-                        .background(PaletteColor.surface, in: RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.plain)
-                Picker("Mode", selection: $viewModel.mode) {
-                    Text(CatalogMode.books.rawValue).tag(CatalogMode.books)
-                    Text(CatalogMode.series.rawValue).tag(CatalogMode.series)
-                }
-                .pickerStyle(.segmented)
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            .background(PaletteColor.canvas)
+            BooksSeriesHeader(mode: $viewModel.mode, showsCatalogSearch: true)
         }
         .refreshable {
             DebugLogger.info("🔄 CatalogView .refreshable TRIGGERED - isLoading: \(isLoading)")

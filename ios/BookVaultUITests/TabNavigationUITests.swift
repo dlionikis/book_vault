@@ -125,6 +125,37 @@ final class OfflineLibraryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["The Last Cartographer"].waitForExistence(timeout: 5))
     }
 
+    func testRootTabHeadersMatchCatalog() {
+        launch(offline: false)
+        var barHeights: [CGFloat] = []
+        var pickerFrames: [CGRect] = []
+        for name in ["Catalog", "Library", "Downloads", "Settings"] {
+            app.tabBars.buttons[name].tap()
+            let bar = app.navigationBars[name]
+            XCTAssertTrue(bar.waitForExistence(timeout: 5))
+            barHeights.append(bar.frame.height)
+            let capture = XCTAttachment(screenshot: app.screenshot())
+            capture.name = name
+            capture.lifetime = .keepAlways
+            add(capture)
+            if name == "Catalog" || name == "Library" {
+                let picker = app.segmentedControls.firstMatch
+                pickerFrames.append(picker.frame)
+                if name == "Library" {
+                    picker.buttons["Series"].tap()
+                    XCTAssertTrue(picker.buttons["Series"].isSelected)
+                    picker.buttons["Books"].tap()
+                    XCTAssertTrue(picker.buttons["Books"].isSelected)
+                }
+            }
+        }
+        for height in barHeights.dropFirst() {
+            XCTAssertEqual(height, barHeights[0], accuracy: 1)
+        }
+        XCTAssertEqual(pickerFrames[0].minX, pickerFrames[1].minX, accuracy: 1)
+        XCTAssertEqual(pickerFrames[0].width, pickerFrames[1].width, accuracy: 1)
+    }
+
     func testSearchKeyboardKeepsMiniPlayerOutOfTheTypingArea() {
         launch(offline: false)
         let catalog = app.tabBars.buttons["Catalog"]

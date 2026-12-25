@@ -185,6 +185,10 @@ struct LibraryView: View {
             .miniPlayerInset()
             .paletteScreen()
             .navigationTitle("Library")
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                BooksSeriesHeader(mode: $viewModel.mode)
+            }
             .refreshable {
                 // Only allow refresh when online
                 if networkMonitor.isConnected {
@@ -192,15 +196,6 @@ struct LibraryView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker("Mode", selection: $viewModel.mode) {
-                        Text(CatalogMode.books.rawValue).tag(CatalogMode.books)
-                        Text(CatalogMode.series.rawValue).tag(CatalogMode.series)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 180)
-                }
-
                 // Show offline indicator in toolbar when offline
                 if !networkMonitor.isConnected {
                     ToolbarItem(placement: .navigationBarTrailing) {
