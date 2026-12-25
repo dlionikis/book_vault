@@ -72,10 +72,10 @@ Ten completed/superseded documents have been moved into the archive. Historical 
 
 **Already implemented, remove from active feature backlog:** volume-slider removal; whole-book remaining time; duration/end-of-chapter sleep timer with fade behavior; Face ID/Touch ID login; Swift 6/strict concurrency; NavigationStack migration; the four recent iOS task implementations. Feature implementation is confirmed in source; associated legacy diagnostics/rollout/device follow-ups are closed per maintainer direction below.
 
-### December 24 phone reports · queued for later
+### December 24 phone reports
 
 - **B-15 · Chapter numbering.** A reader reports that the book treats the intro as chapter 0 while BookVault shows chapter 1, shifting later labels by one. The [ffprobe extractor](../../lib/audio-metadata.ts) assigns a one-based ordinal independently of its selected title. The [importer](../../scripts/import-libation.ts) can also use CUE or metadata chapters. Identify which source supplied an affected import and compare the first few source titles and boundaries with the stored numbers and titles, the API response, and the player. Include already-imported titles and preserve playback offsets and saved positions.
-- **B-16 · Home Screen badge.** The reader sees a badge persist after opening BookVault and has seen it clear intermittently. The [restore-complete push](../../lib/notification-service.ts) sets the badge to 1. The [app delegate](../../ios/BookVault/AppDelegate.swift) permits foreground badge presentation. No explicit badge reset surfaced in the iOS source search. Trace notification taps and ordinary opens separately on a phone, including an offline open, and record which transition clears it.
+- **B-16 · Home Screen badge.** Fixed in the iOS app. A background restore notification sets the badge to 1. Activating BookVault clears it locally. Foreground restores can still show a banner and play a sound. On the iPhone 17e simulator, the badge cleared on an offline cold launch and on resume after a background notification. It stayed at zero when a notification arrived in the foreground. [Phone acceptance](ios-phone-acceptance.md)
 
 ## Closed follow-ups — December 23, 2026
 
