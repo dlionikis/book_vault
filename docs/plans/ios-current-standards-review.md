@@ -216,7 +216,7 @@ The local Xcode 27.3 installation includes iOS 26.2, 26.4.1, 26.5 and 27.0 simul
 - The 100-book cold progress lookup went from 101 requests to one with the new server response. The app retains older-server support. Playback and offline fixes cover stale callbacks, paused handoff, failed transfers and timestamped progress replay. [Performance and lifecycle evidence](ios-performance-lifecycle-results.md)
 - Failed restores remain visible for retry. A failed-only list stops polling. Pull-to-refresh, timer and initial loads share a guard against overlapping requests. [Restore list tests](../../ios/BookVaultTests/Services/RestoreRequestsViewModelTests.swift)
 
-The CI matrix described above is a local workflow change. Publishing it requires a GitHub identity with workflow write access. The phone build and app changes can be tested independently.
+The CI matrix was published in [PR #173](https://github.com/dlionikis/book_vault/pull/173). The signed phone build can be tested independently.
 
 ### Integrated validation
 
