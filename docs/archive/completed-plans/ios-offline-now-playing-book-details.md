@@ -1,6 +1,6 @@
 # fix(ios): Open Library book details offline from Now Playing
 
-> **Archived December 23, 2026:** Completed implementation or dated validation record. See the [documentation audit](../../plans/documentation-audit-2026-12.md) for current dispositions.
+> **Archived December 23, 2026:** Completed implementation or dated validation record. See the [documentation audit](2026-12-review/documentation-audit-2026-12.md) for current dispositions.
 
 Status: Implemented and validated on the iOS simulator.
 

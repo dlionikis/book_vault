@@ -9,4 +9,4 @@ Archived December 23, 2026. These documents describe their original investigatio
 - [Slow-download diagnostics](download-diagnostics.md) — closed per maintainer direction.
 - [OpenAPI manual edge cases](phase-4-manual-edge-cases.md)
 
-Current references: [iOS review plan](../../plans/ios-current-standards-review.md), [reconciled backlog and closures](../../plans/documentation-audit-2026-12.md), and [archive conventions](../README.md).
+Review records: [December iOS review](../completed-plans/2026-12-review/ios-current-standards-review.md), [reconciled backlog and closures](../completed-plans/2026-12-review/documentation-audit-2026-12.md), and [archive conventions](../README.md).

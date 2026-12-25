@@ -1,6 +1,6 @@
 # iOS Audio Playback Architecture Analysis
 
-> **Archived December 23, 2026:** Historical analysis, superseded by the [current iOS review](../../plans/ios-current-standards-review.md) and [reconciled documentation backlog](../../plans/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
+> **Archived December 23, 2026:** Historical analysis, superseded by the [December iOS review](../completed-plans/2026-12-review/ios-current-standards-review.md) and [December documentation audit](../completed-plans/2026-12-review/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
 
 **Date**: January 3, 2026
 **Status**: Production-ready (no issues found)

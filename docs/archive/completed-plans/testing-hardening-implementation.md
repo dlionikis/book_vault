@@ -1,6 +1,6 @@
 # Testing Hardening — Implementation Plan
 
-> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [current backlog and closures](../../plans/documentation-audit-2026-12.md).
+> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [December audit dispositions](2026-12-review/documentation-audit-2026-12.md).
 
 > **Date**: July 13, 2026
 > **Status**: Complete / archived. Phases 0, 2, 4, 6 implemented; Phase 3 intentionally reverted; Phase 1 folded into ongoing test coverage. The Phase-5 authenticated-playback device follow-up was closed per maintainer direction on December 23, 2026.

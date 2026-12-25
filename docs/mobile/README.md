@@ -1,6 +1,6 @@
 # iOS Mobile Documentation
 
-> **Current development**: Start with [environment setup](ios-development-setup.md), the [architecture reference](architecture.md), and the [current iOS review](../plans/ios-current-standards-review.md). The [original implementation plan](../archive/ios-phases/mobile-ios-plan.md) is historical.
+> **Current development**: Start with [environment setup](ios-development-setup.md), the [architecture reference](architecture.md), and the [phone acceptance checklist](ios-phone-acceptance.md). The [original implementation plan](../archive/ios-phases/mobile-ios-plan.md) is historical.
 
 ---
 

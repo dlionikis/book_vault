@@ -1,7 +1,7 @@
 # iOS code and design review plan
 
 **Prepared:** December 23, 2026 · **Baseline:** `4003284`
-**Status:** December 24 implementation and simulator results are recorded below. Physical acceptance uses the [phone checklist](ios-phone-acceptance.md).
+**Completed December 24, 2026.** The maintainer accepted the four-tab layout and confirmed the chapter-title and badge fixes on the signed iPhone build at `92a147f`. The initial inventory and intermediate test counts below describe earlier revisions. [Phone checklist](../../../mobile/ios-phone-acceptance.md) · [Current follow-ups](../../../STATUS.md#remaining-follow-ups)
 
 ## Goal and boundaries
 
@@ -15,7 +15,7 @@ The December 23 inventory used static inspection after CoreSimulator discovery f
 
 ## Starting position
 
-The previous [view review](../archive/analyses/ios-view-architecture-review.md) is historical. Its Swift 5, NavigationView, and iPad findings no longer describe the source. The [completed modernization sequence](../archive/completed-plans/ios-modernization-sequencing.md) records that work.
+The previous [view review](../../analyses/ios-view-architecture-review.md) is historical. Its Swift 5, NavigationView, and iPad findings no longer describe the source. The [completed modernization sequence](../ios-modernization-sequencing.md) records that work.
 
 Current source inventory, excluding generated Swift:
 
@@ -54,7 +54,7 @@ The rationale for IOS-01/02 is Apple's [tab-bar guidance](https://developer.appl
 - Record commit, toolchain, SDK, runtime, device dimensions, build configuration, and fixture/backend setup with every artifact.
 - Inspect XcodeGen settings against the generated project; build Debug, Release, unit, and UI targets. Review warnings, deprecations, entitlements, privacy manifest, app icon assets, and availability guards.
 - Run `npm run validate:ios`; record failing checks separately from findings introduced by review work. Use existing offline/player harnesses before requiring seeded backend flows.
-- Read the [development invariants](../development-process.md): generated models remain generator-owned; authenticated API work continues through `APIClientProtocol`; no source audiobook modification or data reset.
+- Read the [development invariants](../../../development-process.md): generated models remain generator-owned; authenticated API work continues through `APIClientProtocol`; no source audiobook modification or data reset.
 
 **Deliverable:** baseline report with passing/failing/not-run checks and an exact reproduction route for each failure.
 
@@ -66,7 +66,7 @@ For each screen record hierarchy, primary action, typography, spacing, symbols, 
 
 Prototype a compact navigation proposal before choosing APIs: for example Library, Discover (Catalog/Browse), Downloads, and Search, with Settings and restore status reachable within those destinations. This is a comparison candidate, not an approved redesign. Check access frequency and preserve discoverability. Evaluate typed routes only where they simplify deep links, duplicate-sheet prevention, restoration, or testing.
 
-**Deliverable:** annotated current screenshots and a proposed screen/navigation map, with alternatives and compatibility implications. Review the existing [UI findings](../UI/FINDINGS.md) and screen map against rendered screens.
+**Deliverable:** annotated current screenshots and a proposed screen/navigation map, with alternatives and compatibility implications. Review the existing [UI findings](../../../UI/FINDINGS.md) and screen map against rendered screens.
 
 ### 3. Review accessibility and adaptive layout
 
@@ -128,23 +128,23 @@ The baseline `npm run validate:ios` passed with 838 unit tests, including eight 
 
 ### IOS-03 · Now Playing seeking
 
-**High impact, reproduced and fixed locally.** The chapter timeline could be dragged but the accessibility tree exposed no named adjustable position. The focused chapter test failed at its first element lookup on the original build. The [player](../../ios/BookVault/Views/Player/NowPlayingView.swift) now exposes chapter or book position, elapsed and total time in spoken units, and 30-second accessibility adjustments. The 44-point hit region retains tap and drag seeking. Chapter seeks use the chapter start offset.
+**High impact, reproduced and fixed locally.** The chapter timeline could be dragged but the accessibility tree exposed no named adjustable position. The focused chapter test failed at its first element lookup on the original build. The [player](../../../../ios/BookVault/Views/Player/NowPlayingView.swift) now exposes chapter or book position, elapsed and total time in spoken units, and 30-second accessibility adjustments. The 44-point hit region retains tap and drag seeking. Chapter seeks use the chapter start offset.
 
-The [UI checks](../../ios/BookVaultUITests/NowPlayingLayoutUITests.swift) found both labels and values, tapped near the upper edge of chapter two's timeline, dragged halfway through a chapterless book, and verified the resulting playhead and player layout. The harness reflects the AVPlayer completion in memory. [Unit checks](../../ios/BookVaultTests/Views/NowPlayingViewTests.swift) exercise adjustment directions, boundaries, and unknown duration. A physical-device VoiceOver and Voice Control walkthrough with real playback remains open.
+The [UI checks](../../../../ios/BookVaultUITests/NowPlayingLayoutUITests.swift) found both labels and values, tapped near the upper edge of chapter two's timeline, dragged halfway through a chapterless book, and verified the resulting playhead and player layout. The harness reflects the AVPlayer completion in memory. [Unit checks](../../../../ios/BookVaultTests/Views/NowPlayingViewTests.swift) exercise adjustment directions, boundaries, and unknown duration. A physical-device VoiceOver and Voice Control walkthrough with real playback remains open.
 
 ### BookVault app icon
 
-The [hardcover artwork](../design/app-icon/bookvault-concept.svg) borrows Session Scribe's layered ivory and colored surfaces. The [generator](../../ios/scripts/generate-app-icons.swift) renders eight opaque 1024-pixel icons and matching Settings thumbnails. The built app registers the primary icon and all seven existing alternate names. The [Settings UI check](../../ios/BookVaultUITests/PaletteUITests.swift) found eight hittable choices and identified the saved Purple selection. Its result bundle includes the rendered picker.
+The [hardcover artwork](../../../design/app-icon/bookvault-concept.svg) borrows Session Scribe's layered ivory and colored surfaces. The [generator](../../../../ios/scripts/generate-app-icons.swift) renders eight opaque 1024-pixel icons and matching Settings thumbnails. The built app registers the primary icon and all seven existing alternate names. The [Settings UI check](../../../../ios/BookVaultUITests/PaletteUITests.swift) found eight hittable choices and identified the saved Purple selection. Its result bundle includes the rendered picker.
 
 ### IOS-05 · Stale search results
 
-**Medium severity, high confidence, reproduced in both paths.** With the Search field reading `newer` and its matching result visible, a late response to `older` replaced the result. Releasing page two of `paged` similarly restored the first query's combined pages. A reader can open a book that belongs to the previous query. Both cases exercised the real [search view](../../ios/BookVault/Views/Search/SearchView.swift) and networking on loopback.
+**Medium severity, high confidence, reproduced in both paths.** With the Search field reading `newer` and its matching result visible, a late response to `older` replaced the result. Releasing page two of `paged` similarly restored the first query's combined pages. A reader can open a book that belongs to the previous query. Both cases exercised the real [search view](../../../../ios/BookVault/Views/Search/SearchView.swift) and networking on loopback.
 
-To replay, start the [fixture](../../ios/scripts/fixtures/search-race.py) with Python 3. Build Debug with `API_BASE_URL=http://127.0.0.1:48716`, launch on a simulator with `--uitesting --harness-library`, and open Catalog → Search catalog. Submit `older` and wait for the fixture to print that page one is held. Clear the field, submit `newer`, and wait for “Newer result 1”. Run `curl -X POST http://127.0.0.1:48716/release/older`. Repeat with `paged`, wait for page two to be held, and release `/release/paged`. Restart the fixture and relaunch the app to reset the gates and search cache.
+To replay, start the [fixture](../../../../ios/scripts/fixtures/search-race.py) with Python 3. Build Debug with `API_BASE_URL=http://127.0.0.1:48716`, launch on a simulator with `--uitesting --harness-library`, and open Catalog → Search catalog. Submit `older` and wait for the fixture to print that page one is held. Clear the field, submit `newer`, and wait for “Newer result 1”. Run `curl -X POST http://127.0.0.1:48716/release/older`. Repeat with `paged`, wait for page two to be held, and release `/release/paged`. Restart the fixture and relaunch the app to reset the gates and search cache.
 
-**Implemented locally.** The [search session](../../ios/BookVault/Views/Search/SearchSession.swift) gives each submission and page request a unique identity. Editing or clearing the field invalidates its pending work immediately. Suggestions wait for 300 ms of inactivity and a two-character trimmed query. A failed page keeps the existing books visible and offers a retry for the same page. The [state tests](../../ios/BookVaultTests/Views/SearchSessionTests.swift) deliver obsolete successes and errors directly, including a repeated submission with identical text.
+**Implemented locally.** The [search session](../../../../ios/BookVault/Views/Search/SearchSession.swift) gives each submission and page request a unique identity. Editing or clearing the field invalidates its pending work immediately. Suggestions wait for 300 ms of inactivity and a two-character trimmed query. A failed page keeps the existing books visible and offers a retry for the same page. The [state tests](../../../../ios/BookVaultTests/Views/SearchSessionTests.swift) deliver obsolete successes and errors directly, including a repeated submission with identical text.
 
-The [simulator regression tests](../../ios/BookVaultUITests/SearchResponseOrderUITests.swift) cover the two response-order cases, clearing a pending search, a page-two failure followed by a successful retry, and autocomplete handing off to submitted results. All five cases passed on the iPhone 17e simulator across runs. The test runner was terminated during one clear-field case, which passed on its isolated rerun. The full validation gate passed with 844 iOS unit tests and eight skips. Start a fresh fixture for each suite run. Replace the simulator ID below with an available iPhone.
+The [simulator regression tests](../../../../ios/BookVaultUITests/SearchResponseOrderUITests.swift) cover the two response-order cases, clearing a pending search, a page-two failure followed by a successful retry, and autocomplete handing off to submitted results. All five cases passed on the iPhone 17e simulator across runs. The test runner was terminated during one clear-field case, which passed on its isolated rerun. The full validation gate passed with 844 iOS unit tests and eight skips. Start a fresh fixture for each suite run. Replace the simulator ID below with an available iPhone.
 
 ```bash
 # Terminal 1, from the repository root
@@ -160,10 +160,10 @@ TEST_RUNNER_BOOKVAULT_SEARCH_FIXTURE=1 xcodebuild test \
 
 ### IOS-07 · Release transport security
 
-**Release configuration gap confirmed and corrected locally.** The first signed December 24 search build had a Boolean `NSAllowsArbitraryLoads` set to true despite having an HTTPS API base URL. The updated [XcodeGen specification](../../ios/project.yml) uses the system ATS defaults for Release and builds a Debug plist with `NSAllowsLocalNetworking` for local HTTP development. Both configurations inherit the same phone and CarPlay scene definitions.
+**Release configuration gap confirmed and corrected locally.** The first signed December 24 search build had a Boolean `NSAllowsArbitraryLoads` set to true despite having an HTTPS API base URL. The updated [XcodeGen specification](../../../../ios/project.yml) uses the system ATS defaults for Release and builds a Debug plist with `NSAllowsLocalNetworking` for local HTTP development. Both configurations inherit the same phone and CarPlay scene definitions.
 
 - **Signed artifacts.** The updated production archive and exported ad hoc IPA both contained `APIBaseURL=https://bookvault.lionikis.com` and no `NSAppTransportSecurity` dictionary. The extracted app passed strict code-signature verification. To repeat, run `npm run ios:adhoc` and inspect `Info.plist` in both `Products/Applications/BookVault.app` in the archive and `Payload/BookVault.app` in the IPA.
-- **Production hosts.** Both ECS services referenced task definition `book-vault:9` in `us-east-1`. The [stream route](../../app/api/books/%5Bid%5D/stream/route.ts), [download route](../../app/api/downloads/%5BbookId%5D/route.ts), and [cover helper](../../lib/media.ts) use S3 presigning in production. The API health endpoint returned HTTP 200 over HTTPS. Signed HEAD requests for an audio object and a cover on `book-vault-media.s3.us-east-1.amazonaws.com` also returned 200.
+- **Production hosts.** Both ECS services referenced task definition `book-vault:9` in `us-east-1`. The [stream route](../../../../app/api/books/%5Bid%5D/stream/route.ts), [download route](../../../../app/api/downloads/%5BbookId%5D/route.ts), and [cover helper](../../../../lib/media.ts) use S3 presigning in production. The API health endpoint returned HTTP 200 over HTTPS. Signed HEAD requests for an audio object and a cover on `book-vault-media.s3.us-east-1.amazonaws.com` also returned 200.
 - **Debug compatibility.** The built Debug app contained only the local-networking ATS exception. On the iPhone 17e simulator, the search UI test received suggestions and full results over HTTP from the loopback fixture.
 - **Phone acceptance.** The maintainer reported the updated ad hoc build verified after the search, cover, streaming, seek, download, and offline-playback checklist on December 24. This is maintainer-reported acceptance of IOS-07. The separate assistive-technology walkthrough under IOS-03 remains open.
 
@@ -171,11 +171,11 @@ TEST_RUNNER_BOOKVAULT_SEARCH_FIXTURE=1 xcodebuild test \
 
 **Reproduced on iPhone 17e, iOS 27.0 (24A434), portrait.** The December 24 Debug library fixture used a cached book and mini-player. Online and offline describe the fixture’s connectivity state. Browse shows its network error because the fixture had no catalog backend.
 
-![Current online Browse tab bar, the system More list, and offline Downloads](../design/ios-navigation/current-navigation.png)
+![Current online Browse tab bar, the system More list, and offline Downloads](../../../design/ios-navigation/current-navigation.png)
 
 The simulator showed Catalog, Browse, Search, Library, and More online. More contained Downloads, Restores, and Settings. Opening More made the mini-player unavailable on that list. After opening Restores and disconnecting, the visible tabs became Offline, Library, Downloads, and Settings. Downloads opened the local list and the mini-player was visible. Reconnecting restored More. This confirms a discoverability and player-access problem on the online overflow screen. The capture did not exercise physical audio interruptions.
 
-**Four-tab navigation.** The [interactive route prototype](../design/ios-navigation/proposal.html) lets a reviewer switch connectivity, follow secondary routes, and return to a tab. It models navigation only. The maintainer selected My Library as the default launch screen. The app now opens the existing Library tab on an ordinary authenticated cold launch, both online and offline. The session branch implements the four-tab layout for phone testing.
+**Four-tab navigation.** The [interactive route prototype](../../../design/ios-navigation/proposal.html) lets a reviewer switch connectivity, follow secondary routes, and return to a tab. It models navigation only. The maintainer selected My Library as the default launch screen. The app now opens the existing Library tab on an ordinary authenticated cold launch, both online and offline. The session branch implements the four-tab layout for phone testing.
 
 | Tab       | Online                                                | Offline                                                           |
 | --------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
@@ -205,21 +205,21 @@ The app now reports HTTP status and endpoint paths without dumping login/refresh
 
 ### IOS-08 · Test matrix
 
-The iOS workflow pins runner, toolchain, phone and runtime. It exercises sign-in, accessible chapter seeking and offline navigation at larger text sizes on an iPhone SE (3rd generation) with iOS 18.5 and an iPhone 17 with iOS 26.5. Strict lint, unit tests and a 22% app-target line coverage floor run on the newer lane. The baseline app coverage was 23.77%. The API workflow checks generated Swift drift. [Hosted runner inventory](https://github.com/actions/runner-images/tree/main/images/macos) · [iOS workflow](../../.github/workflows/ios-tests.yml)
+The iOS workflow pins runner, toolchain, phone and runtime. It exercises sign-in, accessible chapter seeking and offline navigation at larger text sizes on an iPhone SE (3rd generation) with iOS 18.5 and an iPhone 17 with iOS 26.5. Strict lint, unit tests and a 22% app-target line coverage floor run on the newer lane. The baseline app coverage was 23.77%. The API workflow checks generated Swift drift. [Hosted runner inventory](https://github.com/actions/runner-images/tree/main/images/macos) · [iOS workflow](../../../../.github/workflows/ios-tests.yml)
 
-The local Xcode 27.3 installation includes iOS 26.2, 26.4.1, 26.5 and 27.0 simulators. iOS 17 remains the deployment minimum. Its device runtime and physical audio, biometric and accessibility behavior require separate acceptance. [Phone checklist](ios-phone-acceptance.md)
+The local Xcode 27.3 installation includes iOS 26.2, 26.4.1, 26.5 and 27.0 simulators. iOS 17 remains the deployment minimum. Its device runtime and physical audio, biometric and accessibility behavior require separate acceptance. [Phone checklist](../../../mobile/ios-phone-acceptance.md)
 
 ### Player, accessibility and lifecycle results
 
 - IOS-02 and B-12 use the native tab accessory on iOS 27 and later, with the existing inset on earlier versions. Readers can hide it without stopping audio and restore it in Settings. [Interaction measurements and compatibility checks](ios-mini-player-review-results.md)
 - IOS-03, IOS-04, IOS-06 and IOS-09 cover reachable controls at the largest text size, landscape, seek direction in RTL, palette contrast and localized book counts and time formatting. The player chapter label measured at least 5.59:1 across the 16 tested combinations. [Accessibility measurements](ios-accessibility-review-results.md)
 - The 100-book cold progress lookup went from 101 requests to one with the new server response. The app retains older-server support. Playback and offline fixes cover stale callbacks, paused handoff, failed transfers and timestamped progress replay. [Performance and lifecycle evidence](ios-performance-lifecycle-results.md)
-- Failed restores remain visible for retry. A failed-only list stops polling. Pull-to-refresh, timer and initial loads share a guard against overlapping requests. [Restore list tests](../../ios/BookVaultTests/Services/RestoreRequestsViewModelTests.swift)
+- Failed restores remain visible for retry. A failed-only list stops polling. Pull-to-refresh, timer and initial loads share a guard against overlapping requests. [Restore list tests](../../../../ios/BookVaultTests/Services/RestoreRequestsViewModelTests.swift)
 
 The CI matrix was published in [PR #173](https://github.com/dlionikis/book_vault/pull/173). The signed phone build can be tested independently.
 
 ### Integrated validation
 
-The December 24 combined gate passed formatting, lint, type checking, both generated-model drift checks, 597 default Jest tests, 48 database integration tests, 295 API suite tests in contract mode, the Chromium smoke journey, and the iOS build and unit suite. XCTest executed 856 cases with eight skips and zero failures. BookVault.app covered 6,445 of 26,352 executable lines (24.46%). An additional WebKit smoke run passed.
+The final `npm run validate:full` on the chapter-title change passed formatting, lint, type checking, generated-model checks, 600 default Jest cases, 48 database integration cases, 295 contract-mode cases, Chromium smoke and 857 iOS unit cases with eight skips and zero failures. All 11 Now Playing layout UI tests passed separately. Earlier integrated runs measured 24.46% BookVault.app unit line coverage and passed WebKit smoke.
 
 Five focused UI cases passed together on iPhone 18 Pro Max, iOS 27.0: chapter seeking, the largest-text speed sheet, cached playback after offline launch, hiding/restoring the mini-player, and keeping the search query across connectivity changes. A separate XCTest accessibility audit passed element detection, trait and description checks on the rendered full player. The iOS 26.5 simulator built the app but stalled launching the test runner on this Mac on two attempts. The iOS 26.2 comparison reproduced a native title gesture failure. The production inset passed the hide/restore and cached-detail journeys on that runtime. A physical iOS 17 result is still needed.

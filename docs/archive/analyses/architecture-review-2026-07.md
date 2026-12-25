@@ -1,6 +1,6 @@
 # Architecture & Test Review — July 2026
 
-> **Archived December 23, 2026:** Historical analysis, superseded by the [current iOS review](../../plans/ios-current-standards-review.md) and [reconciled documentation backlog](../../plans/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
+> **Archived December 23, 2026:** Historical analysis, superseded by the [December iOS review](../completed-plans/2026-12-review/ios-current-standards-review.md) and [December documentation audit](../completed-plans/2026-12-review/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
 
 > **Original**: July 12, 2026 — full application review conducted before the S3 archive/restore feature.
 > **Refreshed**: July 19, 2026 — every finding below was **independently re-verified against current code** (three parallel verification passes with file:line evidence). Status tags reflect the July 19 state.

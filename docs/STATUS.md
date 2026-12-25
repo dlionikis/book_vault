@@ -1,6 +1,6 @@
 # Project Status & Roadmap
 
-**Last Updated**: December 23, 2026 _(documentation/source reconciliation; Recent Merges remains a July 2026 historical snapshot)_
+Updated December 24, 2026.
 
 ---
 
@@ -8,20 +8,21 @@
 
 **Production**: https://bookvault.lionikis.com
 
-| Platform    | Status                                                        |
-| ----------- | ------------------------------------------------------------- |
-| Web App     | ✅ Complete - Browse, search, playback, progress, dark mode   |
-| iOS App     | ✅ Complete - All 8 phases + background downloads             |
-| Backend API | ✅ Complete - OpenAPI spec, contract tests, dual auth         |
-| AWS         | ✅ Live - ECS Fargate, RDS PostgreSQL, S3 (514 GB, 691 books) |
+The December iOS review and documentation audit are complete on the PR branch. The maintainer tested the signed ad-hoc build at `92a147f` on an iPhone and confirmed both the chapter titles and Home Screen badge clearing. [PR #173](https://github.com/dlionikis/book_vault/pull/173)
 
-**Current review and remaining work**: See the [documentation audit](plans/documentation-audit-2026-12.md) for the active backlog and completed archive cleanup. Next work is the [iOS code/design review](plans/ios-current-standards-review.md), deleted-user bearer access semantics, shared-state expectations, remaining web UI findings, dependency deferrals, conditional S3 legacy-client cleanup, mini-player dismissal, and maintained architecture documentation. Diagnostics, CarPlay verification, sleep-timer/authenticated-playback device checks, and Recently Added rollout follow-ups are closed per maintainer direction on December 23, 2026.
+| Area                       | Completed in this review                                                                                                                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone navigation          | Signed-in launch opens My Library. Catalog, Library, Downloads and Settings use compact titles. Catalog and Library share a full-width Books/Series control. Catalog contains search and discovery.                                                      |
+| Playback and offline       | The mini-player stays reachable across navigation and can be hidden or restored in Settings. The full player supports large text, landscape and adjustable seeking. Offline playback, download handoff and progress replay received regression coverage. |
+| Chapters and notifications | Existing books show their source chapter titles. Future imports keep the title separate from track order and use “Track N” for unnamed tracks. Opening BookVault clears the restore badge, including offline.                                            |
+| Web and backend            | Catalog sorting applies across pages. Authenticated artwork, contrast and keyboard focus were corrected. Protected bearer routes check for a current account. Series additions handle concurrent requests.                                               |
+| Validation                 | The final local gate passed 600 default Jest cases, 48 database integration cases, 295 contract-mode cases, Chromium smoke and the iOS unit suite (857 cases, eight skips). All 11 focused Now Playing UI cases passed separately.                       |
 
-**Verification boundary**: This refresh reviewed repository source and existing validation records; it did not verify live AWS inventory, current production deployment, installed iOS builds, or physical-device acceptance. The platform table above summarizes project capabilities, not a new production health check.
+The Release app used the existing production service during phone testing. The single-request last-played lookup requires the server change in the PR. [Review results](archive/completed-plans/2026-12-review/ios-current-standards-review.md) · [Audit dispositions](archive/completed-plans/2026-12-review/documentation-audit-2026-12.md)
 
 ---
 
-## Recent Merges
+## July 2026 merge history
 
 | PR       | Description                                                                   | Date   |
 | -------- | ----------------------------------------------------------------------------- | ------ |
@@ -45,12 +46,11 @@
 
 ## Roadmap
 
-### Next Up
+### Remaining follow-ups
 
-- [ ] Execute the [current iOS code/design review](plans/ios-current-standards-review.md).
-- [ ] Address remaining backend/web/dependency decisions in the [reconciled backlog](plans/documentation-audit-2026-12.md#work-that-must-remain-visible).
-- [ ] Define and implement mini-player dismissal behavior.
-- [ ] Refresh maintained mobile architecture and source examples.
+- Record device-specific coverage for iOS 17, spoken VoiceOver and Voice Control, physical audio routes and background transfer relaunch. Release launch-time and energy measurements also need hardware. The checklist is reusable for future builds. [Phone acceptance checklist](mobile/ios-phone-acceptance.md)
+- Desktop Safari rendering and screen-reader announcements remain open web checks. [Web UI findings](UI/FINDINGS.md)
+- Revisit deferred dependency upgrades when their compatibility conditions change. Keep the legacy `audioUrl` response until installed-client evidence supports its removal. [Dependency watch list](plans/dependency-deferrals.md) · [Backend decisions](archive/completed-plans/2026-12-review/backend-audit-results.md)
 
 ### Completed features and closed follow-ups
 

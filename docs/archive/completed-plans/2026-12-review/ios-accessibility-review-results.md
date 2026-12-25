@@ -39,7 +39,7 @@ The playback-speed sheet's Apply text measured 7.52:1 in Forest Light and 11.30:
 
 ## IOS-09 · Localization and speech
 
-- The browse row previously announced “1 books” while displaying “1 book”. Settings also displayed “1 books”. Browse rows, book-count headers, series cards and Settings now use the English one/other rule in [BookCounts.xcstrings](../../ios/BookVault/BookCounts.xcstrings). Tests exercise zero, one and two.
+- The browse row previously announced “1 books” while displaying “1 book”. Settings also displayed “1 books”. Browse rows, book-count headers, series cards and Settings now use the English one/other rule in [BookCounts.xcstrings](../../../../ios/BookVault/BookCounts.xcstrings). Tests exercise zero, one and two.
 - Book details previously displayed “1 minutes”. The detail view, timer presets and spoken durations now use Foundation unit formatting. The sleep timer formats the actual deadline directly instead of assembling speech from the digits of its displayed clock. Countdown tests cover one second, one minute plus one second, and one hour plus one second.
 - Remaining-book minutes keep the existing round-up behavior, including 59:59 becoming one hour. Speed values retain both fractional digits when needed. Foundation supplies unit names and number formatting. The RTL check used English with forced RTL layout, so it measures geometry and gestures. Native Arabic/Hebrew translation and speech review remain open.
 - The app still has English-only copy outside the reviewed paths, including manually composed messages in downloads and some CarPlay views. The book-count catalog covers its named table only. A full translation inventory and translated layouts require a target language.

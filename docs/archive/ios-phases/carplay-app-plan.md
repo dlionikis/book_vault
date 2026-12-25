@@ -1,6 +1,6 @@
 # CarPlay App — Requirements
 
-> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [current backlog and closures](../../plans/documentation-audit-2026-12.md).
+> **Closure recorded December 23, 2026:** Completed for project tracking per maintainer direction. No new device or production validation was run during documentation cleanup. Earlier pending statements and acceptance checklists below are historical snapshots. See the [December audit dispositions](../completed-plans/2026-12-review/documentation-audit-2026-12.md).
 
 > **Created**: July 25, 2026
 > **Status**: Complete / archived. CarPlay verification follow-up closed per maintainer direction.

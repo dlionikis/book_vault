@@ -1,5 +1,7 @@
 # BookVault phone acceptance
 
+On December 24, 2026, the maintainer confirmed that source chapter titles and Home Screen badge clearing both worked on the signed iPhone build at `92a147f`. The steps below can be repeated on later releases. [Remaining device coverage](../STATUS.md#remaining-follow-ups)
+
 Install the latest **BookVault.ipa** from `ios/build/adhoc/` on the registered iPhone. Connect and unlock the phone, open Xcode → Window → Devices and Simulators, select the device and use **+** under Installed Apps to choose the IPA. Install over the previous BookVault build to exercise an upgrade with existing settings and downloads. The Release app connects to the deployed BookVault service.
 
 Start with a book that has chapters, a downloaded book with artwork, and a short search term that returns several matches. Keep the phone's initial accessibility settings handy so you can restore them afterward.
@@ -25,4 +27,4 @@ Record the phone model, iOS version, book, connectivity and exact action for any
 
 The ad-hoc app uses the production URL. A change that requires this branch's web server or database query can be exercised against a local development server before deployment. Use a development account and catalog with multiple pages. Verify that switching sort keys orders the full catalog across page boundaries and that dark-mode controls remain legible. Use the branch's integration tests for account deletion and access policy.
 
-The faster last-played lookup needs the server update in this branch. The new app uses the existing per-book fallback with the deployed server. For the optimized path, use the local server and compare request counts on a large library. Queued offline progress now carries its original timestamp so a newer server position can win a conflict. [Measurements and lifecycle cases](ios-performance-lifecycle-results.md)
+The faster last-played lookup needs the server update in this branch. The new app uses the existing per-book fallback with the deployed server. For the optimized path, use the local server and compare request counts on a large library. Queued offline progress now carries its original timestamp so a newer server position can win a conflict. [Measurements and lifecycle cases](../archive/completed-plans/2026-12-review/ios-performance-lifecycle-results.md)

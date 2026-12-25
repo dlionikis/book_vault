@@ -1,6 +1,6 @@
 # Archived Implementation Plans
 
-Historical planning documents from Book Vault development (December 2025 – August 2026).
+Historical planning documents from Book Vault development (December 2025 – December 2026).
 
 **Status**: Completed (or superseded) plans, preserved for historical reference only.
 
@@ -49,6 +49,13 @@ For current development, use active docs in `docs/`.
 - `testing-hardening-implementation.md` — test-coverage hardening; Phase-5 device follow-up closed per maintainer direction, December 23, 2026.
 - `testing-coverage-review.md` — point-in-time coverage review (superseded by the hardening plan)
 - `app-store-submission-review-guide.md` — one-off App Store pre-submission checklist
+
+## December 2026 review and validation
+
+- [iOS standards review and integration results](2026-12-review/ios-current-standards-review.md)
+- [Documentation audit and final dispositions](2026-12-review/documentation-audit-2026-12.md)
+- [Mini-player behavior](2026-12-review/ios-mini-player-review-results.md) · [Accessibility measurements](2026-12-review/ios-accessibility-review-results.md) · [Startup and playback lifecycle](2026-12-review/ios-performance-lifecycle-results.md)
+- [Backend audit results](2026-12-review/backend-audit-results.md)
 
 ## December 2026 iOS tasks
 

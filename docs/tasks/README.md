@@ -9,4 +9,4 @@ No active task specifications remain in this directory. All four changes are com
 
 The maintainer closed the Recently Added rollout follow-up on December 23, 2026. Backend-first compatibility requirements remain documented as implementation history.
 
-Current work: [iOS standards review](../plans/ios-current-standards-review.md) and [reconciled backlog](../plans/documentation-audit-2026-12.md).
+The December review is complete. [Current status and follow-ups](../STATUS.md) · [Phone regression checks](../mobile/ios-phone-acceptance.md)

@@ -19,4 +19,4 @@ Historical iOS phase and feature records. CarPlay and sleep-timer follow-ups wer
 
 Only if investigating historical iOS implementation decisions.
 
-For current iOS development, see the [mobile documentation](../../mobile/README.md) and [current review plan](../../plans/ios-current-standards-review.md).
+For current iOS development, see the [mobile documentation](../../mobile/README.md) and [completed December review](../completed-plans/2026-12-review/ios-current-standards-review.md).
