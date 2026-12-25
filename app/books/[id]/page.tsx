@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Book, SeriesInfo, Author, Narrator, Category } from '@/lib/types';
@@ -137,7 +137,7 @@ export default async function BookDetailPage(props: { params: Promise<{ id: stri
             <div className="md:w-1/3 lg:w-1/4 flex-shrink-0">
               {book.coverUrl ? (
                 <div className="relative aspect-[2/3] w-full max-h-[600px]">
-                  <Image
+                  <CoverImage
                     src={book.coverUrl}
                     alt={`Cover of ${book.title}`}
                     fill
@@ -253,28 +253,30 @@ export default async function BookDetailPage(props: { params: Promise<{ id: stri
               <div className="grid grid-cols-2 gap-4 mb-6 pb-6 border-b dark:border-gray-700">
                 {book.runtimeMinutes && (
                   <div>
-                    <p className="text-sm text-gray-600">Length</p>
-                    <p className="font-medium text-gray-900">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Length</p>
+                    <p className="font-medium text-gray-900 dark:text-white">
                       {formatRuntime(book.runtimeMinutes)}
                     </p>
                   </div>
                 )}
                 {book.releaseDate && (
                   <div>
-                    <p className="text-sm text-gray-600">Release Date</p>
-                    <p className="font-medium text-gray-900">{formatDate(book.releaseDate)}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Release Date</p>
+                    <p className="font-medium text-gray-900 dark:text-white">
+                      {formatDate(book.releaseDate)}
+                    </p>
                   </div>
                 )}
                 {book.publisher && (
                   <div>
-                    <p className="text-sm text-gray-600">Publisher</p>
-                    <p className="font-medium text-gray-900">{book.publisher}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Publisher</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{book.publisher}</p>
                   </div>
                 )}
                 {book.asin && (
                   <div>
-                    <p className="text-sm text-gray-600">ASIN</p>
-                    <p className="font-medium text-gray-900">{book.asin}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">ASIN</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{book.asin}</p>
                   </div>
                 )}
               </div>
@@ -451,7 +453,7 @@ export default async function BookDetailPage(props: { params: Promise<{ id: stri
                 <div className="hidden sm:block">
                   {book.coverUrl && (
                     <div className="relative w-12 h-12">
-                      <Image
+                      <CoverImage
                         src={book.coverUrl}
                         alt={book.title}
                         fill

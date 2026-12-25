@@ -92,16 +92,18 @@ async function getSampleBookId(authToken: string): Promise<string> {
 const runTests = process.env.RUN_CONTRACT_TESTS === 'true';
 const describeFn = runTests ? describe : describe.skip;
 
+// Next dev compiles each route on its first request, including detail routes
+// first reached after setup. This suite validates response shape and status.
+jest.setTimeout(30_000);
+
 describeFn('API Response Type Validation', () => {
   let authToken: string;
   let sampleBookId: string;
 
-  // Generous timeout: this hits a dev server that may be compiling these
-  // routes for the first time, which can exceed Jest's default 5s hook limit
   beforeAll(async () => {
     authToken = await getAuthToken();
     sampleBookId = await getSampleBookId(authToken);
-  }, 30_000);
+  });
 
   describe('Books API', () => {
     it('validates /api/books response', async () => {

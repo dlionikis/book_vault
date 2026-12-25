@@ -10,7 +10,7 @@ export default function PrivacyPolicyPage() {
     <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">Privacy Policy</h1>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">
-        Last updated: February 15, 2026
+        Last updated: December 24, 2026
       </p>
 
       <div className="prose dark:prose-invert max-w-none space-y-6 text-gray-700 dark:text-gray-300">
@@ -40,9 +40,16 @@ export default function PrivacyPolicyPage() {
             Usage Data
           </h3>
           <p>
-            We store your listening progress, bookmarks, and library preferences so you can resume
-            playback across sessions and devices. This data is associated with your account and is
-            not shared with any third parties.
+            We store your listening progress, library selections and download history under your
+            account so you can resume playback and manage your books across devices.
+          </p>
+          <h3 className="text-lg font-medium text-gray-800 dark:text-gray-200 mt-4 mb-2">
+            Device Information
+          </h3>
+          <p>
+            The iPhone app includes its vendor identifier when requesting a download. If you allow
+            restore notifications, we register a device token with your account and use Amazon
+            Simple Notification Service and Apple Push Notification service to deliver them.
           </p>
         </section>
 
@@ -52,8 +59,8 @@ export default function PrivacyPolicyPage() {
           </h2>
           <ul className="list-disc pl-6 space-y-2">
             <li>We do not use analytics or tracking services.</li>
-            <li>We do not collect device identifiers or advertising data.</li>
-            <li>We do not sell, rent, or share your personal information with third parties.</li>
+            <li>We do not collect advertising identifiers.</li>
+            <li>We do not sell or rent your personal information.</li>
             <li>We do not collect location data.</li>
           </ul>
         </section>

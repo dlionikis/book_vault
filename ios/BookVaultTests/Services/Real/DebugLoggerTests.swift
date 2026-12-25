@@ -172,13 +172,13 @@ final class DebugLoggerTests: XCTestCase {
 
     func testApiRequestMethodDoesNotCrash() {
         DebugLogger.apiRequest(method: "GET", path: "/api/books")
-        DebugLogger.apiRequest(method: "POST", path: "/api/progress", body: "{\"bookId\": \"123\"}")
+        DebugLogger.apiRequest(method: "POST", path: "/api/progress")
     }
 
     func testApiResponseMethodDoesNotCrash() {
         // Test various status code ranges
         DebugLogger.apiResponse(path: "/api/books", statusCode: 200) // Success
-        DebugLogger.apiResponse(path: "/api/books", statusCode: 201, body: "{}")
+        DebugLogger.apiResponse(path: "/api/books", statusCode: 201)
         DebugLogger.apiResponse(path: "/api/auth", statusCode: 401) // Client error
         DebugLogger.apiResponse(path: "/api/server", statusCode: 500) // Server error
         DebugLogger.apiResponse(path: "/api/redirect", statusCode: 301) // Other

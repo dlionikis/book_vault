@@ -31,8 +31,10 @@ final class MockAPIClient: APIClientProtocol, @unchecked Sendable {
     var fetchBookCalls: [UUID] = []
     var fetchBookChaptersCalls: [UUID] = []
     var fetchProgressCalls: [UUID] = []
-    var updateProgressCalls: [(bookId: UUID, positionSeconds: Double)] = []
+    var updateProgressCalls: [(bookId: UUID, positionSeconds: Double, timestamp: Date?)] = []
     var setProgressStatusCalls: [(bookId: UUID, status: SetProgressStatusRequest.Status)] = []
+    var didStartLibraryRequest: (@Sendable () -> Void)?
+    var libraryFixtureDelay: Duration?
     var fetchLibraryCalls: Int = 0
     var addToLibraryCalls: [UUID] = []
     var removeFromLibraryCalls: [UUID] = []
@@ -196,11 +198,12 @@ final class MockAPIClient: APIClientProtocol, @unchecked Sendable {
 
     func fetchProgress(bookId: UUID) async throws -> GetProgress200Response {
         fetchProgressCalls.append(bookId)
+        if let delay = libraryFixtureDelay { try await Task.sleep(for: delay) }
         return try fetchProgressResult.get()
     }
 
-    func updateProgress(bookId: UUID, positionSeconds: Double) async throws -> UpdateProgress200Response {
-        updateProgressCalls.append((bookId, positionSeconds))
+    func updateProgress(bookId: UUID, positionSeconds: Double, timestamp: Date?) async throws -> UpdateProgress200Response {
+        updateProgressCalls.append((bookId, positionSeconds, timestamp))
         return try updateProgressResult.get()
     }
 
@@ -214,6 +217,8 @@ final class MockAPIClient: APIClientProtocol, @unchecked Sendable {
 
     func fetchLibrary() async throws -> GetLibrary200Response {
         fetchLibraryCalls += 1
+        didStartLibraryRequest?()
+        if let delay = libraryFixtureDelay { try await Task.sleep(for: delay) }
         return try fetchLibraryResult.get()
     }
 

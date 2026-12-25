@@ -1027,6 +1027,6 @@ First two budgets are free. You'll pay nothing for this.
 
 ## Related Documents
 
-- [aws-deployment-reference.md](./aws-deployment-reference.md) - Current AWS setup
-- [infra/production.md](./infra/production.md) - Infrastructure inventory
-- [archive/aws-deployment-plan-full.md](./archive/aws-deployment-plan-full.md) - Full deployment history
+- [aws-deployment-reference.md](../../aws-deployment-reference.md) - Current AWS setup
+- [infra/production.md](../../infra/production.md) - Infrastructure inventory
+- [archive/aws-deployment-plan-full.md](./aws-deployment-plan-full.md) - Full deployment history

@@ -1,6 +1,6 @@
 /**
  * Simple in-memory rate limiter for API endpoints
- * Uses a Map-based approach with sliding window
+ * Uses fixed windows starting at the first request in each bucket.
  *
  * ## Scope and limitations
  *
@@ -58,7 +58,7 @@ export function checkRateLimit(
 }
 
 /**
- * Core sliding-window check against an arbitrary key.
+ * Core fixed-window check against an arbitrary key.
  *
  * @param key - Fully-qualified bucket key, e.g. `login:1.2.3.4`
  * @param limit - Maximum requests allowed per window

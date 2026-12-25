@@ -87,8 +87,8 @@ brew install openapi-generator
 
 **Reference Files to Read** (minimize tokens):
 
-- [docs/api-quick-ref.md](api-quick-ref.md) - Existing API endpoints (~1,000 tokens)
-- [lib/types.ts](../lib/types.ts) - TypeScript types for models
+- [docs/api-quick-ref.md](../../api-quick-ref.md) - Existing API endpoints (~1,000 tokens)
+- [lib/types.ts](../../../lib/types.ts) - TypeScript types for models
 
 **Base OpenAPI Structure**:
 
@@ -487,7 +487,7 @@ npm run api:watch
 
 **Reference Files**:
 
-- [docs/api-quick-ref.md](api-quick-ref.md) - Endpoint list
+- [docs/api-quick-ref.md](../../api-quick-ref.md) - Endpoint list
 - Existing API route files:
   - `app/api/books/route.ts`
   - `app/api/books/[id]/route.ts`
@@ -1059,11 +1059,11 @@ To:
 ```markdown
 ## 🔌 API Documentation
 
-| File                                             | Purpose                                       | Tokens  |
-| ------------------------------------------------ | --------------------------------------------- | ------- |
-| [api/openapi.yaml](api/openapi.yaml)             | **OpenAPI 3.0 spec** (single source of truth) | ~varies |
-| [api/api-reference.html](api/api-reference.html) | 🤖 Auto-generated API docs (interactive)      | N/A     |
-| [api-quick-ref.md](api-quick-ref.md)             | Quick cheat sheet + links to generated docs   | ~500    |
+| File                                                   | Purpose                                       | Tokens  |
+| ------------------------------------------------------ | --------------------------------------------- | ------- |
+| [api/openapi.yaml](../../api/openapi.yaml)             | **OpenAPI 3.0 spec** (single source of truth) | ~varies |
+| [api/api-reference.html](../../api/api-reference.html) | 🤖 Auto-generated API docs (interactive)      | N/A     |
+| [api-quick-ref.md](../../api-quick-ref.md)             | Quick cheat sheet + links to generated docs   | ~500    |
 
 **OpenAPI Tools**:
 
@@ -1083,7 +1083,7 @@ Add at top:
 ```markdown
 # API Quick Reference
 
-> **Full API Documentation**: See [api/api-reference.html](api/api-reference.html) (auto-generated from OpenAPI spec)
+> **Full API Documentation**: See [api/api-reference.html](../../api/api-reference.html) (auto-generated from OpenAPI spec)
 
 This is a quick cheat sheet for common endpoints. For complete documentation with request/response schemas, authentication details, and examples, view the generated API reference.
 

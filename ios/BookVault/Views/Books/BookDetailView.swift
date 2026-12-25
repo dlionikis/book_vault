@@ -109,7 +109,7 @@ struct BookDetailView: View {
                         MetadataRow(
                             icon: "clock",
                             label: "Runtime",
-                            value: formatRuntime(book.runtimeMinutes ?? 0)
+                            value: BookFormatting.runtime(minutes: book.runtimeMinutes ?? 0)
                         )
 
                         if let publisher = book.publisher {
@@ -290,16 +290,6 @@ struct BookDetailView: View {
                 .presentationDragIndicator(.visible)
         }
         .onAppear {
-            // DEBUG: Log book data once when view appears (only in debug builds)
-            DebugLogger.ui("📖 Book Detail Appeared: \(book.title) (ID: \(book.id))")
-            DebugLogger.verbose("Categories: \(book.categories?.map(\.name).joined(separator: ", ") ?? "none")")
-
-            // Dump full JSON only if verbose logging is enabled
-            if let jsonData = try? JSONEncoder().encode(book),
-               let jsonString = String(data: jsonData, encoding: .utf8) {
-                DebugLogger.verbose("Full Book JSON:\n\(jsonString)")
-            }
-
             // Check library status
             Task {
                 await checkLibraryStatus()
@@ -341,16 +331,6 @@ struct BookDetailView: View {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         return formatter.string(from: date)
-    }
-
-    private func formatRuntime(_ minutes: Int) -> String {
-        let hours = minutes / 60
-        let mins = minutes % 60
-        if hours > 0 {
-            return "\(hours) hour\(hours == 1 ? "" : "s") \(mins) min"
-        } else {
-            return "\(mins) minutes"
-        }
     }
 }
 

@@ -28,7 +28,7 @@ This is background to inform the re-investigation, not a finalized diagnosis:
   - PR #56 (`docs/archive/completed-plans/ios-token-refresh-race-condition-fix.md`): originally, concurrent 401'd requests raced — only the first attempted refresh, others force-logged-out immediately. Fixed with a `TokenRefreshCoordinator` actor.
   - PR #66: the AVPlayer audio streaming path (`AuthenticatedResourceLoader.swift`) had its _own_ separate 401 handling with no refresh path at all, independently killing playback after ~1hr. Fixed by giving it its own single-flight refresh-and-retry logic.
   - A cluster of related fixes (PRs #52–#59) around token decoding/case-normalization.
-- **A specific, still-open issue is documented** in `docs/analysis/architecture-review-2026-07.md` (item D-6, confirmed still open as of the July 19 refresh): a **check-then-act race condition** remains in the refresh coordination between `APIClient` and `AudioPlayerManager` — i.e., the single-flight coordinator fix may not fully cover every path.
+- **A specific, still-open issue is documented** in `docs/archive/analyses/architecture-review-2026-07.md` (item D-6, confirmed still open as of the July 19 refresh): a **check-then-act race condition** remains in the refresh coordination between `APIClient` and `AudioPlayerManager` — i.e., the single-flight coordinator fix may not fully cover every path.
 - Given two independent fixes already targeted "~1 hour" symptoms and a known gap is still open, **the most likely mechanism is a residual race in the refresh path, not a hard/intentional expiry with no refresh at all.** But this hasn't been reproduced fresh — treat as a lead, not a conclusion.
 
 ## Root Cause — Tier 1 Results (July 27, 2026)
@@ -48,7 +48,7 @@ The initial inspection called Defects 1/2 the likely mechanism. The tests dispro
 
 ### Defect 1 — check-then-act race in `APIClient.attemptTokenRefresh()`
 
-[`APIClient.swift:458-472`](../../ios/BookVault/Services/APIClient.swift#L458-L472):
+[`APIClient.swift:458-472`](../../../ios/BookVault/Services/APIClient.swift#L458-L472):
 
 ```swift
 if await refreshCoordinator.isRefreshInProgress() {   // ← check
@@ -67,11 +67,11 @@ The check and the act are two separate `await`s on the actor, with a suspension 
 
 `addWaiter` is called from inside a **detached `Task`**, so registration is not ordered against the refresh completing. If the in-flight refresh reaches `completeRefresh()` (which drains `waiters` and clears the array) before that `Task` body runs, the continuation is appended to an already-drained array and **nobody ever resumes it**. That request hangs forever — no timeout, no error, no logout. A hung progress-sync or stream request is a plausible match for "audio just stops."
 
-Note also that `beginRefresh()` ([`APIClient.swift:20-27`](../../ios/BookVault/Services/APIClient.swift#L20-L27)) returns `nil` on **both** branches, making it impossible to use correctly. It is dead code, and its unusability is likely why the caller hand-rolled the broken check-then-act above.
+Note also that `beginRefresh()` ([`APIClient.swift:20-27`](../../../ios/BookVault/Services/APIClient.swift#L20-L27)) returns `nil` on **both** branches, making it impossible to use correctly. It is dead code, and its unusability is likely why the caller hand-rolled the broken check-then-act above.
 
 ### Defect 3 — the AVPlayer path is a second, separately-broken implementation
 
-[`AuthenticatedResourceLoader.swift:254-301`](../../ios/BookVault/Services/AuthenticatedResourceLoader.swift#L254-L301) does **not** share the coordinator. It has its own `NSLock`-based single-flight, and its "wait for the other refresh" branch is a blind sleep:
+[`AuthenticatedResourceLoader.swift:254-301`](../../../ios/BookVault/Services/AuthenticatedResourceLoader.swift#L254-L301) does **not** share the coordinator. It has its own `NSLock`-based single-flight, and its "wait for the other refresh" branch is a blind sleep:
 
 ```swift
 try? await Task.sleep(nanoseconds: concurrentRefreshWait)  // default 500ms
@@ -92,7 +92,7 @@ _Caveat:_ the test arranges refresh latency (300 ms) to exceed the loader's wait
 
 ### Defect 4 — force-logout is not deduplicated (found by test, not by inspection)
 
-Not in the original analysis; surfaced by the Tier 1 guardrail test. `forceLogoutHandler()` is called **per failing request** at [`APIClient.swift:319`](../../ios/BookVault/Services/APIClient.swift#L319) and [`:356`](../../ios/BookVault/Services/APIClient.swift#L356), with no guard against repeats.
+Not in the original analysis; surfaced by the Tier 1 guardrail test. `forceLogoutHandler()` is called **per failing request** at [`APIClient.swift:319`](../../../ios/BookVault/Services/APIClient.swift#L319) and [`:356`](../../../ios/BookVault/Services/APIClient.swift#L356), with no guard against repeats.
 
 **8 concurrent 401s produced 8 force-logouts.** Every in-flight request independently tears down the session. This turns a single transient refresh failure into a full, immediate teardown — and likely explains why the logout presents as so abrupt and total rather than as one recoverable request failure.
 
@@ -108,7 +108,7 @@ Three tiers, cheapest first. Tier 1 proves the mechanism deterministically; Tier
 
 ### Tier 1 — Deterministic unit tests ✅ DONE
 
-Written to [`ios/BookVaultTests/Services/Real/TokenRefreshConcurrencyTests.swift`](../../ios/BookVaultTests/Services/Real/TokenRefreshConcurrencyTests.swift). Reused the existing `MockURLProtocol` (in `APIClientRealTests.swift`) plus the `tokenRefreshHandler` / `forceLogoutHandler` / `concurrentRefreshWaitNanoseconds` injection seams — no new harness needed.
+Written to [`ios/BookVaultTests/Services/Real/TokenRefreshConcurrencyTests.swift`](../../../ios/BookVaultTests/Services/Real/TokenRefreshConcurrencyTests.swift). Reused the existing `MockURLProtocol` (in `APIClientRealTests.swift`) plus the `tokenRefreshHandler` / `forceLogoutHandler` / `concurrentRefreshWaitNanoseconds` injection seams — no new harness needed.
 
 Whole suite runs in **under 1 second**, versus a 2-hour soak.
 
@@ -135,13 +135,13 @@ Tests 1–3 stay in the suite as regression guards even though they pass: they p
 
 A refresh cycle every 60 s compresses ~2 hours of exposure into a few minutes, and — unlike Tier 1 — exercises the real AVPlayer + progress-sync overlap where the concurrency window actually opens. Highest-value verification step.
 
-**`JWT_ACCESS_TOKEN_EXPIRY` is server-side only** ([`lib/jwt.ts`](../../lib/jwt.ts) reads it when minting the token). iOS consumes whatever expiry it is handed, so **no app rebuild is needed** to change it and there is no iOS-side setting for it.
+**`JWT_ACCESS_TOKEN_EXPIRY` is server-side only** ([`lib/jwt.ts`](../../../lib/jwt.ts) reads it when minting the token). iOS consumes whatever expiry it is handed, so **no app rebuild is needed** to change it and there is no iOS-side setting for it.
 
 **Recommended setup — local server + physical device on the LAN.** Real device, real AVPlayer, zero production impact, instant rollback.
 
 1. `JWT_ACCESS_TOKEN_EXPIRY="60"` in `.env.local`, then restart `npm run dev`.
-2. Point the Debug build at the Mac's LAN IP instead of `localhost` — a device cannot reach `localhost`. Edit `API_BASE_URL` in [`ios/Config/Debug.xcconfig`](../../ios/Config/Debug.xcconfig) (note the `$()` escaping used to keep `//` from being read as a comment), then `cd ios && xcodegen generate` and rebuild.
-3. No ATS change required: `NSAllowsArbitraryLoads` is already set in [`Info.plist`](../../ios/BookVault/Info.plist), so cleartext HTTP to a LAN IP is permitted.
+2. Point the Debug build at the Mac's LAN IP instead of `localhost` — a device cannot reach `localhost`. Edit `API_BASE_URL` in [`ios/Config/Debug.xcconfig`](../../../ios/Config/Debug.xcconfig) (note the `$()` escaping used to keep `//` from being read as a comment), then `cd ios && xcodegen generate` and rebuild.
+3. No ATS change required: `NSAllowsArbitraryLoads` is already set in [`Info.plist`](../../../ios/BookVault/Info.plist), so cleartext HTTP to a LAN IP is permitted.
 
 Capture with `log stream` filtered to the app. The `DebugLogger.auth` lines already trace refresh start/completion/waiter counts, and after this fix also log `"Token already refreshed since this request began - skipping redundant refresh"` — seeing that line is positive confirmation the Defect 5 guard is firing on real traffic.
 
@@ -176,7 +176,7 @@ Ordered by what the evidence supports:
 
 All four defects closed. The central change is that **one coordinator now serves the whole app**, so the streaming and JSON-API paths can no longer refresh independently.
 
-**New:** [`TokenRefreshCoordinator.swift`](../../ios/BookVault/Services/TokenRefreshCoordinator.swift)
+**New:** [`TokenRefreshCoordinator.swift`](../../../ios/BookVault/Services/TokenRefreshCoordinator.swift)
 
 - `TokenRefreshCoordinator.refresh(using:)` — claim-or-join in **one** actor-isolated step, with no suspension point between checking and claiming, and waiter registration synchronous with the actor rather than in a detached `Task`. Closes Defects 1 and 2 structurally. There is deliberately no public `isRefreshInProgress()`: exposing one is what invited the original check-then-act race.
 - `TokenRefreshCoordinator.shared` — the app-wide instance. Production wires `APIClient.shared` and every per-playback resource loader to it.
@@ -184,11 +184,11 @@ All four defects closed. The central change is that **one coordinator now serves
 
 **Changed:**
 
-- [`APIClient.swift`](../../ios/BookVault/Services/APIClient.swift) — deleted the old private coordinator (including the unusable `beginRefresh()`); `attemptTokenRefresh()` now delegates to the shared one. All four 401 logout paths route through a new `forceLogoutOnce()`, and the gate re-arms on successful login so a later session can still log itself out.
-- [`AuthenticatedResourceLoader.swift`](../../ios/BookVault/Services/AuthenticatedResourceLoader.swift) — **the core fix.** Replaced the `NSLock` + fixed-`Task.sleep` scheme with an await on the shared coordinator. The `concurrentRefreshWaitNanoseconds` parameter is gone: waiting is now on the refresh genuinely completing, so there is no timer to out-run. Also removes an `NSLock`-in-async-context warning that was slated to become a Swift 6 error.
-- [`AuthenticatedAVAssetResourceLoaderDelegate.swift`](../../ios/BookVault/Services/AuthenticatedAVAssetResourceLoaderDelegate.swift) / [`AudioPlayerManager.swift`](../../ios/BookVault/Services/AudioPlayerManager.swift) — the coordinator is injected rather than created per-delegate. A delegate is built for each playback, so constructing one per instance would have silently restored the two-coordinator bug.
+- [`APIClient.swift`](../../../ios/BookVault/Services/APIClient.swift) — deleted the old private coordinator (including the unusable `beginRefresh()`); `attemptTokenRefresh()` now delegates to the shared one. All four 401 logout paths route through a new `forceLogoutOnce()`, and the gate re-arms on successful login so a later session can still log itself out.
+- [`AuthenticatedResourceLoader.swift`](../../../ios/BookVault/Services/AuthenticatedResourceLoader.swift) — **the core fix.** Replaced the `NSLock` + fixed-`Task.sleep` scheme with an await on the shared coordinator. The `concurrentRefreshWaitNanoseconds` parameter is gone: waiting is now on the refresh genuinely completing, so there is no timer to out-run. Also removes an `NSLock`-in-async-context warning that was slated to become a Swift 6 error.
+- [`AuthenticatedAVAssetResourceLoaderDelegate.swift`](../../../ios/BookVault/Services/AuthenticatedAVAssetResourceLoaderDelegate.swift) / [`AudioPlayerManager.swift`](../../../ios/BookVault/Services/AudioPlayerManager.swift) — the coordinator is injected rather than created per-delegate. A delegate is built for each playback, so constructing one per instance would have silently restored the two-coordinator bug.
 
-**Tests:** 7 in [`TokenRefreshConcurrencyTests.swift`](../../ios/BookVaultTests/Services/Real/TokenRefreshConcurrencyTests.swift), all green; full iOS suite 691 passing, SwiftLint clean on every touched file.
+**Tests:** 7 in [`TokenRefreshConcurrencyTests.swift`](../../../ios/BookVaultTests/Services/Real/TokenRefreshConcurrencyTests.swift), all green; full iOS suite 691 passing, SwiftLint clean on every touched file.
 
 `testStreamingAndAPIPathsShareOneRefresh` is the one that matters most — it drives an API 401 and a streaming 401 concurrently and asserts a single refresh. **Verified to genuinely fail (2 refreshes) when the coordinator is un-shared**, so it will catch any future regression that reintroduces a second refresh mechanism. That is precisely the gap that survived both PR #56 and PR #66.
 

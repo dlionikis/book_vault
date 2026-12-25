@@ -10,14 +10,7 @@ import SwiftUI
 // MARK: - Tab
 
 enum Tab {
-    case catalog // All books (was library)
-    case browse // Metadata browse
-    case search // Keyword search
-    case library // User's personal library
-    case downloads // Offline downloads (Phase 7)
-    case restores // Archive restore requests
-    case settings // Settings and account
-    case offline // Offline mode placeholder (Phase 8)
+    case catalog, library, downloads, settings
 }
 
 // MARK: - ContentView
@@ -25,14 +18,19 @@ enum Tab {
 struct ContentView: View {
     @EnvironmentObject var authManager: AuthManager
     @ObservedObject private var networkMonitor = NetworkMonitor.shared
+    @ObservedObject private var playbackSettings = PlaybackSettings.shared
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var deepLinkManager = DeepLinkManager.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hasLoadedInitialBook = false
-    @State private var selectedTab: Tab = .catalog
-    @State private var previousOnlineTab: Tab? // Remember tab when going offline
+    @State private var initialBookReader: UUID?
+    @State private var selectedTab: Tab = .library
 
-    private var showsOnlineTabs: Bool {
+    private struct StartupSession: Equatable {
+        let reader: UUID?
+        let online: Bool
+    }
+
+    private var online: Bool {
         networkMonitor.isConnected && !authManager.isOfflineMode
     }
 
@@ -65,38 +63,26 @@ struct ContentView: View {
             .paletteScreen()
         } else if authManager.isAuthenticated || authManager.isOfflineMode {
             TabView(selection: $selectedTab) {
-                if showsOnlineTabs {
-                    CatalogView()
-                        .tabItem {
-                            Label("Catalog", systemImage: "books.vertical.fill")
-                                .accessibilityIdentifier(A11y.Tab.catalog)
+                NavigationStack {
+                    Group {
+                        if online {
+                            CatalogView()
+                        } else {
+                            OfflineModeView(selectedTab: $selectedTab)
                         }
-                        .tag(Tab.catalog)
-
-                    BrowseView()
-                        .tabItem {
-                            Label("Browse", systemImage: "square.grid.2x2")
-                                .accessibilityIdentifier(A11y.Tab.browse)
+                    }
+                    .navigationDestination(for: CatalogRoute.self) { route in
+                        switch route {
+                        case .search: SearchView(online: online, selectedTab: $selectedTab)
                         }
-                        .tag(Tab.browse)
-
-                    SearchView()
-                        .tabItem {
-                            Label("Search", systemImage: "magnifyingglass")
-                                .accessibilityIdentifier(A11y.Tab.search)
-                        }
-                        .tag(Tab.search)
-                } else {
-                    // Offline mode: Replace Catalog/Browse/Search with Offline tab
-                    OfflineModeView(selectedTab: $selectedTab)
-                        .tabItem {
-                            Label("Offline", systemImage: "wifi.slash")
-                                .accessibilityIdentifier(A11y.Tab.offline)
-                        }
-                        .tag(Tab.offline)
+                    }
                 }
+                .tabItem {
+                    Label("Catalog", systemImage: "books.vertical.fill")
+                        .accessibilityIdentifier(A11y.Tab.catalog)
+                }
+                .tag(Tab.catalog)
 
-                // Always show Library, Downloads, Settings
                 LibraryView(selectedTab: $selectedTab)
                     .tabItem {
                         Label("Library", systemImage: "books.vertical")
@@ -104,49 +90,38 @@ struct ContentView: View {
                     }
                     .tag(Tab.library)
 
-                DownloadsView()
+                DownloadsView(online: online)
                     .tabItem {
                         Label("Downloads", systemImage: "arrow.down.circle")
                             .accessibilityIdentifier(A11y.Tab.downloads)
                     }
                     .tag(Tab.downloads)
 
-                if showsOnlineTabs {
-                    NavigationStack {
-                        RestoreRequestsView()
-                    }
-                    .tabItem {
-                        Label("Restores", systemImage: "clock.arrow.circlepath")
-                            .accessibilityIdentifier(A11y.Tab.restores)
-                    }
-                    .tag(Tab.restores)
+                NavigationStack {
+                    SettingsView()
                 }
-
-                SettingsView()
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape")
-                            .accessibilityIdentifier(A11y.Tab.settings)
-                    }
-                    .tag(Tab.settings)
+                .tabItem {
+                    Label("Settings", systemImage: "gearshape")
+                        .accessibilityIdentifier(A11y.Tab.settings)
+                }
+                .tag(Tab.settings)
             }
-            .onChange(of: showsOnlineTabs, initial: true) { _, online in
-                updateTabSelection(online: online)
-            }
+            .miniPlayerTabAccessory(isVisible: playbackSettings.showsMiniPlayer && audioPlayer.currentBook != nil)
             .onChange(of: networkMonitor.isConnected, initial: true) { _, connected in
                 if connected, authManager.isOfflineMode {
                     Task { await authManager.promoteToOnlineIfPossible() }
                 }
             }
-            .task {
-                // Auto-load most recently played book on first appearance.
-                // Suppressed under UI testing so the mini player only appears
-                // as a result of playback the test actually started.
-                if !UITestEnvironment.shouldSkipInitialBookLoad,
-                   !hasLoadedInitialBook, audioPlayer.currentBook == nil {
-                    await loadMostRecentlyPlayedBook()
-                    hasLoadedInitialBook = true
-                }
+            .task(id: StartupSession(reader: authManager.currentUser?.id, online: online)) {
+                guard !UITestEnvironment.shouldSkipInitialBookLoad,
+                      let reader = authManager.currentUser?.id, initialBookReader != reader else { return }
+                if audioPlayer.currentBook == nil { await loadMostRecentlyPlayedBook() }
+                guard !Task.isCancelled, authManager.currentUser?.id == reader else { return }
+                // Retry an empty offline launch on reconnect. Once restored, the
+                // reader can stop the player without a network change reopening it.
+                if audioPlayer.currentBook != nil || online { initialBookReader = reader }
             }
+            .onDisappear { initialBookReader = nil }
             .animation(
                 reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8),
                 value: audioPlayer.currentBook != nil
@@ -177,59 +152,15 @@ struct ContentView: View {
         }
     }
 
-    private func updateTabSelection(online: Bool) {
-        if online {
-            if selectedTab == .offline {
-                selectedTab = previousOnlineTab ?? .catalog
-            }
-            previousOnlineTab = nil
-        } else {
-            switch selectedTab {
-            case .restores:
-                selectedTab = .library
-            case .catalog, .browse, .search:
-                previousOnlineTab = selectedTab
-                selectedTab = .offline
-            default:
-                break
-            }
-        }
-    }
-
     private func loadMostRecentlyPlayedBook() async {
+        guard let reader = authManager.currentUser?.id else { return }
         do {
-            // Fetch only books in user's library (not all books)
-            let libraryBooks = try await LibraryManager.shared.fetchLibraryBooks()
-            var booksWithProgress: [(book: Book, progress: UserProgress)] = []
-
-            for libraryBook in libraryBooks {
-                let book = libraryBook.asBook
-                if let progress = try? await ProgressManager.shared.fetchProgress(for: book.id.uuidString) {
-                    // Only include books with position > 0 and last played date
-                    if progress.positionSeconds > 0, progress.lastPlayed != nil {
-                        booksWithProgress.append((book, progress))
-                    }
-                }
-            }
-
-            // Sort by last played (most recent first)
-            booksWithProgress.sort { lhs, rhs in
-                guard let lhsDate = lhs.progress.lastPlayed, let rhsDate = rhs.progress.lastPlayed else {
-                    return false
-                }
-                return lhsDate > rhsDate
-            }
-
-            // Load the most recent book for mini-player display only (no playback/download)
-            if let mostRecent = booksWithProgress.first {
-                await MainActor.run {
-                    audioPlayer.loadForMiniPlayer(
-                        book: mostRecent.book,
-                        savedPosition: mostRecent.progress.positionSeconds
-                    )
-                }
-                // loadForMiniPlayer loads chapters itself; no fetch needed here.
-            }
+            let recent = try await LibraryManager.shared.mostRecentlyPlayed(online: online)
+            guard !Task.isCancelled, authManager.currentUser?.id == reader,
+                  audioPlayer.currentBook == nil, let recent else { return }
+            audioPlayer.loadForMiniPlayer(book: recent.book, savedPosition: recent.position)
+        } catch is CancellationError {
+            return
         } catch {
             DebugLogger.error("Failed to load most recently played book", error: error)
         }

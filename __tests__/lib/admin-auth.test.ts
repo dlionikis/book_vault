@@ -119,7 +119,7 @@ describe('requireAdmin', () => {
       expect(error!.status).toBe(403);
     });
 
-    it('returns 403 when user not found in DB', async () => {
+    it('returns 401 when user not found in DB', async () => {
       mockGetAuthUserFromRequest.mockResolvedValue({
         id: 'deleted-user',
         username: 'ghost',
@@ -129,7 +129,7 @@ describe('requireAdmin', () => {
       const { user, error } = await requireAdmin(makeRequest());
 
       expect(user).toBeNull();
-      expect(error!.status).toBe(403);
+      expect(error!.status).toBe(401);
     });
   });
 });

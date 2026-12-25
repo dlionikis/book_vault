@@ -30,7 +30,9 @@ Not drawn: app/library/restores, app/admin/dashboard, app/privacy, app/not-found
 
 ## iOS (`iOS Flows.dc.html`)
 
-Shell: `ios/BookVault/ContentView.swift` (TabView with 7 tabs → iOS renders 4 + More), `Components/MiniPlayerView.swift` + `MiniPlayerInset.swift` (bottom safe-area inset), `Views/Components/CachedCoverImage.swift` (cover placeholder = gray 20% rect + `book.fill`).
+The drawings record the September shell. The December app opens My Library with four tabs. Catalog contains Search and the discovery shortcuts. Downloads contains Restore Requests. [Current phone architecture](../mobile/architecture.md)
+
+Shell in the drawings: `ios/BookVault/ContentView.swift` (seven tabs with More), `Components/MiniPlayerView.swift` + `MiniPlayerInset.swift` (bottom safe-area inset), `Views/Components/CachedCoverImage.swift` (cover placeholder = gray 20% rect + `book.fill`).
 
 | Flow | Screen                       | Source                                                                                              | SF Symbols used                                                                                                                          |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,6 +53,6 @@ Shell: `ios/BookVault/ContentView.swift` (TabView with 7 tabs → iOS renders 4 
 | 06   | Downloads                    | Views/Downloads/DownloadsView.swift (`StorageSummaryRow`, `ActiveDownloadRow`, `DownloadedBookRow`) | arrow.down.circle.fill, internaldrive.fill, iphone, xmark.circle.fill, book.fill, checkmark.circle.fill, gear                            |
 | 06   | Settings                     | Views/Settings/SettingsView.swift                                                                   | rectangle.portrait.and.arrow.right                                                                                                       |
 
-Tab bar icons: books.vertical.fill (Catalog), square.grid.2x2 (Browse), magnifyingglass (Search), books.vertical (Library), arrow.down.circle (Downloads), clock.arrow.circlepath (Restores), gearshape (Settings).
+Tab bar icons in the September drawings: books.vertical.fill (Catalog), square.grid.2x2 (Browse), magnifyingglass (Search), books.vertical (Library), arrow.down.circle (Downloads), clock.arrow.circlepath (Restores), gearshape (Settings).
 
 Not drawn: Views/Browse/_DetailView.swift (author/narrator/series/category detail grids — same BookGridItem grid as Catalog), Views/Settings/RestoreRequestsView.swift, Views/Downloads/DownloadSettingsView.swift, Views/Components/PlaybackSpeedPicker.swift, SleepTimerPicker.swift, OfflineModeView.swift, Views/Books/ArchiveStatusView.swift, CarPlay/_.

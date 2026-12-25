@@ -2,7 +2,7 @@
 //  CatalogNavigationUITests.swift
 //  BookVaultUITests
 //
-//  U2 and U3 from docs/plans/ios-ui-testing-plan.md.
+//  U2 and U3 from docs/archive/completed-plans/ios-ui-testing-plan.md.
 //
 
 import XCTest
@@ -76,14 +76,28 @@ final class RecentlyAddedUITests: UITestCase {
         ["BOOKVAULT_TEST_USERNAME": "testuser", "BOOKVAULT_TEST_PASSWORD": "password123"]
     }
 
-    func testRecentlyAddedOpensFromBrowseAndNavigatesToBookDetails() {
-        require(anyBookCell, "the seeded catalog")
-        app.tabBars.buttons[A11yID.Tab.browse].tap()
-        require(app.buttons["Recently Added"], "Recently Added in Browse").tap()
+    func testRecentlyAddedOpensFromSearchAndNavigatesToBookDetails() throws {
+        require(app.tabBars.buttons["Catalog"], "the Catalog tab").tap()
+        app.segmentedControls.buttons["Books"].tap()
+        require(anyBookCell, "catalog books")
+        app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+        let cells = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", A11yID.bookCellPrefix))
+        let visibleBook = try XCTUnwrap(cells.allElementsBoundByIndex.first(where: { $0.isHittable }))
+        let bookID = visibleBook.identifier
+        let bookY = visibleBook.frame.minY
+        require(app.buttons["Search catalog"], "Search at the top of Catalog").tap()
+        let recent = require(app.buttons["Recently Added"], "Recently Added in Search")
+        if !recent.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        recent.tap()
         require(app.navigationBars["Recently Added"], "the Recently Added screen")
         require(anyBookCell, "a recently added book").tap()
         require(element(withIdentifier: A11yID.BookDetail.root), "the selected book detail")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         require(app.navigationBars["Recently Added"], "Recently Added after returning from a book")
+            .buttons.element(boundBy: 0).tap()
+        require(app.navigationBars["Search"], "Search after returning from Recently Added")
+            .buttons.element(boundBy: 0).tap()
+        require(app.navigationBars["Catalog"], "Catalog after closing Search")
+        XCTAssertEqual(app.buttons[bookID].frame.minY, bookY, accuracy: 2)
     }
 }

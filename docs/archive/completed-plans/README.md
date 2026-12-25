@@ -1,6 +1,6 @@
 # Archived Implementation Plans
 
-Historical planning documents from Book Vault development (December 2025 – August 2026).
+Historical planning documents from Book Vault development (December 2025 – December 2026).
 
 **Status**: Completed (or superseded) plans, preserved for historical reference only.
 
@@ -46,6 +46,22 @@ For current development, use active docs in `docs/`.
   `npm ci`). Still-open deferrals live in [plans/dependency-deferrals.md](../../plans/dependency-deferrals.md).
 - `ios-swift6-generated-networking-plan.md` — stopped generating the unused OpenAPI request layer (✅ #142). Its Phase 3 was step A4 of `ios-modernization-sequencing.md`, which has since shipped too.
 - `ios-modernization-sequencing.md` — the Plan A/B/C sequencing decision and its implementation notes (✅ A0–A6, #133–#136 + #144). Records why the Swift 6 error count is untrustworthy from a single build, and the Xcode-version differences that only CI could catch.
-- `testing-hardening-implementation.md` — test-coverage hardening (mostly done; one Phase-5 device smoke pending)
+- `testing-hardening-implementation.md` — test-coverage hardening; Phase-5 device follow-up closed per maintainer direction, December 23, 2026.
 - `testing-coverage-review.md` — point-in-time coverage review (superseded by the hardening plan)
 - `app-store-submission-review-guide.md` — one-off App Store pre-submission checklist
+
+## December 2026 review and validation
+
+- [iOS standards review and integration results](2026-12-review/ios-current-standards-review.md)
+- [Documentation audit and final dispositions](2026-12-review/documentation-audit-2026-12.md)
+- [Mini-player behavior](2026-12-review/ios-mini-player-review-results.md) · [Accessibility measurements](2026-12-review/ios-accessibility-review-results.md) · [Startup and playback lifecycle](2026-12-review/ios-performance-lifecycle-results.md)
+- [Backend audit results](2026-12-review/backend-audit-results.md)
+
+## December 2026 iOS tasks
+
+- [Additional color palettes](ios-additional-color-themes.md)
+- [Recently Added and rollout](ios-browse-recently-added.md)
+- [Hide Restores offline](ios-hide-restores-offline.md)
+- [Offline player-to-detail navigation](ios-offline-now-playing-book-details.md)
+
+See the [archive index](../README.md) for closure conventions and [historical analyses](../analyses/README.md) for superseded reviews.

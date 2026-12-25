@@ -33,10 +33,11 @@ public struct LibraryBook: Sendable, Codable, JSONEncodable, Hashable {
     public var narrators: [Narrator]?
     public var series: [SeriesInfo]?
     public var categories: [Category]?
+    public var progress: GetProgress200Response?
     /** Timestamp when book was added to library */
     public var addedAt: Date
 
-    public init(id: UUID, asin: String, title: String, archiveStatus: ArchiveStatus? = nil, publisherSummary: String? = nil, runtimeMinutes: Int? = nil, releaseDate: Date? = nil, publisher: String? = nil, coverUrl: String? = nil, audioUrl: String? = nil, authors: [Author], narrators: [Narrator]? = nil, series: [SeriesInfo]? = nil, categories: [Category]? = nil, addedAt: Date) {
+    public init(id: UUID, asin: String, title: String, archiveStatus: ArchiveStatus? = nil, publisherSummary: String? = nil, runtimeMinutes: Int? = nil, releaseDate: Date? = nil, publisher: String? = nil, coverUrl: String? = nil, audioUrl: String? = nil, authors: [Author], narrators: [Narrator]? = nil, series: [SeriesInfo]? = nil, categories: [Category]? = nil, progress: GetProgress200Response? = nil, addedAt: Date) {
         self.id = id
         self.asin = asin
         self.title = title
@@ -51,6 +52,7 @@ public struct LibraryBook: Sendable, Codable, JSONEncodable, Hashable {
         self.narrators = narrators
         self.series = series
         self.categories = categories
+        self.progress = progress
         self.addedAt = addedAt
     }
 
@@ -69,6 +71,7 @@ public struct LibraryBook: Sendable, Codable, JSONEncodable, Hashable {
         case narrators
         case series
         case categories
+        case progress
         case addedAt
     }
 
@@ -90,6 +93,7 @@ public struct LibraryBook: Sendable, Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(narrators, forKey: .narrators)
         try container.encodeIfPresent(series, forKey: .series)
         try container.encodeIfPresent(categories, forKey: .categories)
+        try container.encodeIfPresent(progress, forKey: .progress)
         try container.encode(addedAt, forKey: .addedAt)
     }
 }

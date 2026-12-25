@@ -28,20 +28,6 @@ enum AppIconColor: String, CaseIterable, Identifiable {
         default: return "AppIcon-\(rawValue)"
         }
     }
-
-    /// SwiftUI color for the settings UI preview
-    var displayColor: Color {
-        switch self {
-        case .blue: return .blue
-        case .indigo: return .indigo
-        case .purple: return .purple
-        case .teal: return .teal
-        case .green: return .green
-        case .orange: return .orange
-        case .red: return .red
-        case .graphite: return Color(.systemGray)
-        }
-    }
 }
 
 // MARK: - AppIconManager

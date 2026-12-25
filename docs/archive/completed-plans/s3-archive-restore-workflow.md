@@ -1094,6 +1094,6 @@ Setting `Days: 1` in restore request means:
 
 ## Related Documents
 
-- [aws-cost-optimization-plan.md](./aws-cost-optimization-plan.md) - S3 Intelligent-Tiering setup
-- [media-configuration.md](./media-configuration.md) - S3 and media handling
-- [API_SECURITY.md](./API_SECURITY.md) - Authentication for restore endpoints
+- aws-cost-optimization-plan.md (historical document not retained) - S3 Intelligent-Tiering setup
+- [media-configuration.md](../../media-configuration.md) - S3 and media handling
+- [API_SECURITY.md](../../API_SECURITY.md) - Authentication for restore endpoints

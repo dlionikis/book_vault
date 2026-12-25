@@ -129,14 +129,14 @@ Test all 6 scenarios:
 5. Playback from library
 6. Navigation flows
 
-See [library-ux-alignment-plan.md](library-ux-alignment-plan.md) Phase 8 for full test plan.
+See library-ux-alignment-plan.md (historical document not retained) Phase 8 for full test plan.
 
 ---
 
 ## Documentation References
 
-- **XcodeGen Guide**: [docs/mobile/xcodegen-guide.md](../../xcodegen-guide.md)
-- **iOS Development Setup**: [docs/mobile/ios-development-setup.md](../../ios-development-setup.md)
+- **XcodeGen Guide**: [docs/mobile/xcodegen-guide.md](../../mobile/xcodegen-guide.md)
+- **iOS Development Setup**: [docs/mobile/ios-development-setup.md](../../mobile/ios-development-setup.md)
 
 ---
 

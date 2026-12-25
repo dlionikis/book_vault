@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
 
 export interface SeriesTileSeries {
@@ -52,7 +52,7 @@ export default function SeriesTile({ series }: SeriesTileProps) {
         {/* Cover Image (derived from the series' first book with cover art) */}
         <div className="relative aspect-[2/3] bg-gray-200 dark:bg-gray-700">
           {series.coverUrl ? (
-            <Image
+            <CoverImage
               src={series.coverUrl}
               alt={`Cover of ${series.title}`}
               fill

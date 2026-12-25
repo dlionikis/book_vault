@@ -25,6 +25,7 @@ class ProgressManager: ObservableObject, ProgressManaging {
 
     // In-memory cache to avoid repeated API calls for progress
     private var progressCache: [String: CachedProgress] = [:]
+    private var sessionGeneration = UUID()
     private let cacheTTL: TimeInterval = 60 // Cache for 60 seconds
 
     private struct CachedProgress {
@@ -54,6 +55,33 @@ class ProgressManager: ObservableObject, ProgressManaging {
         self.apiClient = apiClient
         self.offlineProgressStore = offlineStore
         self.networkMonitor = networkMonitor
+    }
+
+    /// Populate the same short-lived cache used by visible library cells and
+    /// playback. Only fresh server snapshots enter this path, never disk metadata.
+    func mergeLibraryProgress(_ books: [LibraryBook]) {
+        offlineProgressStore.mergeLibraryProgress(books)
+        let now = Date()
+        for book in books {
+            guard let server = book.progress else { continue }
+            let key = book.id.uuidString
+            let local = offlineProgressStore.getProgress(bookId: key)
+            let progress = UserProgress(positionSeconds: local?.positionSeconds ?? server.positionSeconds,
+                                        completed: local?.completed ?? server.completed,
+                                        lastPlayed: local?.lastPlayed ?? server.lastPlayed)
+            progressCache[key] = CachedProgress(progress: progress, cachedAt: now)
+        }
+    }
+
+    func mostRecentlyPlayed(in books: [LibraryBook]) -> (book: Book, position: Double)? {
+        var winner: (book: LibraryBook, progress: OfflineProgressStore.LocalProgress)?
+        for book in books {
+            guard let progress = offlineProgressStore.getProgress(bookId: book.id.uuidString),
+                  progress.positionSeconds > 0,
+                  progress.lastPlayed > (winner?.progress.lastPlayed ?? .distantPast) else { continue }
+            winner = (book, progress)
+        }
+        return winner.map { ($0.book.asBook, $0.progress.positionSeconds) }
     }
 
     /// Fetch user's progress for a book
@@ -100,7 +128,9 @@ class ProgressManager: ObservableObject, ProgressManaging {
 
         DebugLogger.database("Fetching progress for book: \(bookId)")
 
+        let generation = sessionGeneration
         let response = try await apiClient.fetchProgress(bookId: uuid)
+        guard generation == sessionGeneration else { throw CancellationError() }
         let serverProgress = UserProgress(
             positionSeconds: response.positionSeconds,
             completed: response.completed,
@@ -108,22 +138,12 @@ class ProgressManager: ObservableObject, ProgressManaging {
         )
 
         // Check if local progress is newer
-        if let localProgress = offlineProgressStore.getProgress(bookId: bookId) {
-            if let serverLastPlayed = serverProgress.lastPlayed,
-               localProgress.lastPlayed > serverLastPlayed {
-                // Local is newer, return local and it will sync later
-                DebugLogger
-                    .database(
-                        "Using local progress (newer): \(localProgress.positionSeconds)s vs server: \(serverProgress.positionSeconds)s"
-                    )
-                let progress = UserProgress(
-                    positionSeconds: localProgress.positionSeconds,
-                    completed: localProgress.completed,
-                    lastPlayed: localProgress.lastPlayed
-                )
-                progressCache[bookId] = CachedProgress(progress: progress, cachedAt: Date())
-                return progress
-            }
+        if let local = offlineProgressStore.getProgress(bookId: bookId),
+           serverProgress.lastPlayed.map({ local.lastPlayed > $0 }) ?? local.needsSync {
+            let progress = UserProgress(positionSeconds: local.positionSeconds, completed: local.completed,
+                                        lastPlayed: local.lastPlayed)
+            progressCache[bookId] = CachedProgress(progress: progress, cachedAt: Date())
+            return progress
         }
 
         // Server is newer or no local, update local cache from server
@@ -149,19 +169,27 @@ class ProgressManager: ObservableObject, ProgressManaging {
     /// - Parameters:
     ///   - bookId: The book's UUID string
     ///   - positionSeconds: Current playback position in seconds
-    ///   - timestamp: Optional timestamp for conflict resolution (not currently used by APIClient)
+    ///   - timestamp: Original timestamp when replaying a pending offline save
     /// - Returns: SaveProgressResponse with updated status
     @discardableResult
     func saveProgress(
         for bookId: String,
         positionSeconds: Double,
-        timestamp _: Date? = nil
+        timestamp: Date? = nil
     ) async throws -> SaveProgressResponse {
         // Invalidate cache so next fetch gets fresh data
         progressCache.removeValue(forKey: bookId)
 
-        // Always save locally first (local-first approach)
-        offlineProgressStore.saveProgress(bookId: bookId, position: positionSeconds, completed: false)
+        // A replay already has a durable entry. Re-saving it here would advance
+        // its timestamp and make an old offline play appear newest.
+        if timestamp == nil {
+            offlineProgressStore.saveProgress(bookId: bookId, position: positionSeconds, completed: false)
+        }
+        let pending = offlineProgressStore.getProgress(bookId: bookId)
+        if let timestamp {
+            guard pending?.needsSync == true, pending?.lastPlayed == timestamp,
+                  pending?.positionSeconds == positionSeconds else { throw CancellationError() }
+        }
 
         // If offline, return a synthetic response
         if !networkMonitor.isConnected {
@@ -184,16 +212,19 @@ class ProgressManager: ObservableObject, ProgressManaging {
 
         DebugLogger.database("Saving progress to server: \(positionSeconds)s for book: \(bookId)")
 
+        let generation = sessionGeneration
         do {
-            let response = try await apiClient.updateProgress(bookId: uuid, positionSeconds: positionSeconds)
+            let response = try await apiClient.updateProgress(bookId: uuid, positionSeconds: positionSeconds, timestamp: timestamp)
+            guard generation == sessionGeneration else { throw CancellationError() }
 
-            // Mark as synced since server accepted it
-            offlineProgressStore.markSynced(bookId: bookId)
-
-            if response.updated {
-                DebugLogger.success("Progress saved and synced successfully")
-            } else {
-                DebugLogger.warning("Progress not updated (conflict detected)")
+            // Do not acknowledge a newer play that arrived during this request.
+            if offlineProgressStore.getProgress(bookId: bookId) == pending {
+                if response.updated {
+                    offlineProgressStore.markSynced(bookId: bookId)
+                } else {
+                    offlineProgressStore.updateFromServer(bookId: bookId, position: response.positionSeconds,
+                                                          completed: response.completed, lastPlayed: response.lastPlayed)
+                }
             }
 
             // Convert API response to SaveProgressResponse
@@ -207,6 +238,8 @@ class ProgressManager: ObservableObject, ProgressManaging {
                 updated: response.updated
             )
         } catch {
+            guard generation == sessionGeneration else { throw CancellationError() }
+            if timestamp != nil { throw error }
             // Server sync failed, but local save succeeded
             DebugLogger.error("Progress sync failed, will retry later", error: error)
 
@@ -257,6 +290,7 @@ class ProgressManager: ObservableObject, ProgressManaging {
 
     /// Clear all cached progress (call on logout)
     func clearCache() {
+        sessionGeneration = UUID()
         progressCache.removeAll()
     }
 }

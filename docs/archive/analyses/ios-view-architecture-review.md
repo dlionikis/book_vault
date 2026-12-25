@@ -1,9 +1,11 @@
 # iOS View Architecture Review
 
+> **Archived December 23, 2026:** Historical analysis, superseded by the [December iOS review](../completed-plans/2026-12-review/ios-current-standards-review.md) and [December documentation audit](../completed-plans/2026-12-review/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
+
 > **Status**: Review / recommendations
 > **Scope**: iOS view layer, state management, navigation, windowing
 > **Created**: July 28, 2026
-> **Companion**: [ios-mini-player-bottom-bar-plan.md](../archive/completed-plans/ios-mini-player-bottom-bar-plan.md)
+> **Companion**: [ios-mini-player-bottom-bar-plan.md](../completed-plans/ios-mini-player-bottom-bar-plan.md)
 
 ---
 
@@ -115,11 +117,11 @@ tab. Alongside that:
 - **`navigationDestination`: 0 uses.** All 25 navigations are `NavigationLink(destination:)`, the
   eager form. Inside a `ScrollView`+`LazyVGrid`, the destination view's `init` runs for **every
   visible cell**, not on tap. `BookDetailView` is 851 lines; `CatalogView` builds one per grid item
-  ([CatalogView.swift:102](../../ios/BookVault/Views/Books/CatalogView.swift#L102)). This is real
+  ([CatalogView.swift:102](../../../ios/BookVault/Views/Books/CatalogView.swift#L102)). This is real
   scroll-time cost.
 - **`NavigationPath`: 0 uses.** No programmatic deep-link routing. The push-notification deep link
   works around this by presenting a **sheet** instead of pushing
-  ([ContentView.swift:154](../../ios/BookVault/ContentView.swift#L154)) — a workaround forced by the
+  ([ContentView.swift:154](../../../ios/BookVault/ContentView.swift#L154)) — a workaround forced by the
   navigation architecture, not a design preference.
 
 **This finding is load-bearing for the mini-player change.** `NavigationView`'s safe-area propagation
@@ -181,7 +183,7 @@ worst of the three options.
   converting them keeps future audits honest.
 - **`BookDetailView` at 851 lines** with 4 nested view structs and their own `@StateObject`s. Not
   urgent, but it is the file most likely to resist change.
-- **`.ignoresSafeArea()` in `NowPlayingView`** ([line 34](../../ios/BookVault/Views/Player/NowPlayingView.swift#L34)) — verify against the new bottom bar.
+- **`.ignoresSafeArea()` in `NowPlayingView`** ([line 34](../../../ios/BookVault/Views/Player/NowPlayingView.swift#L34)) — verify against the new bottom bar.
 
 ---
 
@@ -203,7 +205,7 @@ makes regressions hard to attribute.
 
 ### Step 2 — Ship the mini-player bottom bar
 
-Per [ios-mini-player-bottom-bar-plan.md](../archive/completed-plans/ios-mini-player-bottom-bar-plan.md), now on a modern
+Per [ios-mini-player-bottom-bar-plan.md](../completed-plans/ios-mini-player-bottom-bar-plan.md), now on a modern
 navigation container. Phase 4 of that plan (the conditional `NavigationStack` migration) becomes
 unnecessary — it is absorbed by Step 1.
 

@@ -15,7 +15,7 @@
 /// Shared here rather than inlined as string literals so a rename is a compile
 /// error in the tests instead of a silent query failure at runtime.
 ///
-/// See docs/plans/ios-ui-testing-plan.md.
+/// See docs/archive/completed-plans/ios-ui-testing-plan.md.
 enum A11y {
     enum Login {
         static let username = "login.username"
@@ -31,13 +31,9 @@ enum A11y {
 
     enum Tab {
         static let catalog = "tab.catalog"
-        static let browse = "tab.browse"
-        static let search = "tab.search"
+        static let settings = "tab.settings"
         static let library = "tab.library"
         static let downloads = "tab.downloads"
-        static let restores = "tab.restores"
-        static let settings = "tab.settings"
-        static let offline = "tab.offline"
     }
 
     /// A book grid cell. Shared by Catalog and Library, which render the same

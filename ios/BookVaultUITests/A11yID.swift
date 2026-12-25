@@ -27,13 +27,9 @@ enum A11yID {
 
     enum Tab {
         static let catalog = "tab.catalog"
-        static let browse = "tab.browse"
-        static let search = "tab.search"
+        static let settings = "tab.settings"
         static let library = "tab.library"
         static let downloads = "tab.downloads"
-        static let restores = "tab.restores"
-        static let settings = "tab.settings"
-        static let offline = "tab.offline"
     }
 
     /// Book grid cell, shared by Catalog and Library.

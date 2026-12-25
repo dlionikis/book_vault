@@ -24,6 +24,9 @@ final class LibraryManagerRealTests: XCTestCase {
     // MARK: - Test Data
 
     private var testBooks: [LibraryBook]!
+    private var progressStore: OfflineProgressStore!
+    private var progressManager: BookVault.ProgressManager!
+    private var cacheDirectory: URL!
 
     // MARK: - Setup & Teardown
 
@@ -37,12 +40,16 @@ final class LibraryManagerRealTests: XCTestCase {
         mockNetworkMonitor = MockNetworkMonitor()
         mockStorageManager = MockStorageManager()
 
+        cacheDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        progressStore = OfflineProgressStore(cacheDirectory: cacheDirectory, userIdProvider: { "fixture" })
+        progressManager = BookVault.ProgressManager(apiClient: mockAPIClient, offlineStore: progressStore, networkMonitor: mockNetworkMonitor)
+
         libraryManager = LibraryManager(
             apiClient: mockAPIClient,
             libraryCacheManager: mockLibraryCacheManager,
             coverCacheManager: mockCoverCacheManager,
             networkMonitor: mockNetworkMonitor,
-            storageManager: mockStorageManager
+            storageManager: mockStorageManager, progressManager: progressManager
         )
 
         // Create test books
@@ -54,6 +61,7 @@ final class LibraryManagerRealTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        try FileManager.default.removeItem(at: cacheDirectory)
         libraryManager = nil
         mockAPIClient = nil
         mockLibraryCacheManager = nil
@@ -80,6 +88,76 @@ final class LibraryManagerRealTests: XCTestCase {
             authors: [Author(id: UUID(), name: authorName)],
             addedAt: Date()
         )
+    }
+
+    @MainActor
+    func testLastPlayedRequestCountsForLegacyAndCurrentLibraries() async throws {
+        let date = Date()
+        let response = GetProgress200Response(positionSeconds: 120, completed: true, lastPlayed: date)
+        var books = (0 ..< 100).map { _ in TestFixtures.makeLibraryBook(id: UUID(), coverUrl: nil) }
+        mockAPIClient.fetchProgressResult = .success(response)
+        mockAPIClient.libraryFixtureDelay = .milliseconds(5)
+
+        for legacy in [true, false] {
+            progressStore.clearCache()
+            progressManager.clearCache()
+            libraryManager.clearCache()
+            for index in books.indices { books[index].progress = legacy ? nil : response }
+            mockAPIClient.fetchProgressCalls = []
+            mockAPIClient.fetchLibraryCalls = 0
+            mockAPIClient.fetchLibraryResult = .success(.init(books: books, total: books.count))
+            let clock = ContinuousClock()
+            let start = clock.now
+            let recent = try await libraryManager.mostRecentlyPlayed(online: true)
+            print("Last-played fixture legacy=\(legacy) rows=100 elapsed=\(start.duration(to: clock.now))")
+            XCTAssertEqual(recent?.book.id, books.first?.id)
+            XCTAssertEqual(recent?.position, 120)
+            XCTAssertEqual(mockAPIClient.fetchLibraryCalls, 1)
+            XCTAssertEqual(mockAPIClient.fetchProgressCalls.count, legacy ? books.count : 0)
+            // A grid cell accessing the same progress uses the warm snapshot.
+            _ = try await progressManager.fetchProgress(for: books[12].id.uuidString)
+            XCTAssertEqual(mockAPIClient.fetchProgressCalls.count, legacy ? books.count : 0)
+        }
+    }
+
+    @MainActor
+    func testLastPlayedFiltersMembershipAndMergesPendingPlaybackAndResets() async throws {
+        let outsideLibrary = UUID().uuidString
+        let reset = testBooks[0].id.uuidString
+        let pending = testBooks[1].id.uuidString
+        progressStore.updateFromServer(bookId: reset, position: 120, completed: false, lastPlayed: Date())
+        progressStore.saveProgress(bookId: pending, position: 90)
+        progressStore.saveProgress(bookId: outsideLibrary, position: 999)
+        testBooks[0].progress = .init(positionSeconds: 0, completed: false)
+        testBooks[1].progress = .init(positionSeconds: 5, completed: false, lastPlayed: .distantPast)
+        testBooks[2].progress = .init(positionSeconds: 0, completed: true, lastPlayed: .distantFuture)
+        mockAPIClient.fetchLibraryResult = .success(.init(books: testBooks, total: 3))
+        let recent = try await libraryManager.mostRecentlyPlayed(online: true)
+        XCTAssertEqual(recent?.book.id.uuidString, pending)
+        XCTAssertEqual(recent?.position, 90)
+        XCTAssertNil(progressStore.getProgress(bookId: reset))
+        XCTAssertTrue(progressStore.getProgress(bookId: pending)?.needsSync == true)
+        // Even with a network path, an offline-authenticated reader uses local data.
+        let offline = try await libraryManager.mostRecentlyPlayed(online: false)
+        XCTAssertEqual(offline?.book.id.uuidString, pending)
+        XCTAssertEqual(mockAPIClient.fetchLibraryCalls, 1)
+        XCTAssertTrue(mockAPIClient.fetchProgressCalls.isEmpty)
+    }
+
+    @MainActor
+    func testLogoutDuringLibraryFetchDiscardsOldReaderResponse() async throws {
+        mockAPIClient.fetchLibraryResult = .success(.init(books: testBooks, total: 3))
+        mockAPIClient.libraryFixtureDelay = .milliseconds(100)
+        let started = expectation(description: "Library request started")
+        mockAPIClient.didStartLibraryRequest = { started.fulfill() }
+        let request = Task { try await libraryManager.mostRecentlyPlayed(online: true) }
+        await fulfillment(of: [started], timeout: 5)
+        libraryManager.clearCache()
+        do {
+            _ = try await request.value
+            XCTFail("The signed-out reader's request should have been invalidated")
+        } catch is CancellationError {}
+        XCTAssertTrue(mockLibraryCacheManager.saveLibraryCalls.isEmpty)
     }
 
     // MARK: - Fetch Library Books Tests (Online)

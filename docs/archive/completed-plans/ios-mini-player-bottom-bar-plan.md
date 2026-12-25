@@ -2,7 +2,7 @@
 
 > **Status**: ✅ **Complete.** Phases 1–3 implemented and the manual matrix walked (July 30, 2026;
 > ordering changed — see §2). Open questions 2–4 remain as deliberate follow-ups, not blockers —
-> "dismiss mini-player" is tracked on the roadmap in [STATUS.md](../STATUS.md).
+> "dismiss mini-player" is tracked on the roadmap in [STATUS.md](../../STATUS.md).
 > **Scope**: iOS app only (no API, DB, or web changes)
 > **Created**: July 28, 2026 · **Revised** July 30, 2026 after Plan A landed
 > **Prerequisites landed**: A5 `NavigationStack` migration (#135) · XCUITest harness (#137, #138)
@@ -46,10 +46,10 @@ area of every screen end at the **top edge of that bar** so nothing is ever occl
 
 `ContentView` renders a `ZStack(alignment: .top)` containing the `TabView`, with `MiniPlayerView`
 floated on top inside a `VStack { MiniPlayerView; Spacer() }`
-([ContentView.swift:66-144](../../ios/BookVault/ContentView.swift#L66-L144)).
+([ContentView.swift:66-144](../../../ios/BookVault/ContentView.swift#L66-L144)).
 
 `MiniPlayerView` is a 68pt-tall, 70%-width, right-aligned rounded card with a shadow
-([MiniPlayerView.swift:13-87](../../ios/BookVault/Components/MiniPlayerView.swift#L13-L87)).
+([MiniPlayerView.swift:13-87](../../../ios/BookVault/Components/MiniPlayerView.swift#L13-L87)).
 The 70%/right-aligned geometry exists specifically to dodge the leading-edge navigation title and
 back button — a constraint that **disappears** once it moves to the bottom.
 
@@ -150,7 +150,7 @@ the bar and was **clipped mid-title** (verified by screenshot).
 
 **Correct placement: inside the `NavigationStack`, on the scrollable content.** That is where
 `.miniPlayerInset()` is applied in all 7 tab roots. See
-[MiniPlayerInset.swift](../../ios/BookVault/Components/MiniPlayerInset.swift), which records these
+[MiniPlayerInset.swift](../../../ios/BookVault/Components/MiniPlayerInset.swift), which records these
 measurements so the two dead ends are not retried.
 
 ---
@@ -172,15 +172,15 @@ measurements so the two dead ends are not retried.
 
 ### 3.2 Layout / no-occlusion (the core of this change)
 
-| ID  | Requirement                                                                                                                                                                                                                                                                                   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L1  | **The usable content area of every screen ends at the top edge of the mini bar.** No screen's content is clipped, hidden, or unreachable behind it.                                                                                                                                           |
-| L2  | Scrollable content can scroll _under_ the bars visually, but its **content inset** must stop above the mini bar, so the last row is fully scrollable into view.                                                                                                                               |
-| L3  | Bottom-pinned UI in any screen (buttons, toolbars, "Load More" affordances) sits above the mini bar.                                                                                                                                                                                          |
-| L4  | When the bar is absent, no phantom bottom gap remains.                                                                                                                                                                                                                                        |
-| L5  | The bar spans the full window width and reserves the bottom safe area (home indicator) beneath its content, so no content draws into the indicator region.                                                                                                                                    |
-| L6  | Layout is correct on notched, Dynamic Island, and home-button devices, and in both orientations if landscape is supported.                                                                                                                                                                    |
-| L7  | The keyboard must not push the mini bar up over content or leave it stranded mid-screen — existing `.ignoresSafeArea(.keyboard)` at [ContentView.swift:145](../../ios/BookVault/ContentView.swift#L145) needs re-verification against the new bottom placement, most visibly on `SearchView`. |
+| ID  | Requirement                                                                                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| L1  | **The usable content area of every screen ends at the top edge of the mini bar.** No screen's content is clipped, hidden, or unreachable behind it.                                                                                                                                              |
+| L2  | Scrollable content can scroll _under_ the bars visually, but its **content inset** must stop above the mini bar, so the last row is fully scrollable into view.                                                                                                                                  |
+| L3  | Bottom-pinned UI in any screen (buttons, toolbars, "Load More" affordances) sits above the mini bar.                                                                                                                                                                                             |
+| L4  | When the bar is absent, no phantom bottom gap remains.                                                                                                                                                                                                                                           |
+| L5  | The bar spans the full window width and reserves the bottom safe area (home indicator) beneath its content, so no content draws into the indicator region.                                                                                                                                       |
+| L6  | Layout is correct on notched, Dynamic Island, and home-button devices, and in both orientations if landscape is supported.                                                                                                                                                                       |
+| L7  | The keyboard must not push the mini bar up over content or leave it stranded mid-screen — existing `.ignoresSafeArea(.keyboard)` at [ContentView.swift:145](../../../ios/BookVault/ContentView.swift#L145) needs re-verification against the new bottom placement, most visibly on `SearchView`. |
 
 ### 3.3 Visual
 
@@ -227,7 +227,7 @@ material (V2) while extending under the row into the safe area (L5).
 
 Original steps:
 
-**File**: [ios/BookVault/Components/MiniPlayerView.swift](../../ios/BookVault/Components/MiniPlayerView.swift)
+**File**: [ios/BookVault/Components/MiniPlayerView.swift](../../../ios/BookVault/Components/MiniPlayerView.swift)
 
 1. Delete the `GeometryReader` and the `frame(width: geometry.size.width * 0.70)` /
    `.frame(maxWidth: .infinity, alignment: .trailing)` pair — obsolete at the bottom (V1).
@@ -264,7 +264,7 @@ de-indented one level as a result, which makes the diff larger than the change.
 
 Original steps:
 
-**File**: [ios/BookVault/ContentView.swift](../../ios/BookVault/ContentView.swift)
+**File**: [ios/BookVault/ContentView.swift](../../../ios/BookVault/ContentView.swift)
 
 1. Remove the `ZStack(alignment: .top)` wrapper and the `VStack { MiniPlayerView(); Spacer() }`
    overlay block (lines 66, 135–143).

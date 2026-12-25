@@ -69,11 +69,13 @@ final class StorageManagerRealTests: XCTestCase {
     // MARK: - Initialization Tests
 
     @MainActor
-    func testInitialization_CreatesDirectoryStructure() {
+    func testInitialization_CreatesDirectoryStructure() throws {
         // Given: A fresh storage manager
         // Then: Downloads directory should exist
         let downloadsDir = tempDirectory.appendingPathComponent("downloads")
         XCTAssertTrue(FileManager.default.fileExists(atPath: downloadsDir.path))
+
+        XCTAssertEqual(try downloadsDir.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
 
         // And: Audiobooks subdirectory should exist
         let audiobooksDir = downloadsDir.appendingPathComponent("audiobooks")

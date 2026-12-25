@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import BackButton from '@/components/BackButton';
 import { prisma } from '@/lib/db';
 import { getCoverUrl } from '@/lib/media';
@@ -52,7 +52,7 @@ function RestoreCard({ row, subtitle }: { row: RestoreRow; subtitle: string }) {
     >
       <div className="relative h-16 w-12 flex-shrink-0 overflow-hidden rounded bg-gray-200 dark:bg-gray-700">
         {row.book.coverUrl && (
-          <Image src={row.book.coverUrl} alt={row.book.title} fill className="object-cover" />
+          <CoverImage src={row.book.coverUrl} alt={row.book.title} fill className="object-cover" />
         )}
       </div>
       <div className="min-w-0 flex-1">

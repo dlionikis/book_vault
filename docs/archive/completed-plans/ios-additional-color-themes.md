@@ -1,5 +1,7 @@
 # feat(ios): Add more app color themes
 
+> **Archived December 23, 2026:** Completed implementation or dated validation record. See the [documentation audit](2026-12-review/documentation-audit-2026-12.md) for current dispositions.
+
 Status: Implemented and verified locally on the iPhone 17e simulator (iOS 27.0), December 20, 2026.
 
 ## Request

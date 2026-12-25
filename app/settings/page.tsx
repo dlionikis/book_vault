@@ -74,7 +74,7 @@ export default function SettingsPage() {
             href="/"
             className="text-sm text-blue-600 dark:text-blue-400 hover:underline mb-2 inline-block"
           >
-            ← Back to Library
+            ← Back to Home
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
@@ -138,13 +138,14 @@ export default function SettingsPage() {
                 Appearance
               </h2>
               <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <fieldset>
+                  <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                     Theme
-                  </label>
+                  </legend>
                   {mounted ? (
                     <div className="flex gap-3">
                       <button
+                        aria-pressed={theme === 'light'}
                         onClick={() => setTheme('light')}
                         className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all ${
                           theme === 'light'
@@ -153,11 +154,14 @@ export default function SettingsPage() {
                         }`}
                       >
                         <div className="flex items-center justify-center gap-2">
-                          <span className="text-2xl">☀️</span>
+                          <span aria-hidden="true" className="text-2xl">
+                            ☀️
+                          </span>
                           <span className="font-medium text-gray-900 dark:text-white">Light</span>
                         </div>
                       </button>
                       <button
+                        aria-pressed={theme === 'dark'}
                         onClick={() => setTheme('dark')}
                         className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all ${
                           theme === 'dark'
@@ -166,11 +170,14 @@ export default function SettingsPage() {
                         }`}
                       >
                         <div className="flex items-center justify-center gap-2">
-                          <span className="text-2xl">🌙</span>
+                          <span aria-hidden="true" className="text-2xl">
+                            🌙
+                          </span>
                           <span className="font-medium text-gray-900 dark:text-white">Dark</span>
                         </div>
                       </button>
                       <button
+                        aria-pressed={theme === 'system'}
                         onClick={() => setTheme('system')}
                         className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all ${
                           theme === 'system'
@@ -179,7 +186,9 @@ export default function SettingsPage() {
                         }`}
                       >
                         <div className="flex items-center justify-center gap-2">
-                          <span className="text-2xl">💻</span>
+                          <span aria-hidden="true" className="text-2xl">
+                            💻
+                          </span>
                           <span className="font-medium text-gray-900 dark:text-white">System</span>
                         </div>
                       </button>
@@ -194,7 +203,7 @@ export default function SettingsPage() {
                   <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                     Choose your preferred color scheme
                   </p>
-                </div>
+                </fieldset>
               </div>
             </div>
 

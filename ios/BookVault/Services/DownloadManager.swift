@@ -871,28 +871,13 @@ extension DownloadManager: URLSessionDownloadDelegate {
 
         // CRITICAL: The temp file at `location` is only valid during this callback!
         // We must move it synchronously before returning, then update UI on main actor.
-        let fileManager = FileManager.default
-        let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let audiobooksDir = documentsURL.appendingPathComponent("downloads/audiobooks")
-
-        // Get the correct file extension (thread-safe access)
         let fileExtension = fileExtensionStorage.get(for: bookId)
         let destinationPath = audiobooksDir.appendingPathComponent("\(bookId).\(fileExtension)")
 
         do {
-            // Ensure directory exists
-            if !fileManager.fileExists(atPath: audiobooksDir.path) {
-                try fileManager.createDirectory(at: audiobooksDir, withIntermediateDirectories: true)
-                DebugLogger.storage("Created audiobooks directory from delegate")
-            }
-
-            // Remove existing file if present
-            if fileManager.fileExists(atPath: destinationPath.path) {
-                try fileManager.removeItem(at: destinationPath)
-            }
-
-            // Move temp file to permanent location (must happen synchronously!)
-            try fileManager.moveItem(at: location, to: destinationPath)
+            try Self.storeDownloadedFile(at: location, response: downloadTask.response, destination: destinationPath)
 
             DebugLogger.storage("Moved download to: \(destinationPath.lastPathComponent)")
 
@@ -901,10 +886,25 @@ extension DownloadManager: URLSessionDownloadDelegate {
                 await self.handleDownloadComplete(bookId: bookId, savedPath: destinationPath)
             }
         } catch {
-            DebugLogger.error("Failed to move downloaded file", error: error)
             Task { @MainActor in
-                self.activeDownloads[bookId]?.state = .failed(error: error.localizedDescription)
+                self.handleDownloadError(bookId: bookId, error: error)
             }
+        }
+    }
+
+    /// URLSession also delivers HTTP error bodies through didFinishDownloadingTo.
+    /// Validate before replacing an existing playable file or adding metadata.
+    nonisolated static func storeDownloadedFile(at temporaryURL: URL, response: URLResponse?, destination: URL) throws {
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard (200 ..< 300).contains(http.statusCode) else {
+            throw APIError.serverError(http.statusCode, HTTPURLResponse.localizedString(forStatusCode: http.statusCode))
+        }
+        let files = FileManager.default
+        try files.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if files.fileExists(atPath: destination.path) {
+            _ = try files.replaceItemAt(destination, withItemAt: temporaryURL)
+        } else {
+            try files.moveItem(at: temporaryURL, to: destination)
         }
     }
 

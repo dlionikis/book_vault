@@ -1,93 +1,20 @@
-# Dependency Deferrals
+# Dependency deferrals
 
-> **Created**: August 1, 2026
-> **Status**: 3 open items. Two are blocked upstream; one is ours to schedule.
-> **Security refresh**: November 29, 2026
-> **History**: Carried forward from the completed
-> [dependency major-upgrade ladder](../archive/completed-plans/dependency-major-upgrades.md)
-> (Phases 1–6, Node 20→24, Prisma 7 + ESM, arm64/Graviton). Read that for the migration
-> write-ups and for why these four were held back.
+Reviewed December 24, 2026 against the lockfile and public npm registry. The [major-upgrade ladder](../archive/completed-plans/dependency-major-upgrades.md) records earlier migrations.
 
-This is a **watch list**, not a plan. Each entry says what blocks it and what to re-check.
-When one unblocks, give it its own branch, plan and PR — these are majors, not routine bumps.
+## Major upgrades
 
----
+| Package      | Locked | Upstream stable | Decision and recheck trigger                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------ | ------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tailwind CSS | 3.4.19 | 4.3.5           | Schedule independently. The app uses `tailwind.config.ts`. A CSS-first migration needs visual comparisons of representative screens, component states and dark mode. [Tailwind metadata](https://registry.npmjs.org/tailwindcss/4.3.5)                                                                                                                                                        |
+| TypeScript   | 5.9.3  | 7.1.2           | The old wait for 7.1 has elapsed. The lint stack still caps TypeScript below 6.1.0. Recheck when both typescript-eslint and Next's ESLint config declare TS 7 support. [typescript-eslint 8.77.0](https://registry.npmjs.org/typescript-eslint/8.77.0) · [eslint-config-next 16.5.3](https://registry.npmjs.org/eslint-config-next/16.5.3)                                                    |
+| ESLint       | 9.39.5 | 10.17.0         | typescript-eslint accepts 10. Next's plugin dependencies still have peer ceilings at 9. Recheck the plugin peer ranges before a candidate install and lint run. [Import 2.32.0](https://registry.npmjs.org/eslint-plugin-import/2.32.0) · [React 7.37.5](https://registry.npmjs.org/eslint-plugin-react/7.37.5) · [JSX a11y 6.10.2](https://registry.npmjs.org/eslint-plugin-jsx-a11y/6.10.2) |
 
-## Ours to schedule
+## Production audit and scoped overrides
 
-### `tailwindcss` 3 → 4
+On December 24 the starting lockfile had three high and three moderate package findings in `npm audit --omit=dev`. Two distinct high advisories affected es-toolkit and MySQL2. npm also flagged Prisma through its MySQL2 dependency. Recharts accepts es-toolkit 1.54.0. The updated lockfile also resolves baseline-browser-mapping 2.11.46, Smithy middleware-compression 4.6.2 and fflate 0.8.3. The refreshed production audit reported **zero findings** and `npm run security:audit` passed with an empty exception list. [es-toolkit advisory](https://github.com/advisories/GHSA-mc5p-3gj7-h877) · [MySQL2 advisory](https://github.com/advisories/GHSA-f763-mv98-7rv9)
 
-**Nothing external blocks this.** It is deferred purely on risk appetite.
+- **Effect.** The installed `@prisma/config@7.10.1` still pins Effect 3.20.0. Keep its scoped 3.22.1 override. Revisit when the installed Prisma stack removes the dependency or requires a patched release. [Config metadata](https://registry.npmjs.org/@prisma%2fconfig/7.10.1) · [Effect advisory](https://github.com/advisories/GHSA-7589-6fvf-x4pw)
+- **MySQL2.** Prisma 7.10.1 pins 3.24.4. The override for that exact Prisma release selects 3.26.1, the release used by upstream Prisma 8.0.1. Book Vault uses Prisma's PostgreSQL adapter. Remove the override when the project adopts a CLI with a patched dependency. [Prisma 7.10.1 metadata](https://registry.npmjs.org/prisma/7.10.1) · [Prisma 8.0.1 metadata](https://registry.npmjs.org/prisma/8.0.1)
 
-- Tailwind 4 is a **CSS-first config overhaul**; we use `tailwind.config.ts`, which the new
-  model replaces.
-- Real UI-regression risk across the whole app. A green `validate:full` is **not** sufficient
-  evidence here — this needs visual review (Storybook is the natural harness, plus a pass over
-  dark mode, which every component is expected to support).
-- Current: we are on 3.4.x; Tailwind is at 4.3.3 (Aug 1, 2026).
-
-**When taken on**: its own plan doc, its own PR, and a deliberate visual diff — not folded into
-another dependency pass.
-
----
-
-## Blocked upstream
-
-### `typescript` 5.9 → 7
-
-**Blocked on typescript-eslint.** TS 7.0 (the Go-native compiler) is GA, but shipped without a
-stable programmatic API, and typescript-eslint closed the support issue "not planned" pending
-TS 7.1.
-
-- Our lint gate runs `eslint-config-next/typescript`, i.e. typescript-eslint under the hood, so
-  TS 7 **breaks `npm run lint`** outright.
-- Re-verified Aug 1, 2026: TS is 7.0.2, but the latest `typescript-eslint` (8.65.0) still
-  declares `"typescript": ">=4.8.4 <6.1.0"`. The ceiling has not moved.
-
-**Re-check trigger**: TS 7.1 ships (~Oct 2026), or `typescript-eslint` raises its peer range.
-Verify with `npm view typescript-eslint peerDependencies`.
-
-### `eslint` 9 → 10
-
-**Not blocked on its own, but coupled to TS 7.** eslint 10.8.0 is out and typescript-eslint 8.65
-already accepts `^10.0.0`, so the peer story has improved.
-
-Held back because there is no benefit to taking the plugin churn separately — no advisory
-pressure, and the TS 7 work will touch the same surface. Do them together.
-
-**Re-check trigger**: whenever TS 7 unblocks.
-
-## Resolved security deferrals — November 29, 2026
-
-The CI security audit exposed new advisories against the August dependency tree.
-Compatible updates now clear every high/critical production advisory:
-
-- Next.js **16.4.6** and matching ESLint config replace 16.2.x. Next now declares
-  `sharp: ^0.35.5`, so our **Sharp 0.35.6** satisfies its range and is deduped into
-  the optimizer. This resolves the earlier Sharp upgrade blocker. Next also
-  bundles patched PostCSS **8.5.23**.
-- Prisma CLI, client, and PostgreSQL adapter move together to **7.10.1**, which
-  updates its vulnerable MySQL2 and DeepmergeTS dependencies.
-- Zod moves to **4.6.7**. The lockfile also refreshes Fast URI **3.1.9**, Nano ID
-  **3.3.20**, and Source Map JS **1.3.0** within their parent packages' ranges.
-- `@prisma/config@7.10.1` still pins Effect **3.20.0**. A scoped npm override selects
-  patched **3.22.1** for that package only. This fixes
-  [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) without
-  downgrading Prisma or overriding unrelated Effect consumers. Prisma generation,
-  migrations, and the full application validation gate verify compatibility.
-
-**Override removal trigger**: Prisma's config package pins a patched Effect
-version (3.22.1 or later); remove the override after resolving and rechecking the
-production audit and Prisma generation/migrations.
-
-## Audit policy
-
-`npm run security:audit` continues to block every unaccepted high/critical
-production advisory. The five old Next/PostCSS/Sharp exceptions have been removed
-from `scripts/audit-check.mjs`; none remain accepted. Do not add fixable advisories
-as exceptions or downgrade packages to silence the audit.
-
-At this refresh, `npm audit --omit=dev` reports **0 high, 0 critical, and 3 moderate**
-findings. The moderate findings (`@smithy/middleware-compression`,
-`baseline-browser-mapping`, and `fflate`) are below the existing CI blocking
-threshold. Development-only audit findings are outside that production gate.
+For either override change, inspect the installed tree with `npm ls effect mysql2`, run the production audit, generate the Prisma client, apply migrations to an empty local PostgreSQL database and run the database suites. Prisma CLI, client and adapter upgrades stay coordinated. [Backend audit results](../archive/completed-plans/2026-12-review/backend-audit-results.md)

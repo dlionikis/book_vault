@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>BookVault audiobook icon concept</title>
+  <defs>
+    <linearGradient id="navy" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#48678D"/><stop offset=".6" stop-color="#2D4366"/><stop offset="1" stop-color="#1B2742"/>
+    </linearGradient>
+    <linearGradient id="cloth" x2=".8" y2="1">
+      <stop stop-color="#C6F2F6"/><stop offset=".48" stop-color="#91D7E6"/><stop offset="1" stop-color="#59AFCB"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".6" y2="1">
+      <stop stop-color="#FFFEF5"/><stop offset=".6" stop-color="#F1F4EF"/><stop offset="1" stop-color="#D4E4E9"/>
+    </linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <path fill="url(#navy)" d="M0 0h1024v1024H0z"/>
+  <g transform="matrix(1 -.16 0 1 0 76)">
+    <path d="M241 304q0-52 55-52h459q28 0 28 29v459q0 31-35 40H302q-61 0-61-56z" fill="#10203B" opacity=".55" filter="url(#shadow)"/>
+    <!-- Back board, page block and ribbon at the foot of the book. -->
+    <path d="M238 656h526l24 69q6 22-21 29H302q-64 0-64-58z" fill="url(#cloth)"/>
+    <path d="M289 653h463q-11 35 6 76H306q-44 0-44-36t27-40z" fill="#BECED3"/>
+    <path d="M304 681h444m-446 18h446m-443 18h447" stroke="#E9F0EE" stroke-width="5"/>
+    <path id="ribbon" d="M638 676h48v107l-24-15-24 15z" fill="#387792"/>
+    <!-- Front board and curved cloth binding. -->
+    <path d="M238 286q0-56 59-56h463q25 0 25 26v385q0 31-29 31H303q-57 0-65 33z" fill="url(#ivory)"/>
+    <path d="M238 286q0-56 59-56h30v442h-22q-41 0-42 28 0 25 40 29v25q-65-2-65-61z" fill="url(#cloth)"/>
+    <path id="seam" d="M328 235v432" stroke="#82A9B5" opacity=".33" stroke-width="5"/>
+    <!-- Foil-stamped audio mark, centered on the visible front cover. -->
+    <g id="wave" stroke="#2A4764" stroke-width="28" stroke-linecap="round">
+      <path d="M441 449v28m51-59v92m51-132v169m51-139v111m51-81v48"/>
+    </g>
+  </g>
+</svg>

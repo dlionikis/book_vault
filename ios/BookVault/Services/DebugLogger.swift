@@ -237,35 +237,24 @@ class DebugLogger {
     static func apiRequest(
         method: String,
         path: String,
-        body: String? = nil,
         file: String = #file,
         function: String = #function,
         line: Int = #line
     ) {
-        var message = "API Request: \(method) \(path)"
-        if let body {
-            message += " | Body: \(body)"
-        }
-        network(message, file: file, function: function, line: line)
+        network("API Request: \(method) \(path)", file: file, function: function, line: line)
     }
 
-    /// Log an API response with status code
-    /// - Note: The body parameter uses @autoclosure to defer evaluation until logging is actually needed.
-    ///         This means expensive body formatting (like JSON truncation) is skipped entirely in release builds.
+    /// Responses can contain access tokens and signed URLs. Record only routing and status.
     static func apiResponse(
         path: String,
         statusCode: Int,
-        body: @autoclosure () -> String? = nil,
         file: String = #file,
         function: String = #function,
         line: Int = #line
     ) {
         guard isEnabled else { return }
 
-        var message = "API Response: \(path) | Status: \(statusCode)"
-        if let bodyValue = body() {
-            message += " | Body: \(bodyValue)"
-        }
+        let message = "API Response: \(path) | Status: \(statusCode)"
 
         // Use different categories based on status code
         let category: Category = switch statusCode {

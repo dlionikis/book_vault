@@ -28,7 +28,7 @@ protocol APIClientProtocol: Sendable {
 
     // Progress
     func fetchProgress(bookId: UUID) async throws -> GetProgress200Response
-    func updateProgress(bookId: UUID, positionSeconds: Double) async throws -> UpdateProgress200Response
+    func updateProgress(bookId: UUID, positionSeconds: Double, timestamp: Date?) async throws -> UpdateProgress200Response
     func setProgressStatus(bookId: UUID, status: SetProgressStatusRequest.Status) async throws
         -> GetProgress200Response
 

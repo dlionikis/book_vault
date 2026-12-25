@@ -23,7 +23,7 @@ private struct CacheEntry<T> {
 
 // MARK: - SearchManager
 
-/// Manages search and browse functionality with caching and debouncing
+/// Manages search and browse functionality with caching
 @MainActor
 class SearchManager: ObservableObject {
     static let shared = SearchManager()
@@ -48,12 +48,6 @@ class SearchManager: ObservableObject {
 
     private let searchCacheTTL: TimeInterval = 300 // 5 minutes
     private let browseCacheTTL: TimeInterval = 600 // 10 minutes
-
-    // MARK: - Debouncing
-
-    /// Debounce task for search suggestions
-    private var suggestionDebounceTask: Task<Void, Never>?
-    private let suggestionDebounceDelay: TimeInterval = 0.3 // 300ms
 
     private init() {
         // Listen for memory warnings to clear cache
@@ -137,7 +131,7 @@ class SearchManager: ObservableObject {
         // Check cache first (include limit in key to avoid returning wrong page size)
         let cacheKey = "\(query)_\(page)_\(limit)"
         if let cached = searchCache[cacheKey], !cached.isExpired {
-            DebugLogger.network("Returning cached search results for: \(query) (page \(page), limit \(limit))")
+            DebugLogger.network("Returning cached search results (page \(page), limit \(limit))")
             return cached.data
         }
 
@@ -163,7 +157,7 @@ class SearchManager: ObservableObject {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
-        DebugLogger.network("Searching for: \(query) (page \(page), limit \(limit))")
+        DebugLogger.network("Searching catalog (page \(page), limit \(limit))")
 
         let (data, response) = try await URLSession.shared.data(for: request)
 
@@ -175,36 +169,23 @@ class SearchManager: ObservableObject {
             throw APIError.serverError(httpResponse.statusCode, nil)
         }
 
-        // DEBUG: Log raw JSON response
-        if let jsonString = String(data: data, encoding: .utf8) {
-            DebugLogger.verbose("Raw search JSON response:\n\(jsonString)")
-        }
-
         let decoder = createDecoder()
         let result = try decoder.decode(SearchAll200Response.self, from: data)
 
+        try Task.checkCancellation()
         // Cache the result
         searchCache[cacheKey] = CacheEntry(data: result, timestamp: Date(), ttl: searchCacheTTL)
 
         return result
     }
 
-    /// Gets search suggestions (autocomplete) with debouncing
-    /// - Parameter query: Search query string (minimum 1 character)
+    /// Gets search suggestions (autocomplete)
+    /// - Parameter query: Search query string (minimum 2 characters)
     /// - Returns: Top 5 book suggestions and top 5 author suggestions
     func getSearchSuggestions(query: String) async throws -> GetSearchSuggestions200Response {
-        // Cancel any pending debounce task
-        suggestionDebounceTask?.cancel()
-
-        // Wait for debounce delay
-        try await Task.sleep(nanoseconds: UInt64(suggestionDebounceDelay * 1_000_000_000))
-
-        // Check if task was cancelled during sleep
-        try Task.checkCancellation()
-
         // Check cache first
         if let cached = suggestionsCache[query], !cached.isExpired {
-            DebugLogger.network("Returning cached suggestions for: \(query)")
+            DebugLogger.network("Returning cached suggestions")
             return cached.data
         }
 
@@ -228,7 +209,7 @@ class SearchManager: ObservableObject {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
-        DebugLogger.network("Getting suggestions for: \(query)")
+        DebugLogger.network("Getting suggestions")
 
         let (data, response) = try await URLSession.shared.data(for: request)
 
@@ -237,21 +218,13 @@ class SearchManager: ObservableObject {
         }
 
         guard httpResponse.statusCode == 200 else {
-            // DEBUG: Log error response
-            if let errorString = String(data: data, encoding: .utf8) {
-                DebugLogger.error("Suggestions API error (\(httpResponse.statusCode)): \(errorString)")
-            }
             throw APIError.serverError(httpResponse.statusCode, nil)
-        }
-
-        // DEBUG: Log raw JSON response
-        if let jsonString = String(data: data, encoding: .utf8) {
-            DebugLogger.verbose("Raw suggestions JSON response:\n\(jsonString)")
         }
 
         let decoder = createDecoder()
         let result = try decoder.decode(GetSearchSuggestions200Response.self, from: data)
 
+        try Task.checkCancellation()
         // Cache the result
         suggestionsCache[query] = CacheEntry(data: result, timestamp: Date(), ttl: searchCacheTTL)
 
@@ -374,7 +347,6 @@ class SearchManager: ObservableObject {
         }
 
         DebugLogger.network("Fetching \(cachePrefix) list (page \(page), limit \(limit))")
-        DebugLogger.verbose("Request URL: \(url.absoluteString)")
 
         let (data, response) = try await URLSession.shared.data(for: request)
 
@@ -384,11 +356,6 @@ class SearchManager: ObservableObject {
 
         guard httpResponse.statusCode == 200 else {
             throw APIError.serverError(httpResponse.statusCode, nil)
-        }
-
-        // DEBUG: Log raw JSON response
-        if let jsonString = String(data: data, encoding: .utf8) {
-            DebugLogger.verbose("Raw JSON response for \(cachePrefix) list (page \(page)):\n\(jsonString)")
         }
 
         let decoder = createDecoder()
@@ -477,13 +444,6 @@ class SearchManager: ObservableObject {
 
         guard httpResponse.statusCode == 200 else {
             throw APIError.serverError(httpResponse.statusCode, nil)
-        }
-
-        // DEBUG: Log raw JSON response
-        if let jsonString = String(data: data, encoding: .utf8) {
-            DebugLogger.verbose("Raw JSON response for \(path):\n\(jsonString)")
-        } else {
-            DebugLogger.warning("Could not convert response data to string for \(path)")
         }
 
         let decoder = createDecoder()

@@ -4,9 +4,10 @@
 //
 //  Lists the user's archive-restore requests (in-progress + completed in the
 //  last 7 days), mirroring the web /library/restores page. Reached from
-//  Settings → Restore Requests. Auto-refreshes while any restore is active.
+//  Downloads → Restore Requests. Auto-refreshes while any restore is active.
 //
 
+import Combine
 import SwiftUI
 
 // MARK: - RestoreRequestsViewModel
@@ -28,12 +29,13 @@ final class RestoreRequestsViewModel: ObservableObject {
     }
 
     /// Any restore still in progress — drives the auto-refresh timer.
-    var hasActive: Bool { !active.isEmpty }
+    var hasInProgress: Bool { active.contains { $0.status == .inProgress } }
 
     /// True only once a successful load returned zero requests.
     var isEmpty: Bool { hasLoadedOnce && !loadFailed && active.isEmpty && recent.isEmpty }
 
     func load() async {
+        guard !isLoading else { return }
         isLoading = true
         defer {
             isLoading = false
@@ -65,7 +67,7 @@ final class RestoreRequestsViewModel: ObservableObject {
         case .completed:
             return "Ready to play"
         case .failed:
-            return "Restore failed — tap to try again"
+            return "Restore failed — open book to retry"
         }
     }
 }
@@ -91,6 +93,7 @@ struct RestoreRequestsView: View {
                 list
             }
         }
+        .miniPlayerInset()
         .paletteScreen()
         .navigationTitle("Restore Requests")
         .navigationBarTitleDisplayMode(.inline)
@@ -98,7 +101,7 @@ struct RestoreRequestsView: View {
             await viewModel.load()
         }
         .onReceive(refreshTimer) { _ in
-            guard viewModel.hasActive else { return }
+            guard viewModel.hasInProgress else { return }
             Task { await viewModel.load() }
         }
         .refreshable {
@@ -111,7 +114,7 @@ struct RestoreRequestsView: View {
     private var list: some View {
         List {
             if !viewModel.active.isEmpty {
-                Section("Restoring (\(viewModel.active.count))") {
+                Section("Pending and failed (\(viewModel.active.count))") {
                     ForEach(viewModel.active, id: \.id) { RestoreRequestRow(request: $0) }
                 }
                 .paletteListRow()

@@ -222,7 +222,7 @@
 - User can reorder books in lists
 - Lists sync between web and mobile
 
-**Implementation Notes**: Will require backend API development first (see [roadmap/user-lists.md](../roadmap/user-lists.md))
+**Implementation Notes**: Will require backend API development first (see roadmap/user-lists.md (historical document not retained))
 
 ---
 

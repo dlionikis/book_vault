@@ -235,7 +235,7 @@ The implementation fully integrates with the `LibraryManager` created in Phase 2
 - Update tab icons and order
 - Set default tab to Catalog
 
-See [library-ux-alignment-plan.md](library-ux-alignment-plan.md) for full implementation plan.
+See library-ux-alignment-plan.md (historical document not retained) for full implementation plan.
 
 ---
 

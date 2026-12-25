@@ -10,29 +10,29 @@ import SwiftUI
 
 // MARK: - OfflineModeView
 
-/// Informational view shown in the "Offline" tab when device is offline
+/// Offline content for tabs that require the catalog service.
 /// Explains what features are available and unavailable
 struct OfflineModeView: View {
-    @ObservedObject private var networkMonitor = NetworkMonitor.shared
+    private let networkMonitor = NetworkMonitor.shared
     @Binding var selectedTab: Tab
+    var explanation = "Catalog, Search, and Restore Requests require an internet connection."
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                Spacer()
-
+        ScrollView {
+            VStack(spacing: 20) {
                 // Offline icon
                 Image(systemName: "wifi.slash")
-                    .font(.system(size: 70))
+                    .font(.system(size: 56))
                     .foregroundColor(.orange)
 
                 // Title
                 Text("You're Offline")
                     .font(.title)
                     .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
 
                 // Description
-                Text("Catalog, Browse, Search, and Restores require an internet connection.")
+                Text(explanation)
                     .font(.body)
                     .foregroundStyle(PaletteColor.secondaryText)
                     .multilineTextAlignment(.center)
@@ -71,7 +71,7 @@ struct OfflineModeView: View {
 
                 // Action buttons
                 VStack(spacing: 12) {
-                    // Retry connection button - refreshes network status and switches tab if connected
+                    // Retry connection button
                     Button {
                         Task {
                             await retryConnection()
@@ -116,26 +116,12 @@ struct OfflineModeView: View {
                     .buttonStyle(.bordered)
                     .padding(.horizontal, 24)
                 }
-
-                Spacer()
-
-                // Connection status with live indicator
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(networkMonitor.isConnected ? Color.green : Color.red)
-                        .frame(width: 8, height: 8)
-                    Text(networkMonitor.isConnected ? "Connected - Tap Retry" : "No Connection")
-                        .font(.caption)
-                        .foregroundColor(networkMonitor.isConnected ? .green : .secondary)
-                }
-                .padding(.bottom, 20)
-                .animation(.easeInOut, value: networkMonitor.isConnected)
             }
-            .miniPlayerInset()
-            .paletteScreen()
-            .navigationTitle("Offline Mode")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(.vertical, 16)
         }
+        .miniPlayerInset()
+        .paletteScreen()
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     /// Retry connection with multiple attempts
@@ -156,12 +142,9 @@ struct OfflineModeView: View {
             try? await Task.sleep(nanoseconds: 300_000_000) // 0.3 seconds
 
             if networkMonitor.isConnected {
-                DebugLogger.network("Connected on attempt \(attempt)! Switching to Catalog tab")
+                DebugLogger.network("Connected on attempt \(attempt)")
                 if AuthManager.shared.isOfflineMode {
                     await AuthManager.shared.promoteToOnlineIfPossible()
-                }
-                if !AuthManager.shared.isOfflineMode {
-                    selectedTab = .catalog
                 }
                 return
             }
@@ -208,10 +191,10 @@ struct OfflineFeatureRow: View {
 
 #Preview("Offline Mode") {
     struct PreviewWrapper: View {
-        @State private var tab: Tab = .offline
+        @State private var tab: Tab = .catalog
 
         var body: some View {
-            OfflineModeView(selectedTab: $tab)
+            NavigationStack { OfflineModeView(selectedTab: $tab) }
         }
     }
 

@@ -84,8 +84,12 @@ export default async function BrowseAuthorsPage() {
                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
               />
             </svg>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">No authors found</h3>
-            <p className="mt-2 text-gray-500">Add some audiobooks to see authors here</p>
+            <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">
+              No authors found
+            </h3>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Add some audiobooks to see authors here
+            </p>
           </div>
         )}
       </main>

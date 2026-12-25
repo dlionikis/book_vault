@@ -27,13 +27,9 @@ final class A11yIdentifierParityTests: XCTestCase {
 
     func testTabIdentifiers() {
         XCTAssertEqual(A11y.Tab.catalog, "tab.catalog")
-        XCTAssertEqual(A11y.Tab.browse, "tab.browse")
-        XCTAssertEqual(A11y.Tab.search, "tab.search")
+        XCTAssertEqual(A11y.Tab.settings, "tab.settings")
         XCTAssertEqual(A11y.Tab.library, "tab.library")
         XCTAssertEqual(A11y.Tab.downloads, "tab.downloads")
-        XCTAssertEqual(A11y.Tab.restores, "tab.restores")
-        XCTAssertEqual(A11y.Tab.settings, "tab.settings")
-        XCTAssertEqual(A11y.Tab.offline, "tab.offline")
     }
 
     /// Shared by Catalog and Library. UI tests match on the prefix because the id is

@@ -65,8 +65,6 @@ targets:
         UIBackgroundModes:
           - audio
           - remote-notification
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
         NSFaceIDUsageDescription: Book Vault uses Face ID to securely log you in without entering your password.
 
     settings:
@@ -99,6 +97,20 @@ targets:
         # Xcode Recommendations (also set at project level)
         ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: YES
         ENABLE_LOCALIZATION_STRING_GENERATION: YES
+
+      configs:
+        Debug:
+          INFOPLIST_FILE: $(DERIVED_FILE_DIR)/BookVault-Debug-Info.plist
+
+    preBuildScripts:
+      - name: Prepare local networking plist for Debug
+        inputFiles:
+          - $(SRCROOT)/BookVault/Info.plist
+        outputFiles:
+          - $(DERIVED_FILE_DIR)/BookVault-Debug-Info.plist
+        script: |
+          set -eu
+          /usr/bin/plutil -insert NSAppTransportSecurity -xml '<dict><key>NSAllowsLocalNetworking</key><true/></dict>' -o "$SCRIPT_OUTPUT_FILE_0" "$SCRIPT_INPUT_FILE_0"
 
     sources:
       # Main source files
@@ -159,7 +171,7 @@ targets:
   # XCUITest target. Deliberately NOT in the default BookVault scheme's `test:`
   # block: scripts/ios-validate.sh runs a bare `xcodebuild test -scheme BookVault`,
   # so adding it there would put slow UI tests in the fast inner loop. Driven by
-  # the BookVault-UITests scheme instead. See docs/plans/ios-ui-testing-plan.md.
+  # the BookVault-UITests scheme instead. See docs/archive/completed-plans/ios-ui-testing-plan.md.
   BookVaultUITests:
     type: bundle.ui-testing
     platform: iOS

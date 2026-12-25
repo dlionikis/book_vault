@@ -298,12 +298,32 @@ components:
           items:
             $ref: '#/components/schemas/Category'
 
+    GetProgress200Response:
+      type: object
+      required: [positionSeconds, completed]
+      properties:
+        positionSeconds:
+          type: number
+          format: double
+          minimum: 0
+          example: 3612.5
+        completed:
+          type: boolean
+          example: false
+        lastPlayed:
+          type: string
+          format: date-time
+          nullable: true
+          example: '2025-12-25T10:30:00Z'
+
     LibraryBook:
       allOf:
         - $ref: '#/components/schemas/Book'
         - type: object
           required: [addedAt]
           properties:
+            progress:
+              $ref: '#/components/schemas/GetProgress200Response'
             addedAt:
               type: string
               format: date-time
@@ -1369,22 +1389,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [positionSeconds, completed]
-                properties:
-                  positionSeconds:
-                    type: number
-                    format: double
-                    minimum: 0
-                    example: 3612.5
-                  completed:
-                    type: boolean
-                    example: false
-                  lastPlayed:
-                    type: string
-                    format: date-time
-                    nullable: true
-                    example: '2025-12-25T10:30:00Z'
+                $ref: '#/components/schemas/GetProgress200Response'
         '400':
           description: Missing book ID
           content:
@@ -1485,22 +1490,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [positionSeconds, completed]
-                properties:
-                  positionSeconds:
-                    type: number
-                    format: double
-                    minimum: 0
-                    example: 0
-                  completed:
-                    type: boolean
-                    example: true
-                  lastPlayed:
-                    type: string
-                    format: date-time
-                    nullable: true
-                    example: '2025-12-25T10:30:00Z'
+                $ref: '#/components/schemas/GetProgress200Response'
         '400':
           description: Invalid request (missing bookId or invalid status)
           content:

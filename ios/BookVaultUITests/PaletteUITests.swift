@@ -26,6 +26,8 @@ final class PaletteUITests: XCTestCase {
         app.launch()
         let speed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Playback speed,")).firstMatch
         XCTAssertTrue(speed.waitForExistence(timeout: 15))
+        let timeline = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Chapter position'")).firstMatch
+        try verifyTimelineContrast(timeline)
         attach(app.screenshot(), "\(palette)-\(appearance)-player")
         speed.tap()
 
@@ -85,31 +87,86 @@ final class PaletteUITests: XCTestCase {
         attach(app.screenshot(), "forest-Dark-book-detail")
     }
 
-    func testCopperBrowseAndSelectedTab() throws {
+    func testCopperSearchShortcutsAndSelectedTab() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--uitesting", "--harness-library", "-selectedTheme", "Light", "-selectedPalette", "copper"]
         app.launch()
-        let browse = app.tabBars.buttons["Browse"]
-        XCTAssertTrue(browse.waitForExistence(timeout: 10))
-        browse.tap()
-        XCTAssertTrue(app.navigationBars["Browse"].waitForExistence(timeout: 10))
-        XCTAssertTrue(browse.isSelected)
+        let catalog = app.tabBars.buttons["Catalog"]
+        XCTAssertTrue(catalog.waitForExistence(timeout: 10))
+        catalog.tap()
+        XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Browse"].exists)
+
+        let search = app.buttons["Search catalog"]
+        let picker = app.segmentedControls.firstMatch
+        XCTAssertLessThanOrEqual(search.frame.maxY, picker.frame.minY)
+        picker.buttons["Series"].tap()
+        search.tap()
+        for title in ["Recently Added", "Authors", "Narrators", "Categories"] {
+            XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5), title)
+        }
+        let recent = app.buttons["Recently Added"]
+        XCTAssertTrue(recent.isHittable)
+        XCTAssertLessThanOrEqual(recent.frame.maxY, app.buttons[A11yID.MiniPlayer.playPause].frame.minY)
+        XCTAssertTrue(catalog.isSelected)
         let screen = app.screenshot()
         try verifyColor([229, 214, 204], coversAtLeast: 0.15, of: screen)
         try verifyColor([247, 242, 239], coversAtLeast: 0.01, of: screen)
         try verifyColor([81, 41, 15], coversAtLeast: 0.0001, of: screen)
-        attach(screen, "copper-Light-browse")
+        attach(screen, "copper-Light-search")
+        app.navigationBars["Search"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.buttons["Series"].isSelected)
+        picker.buttons["Books"].tap()
+    }
+
+    func testSettingsShowsAllAlternateIconPreviewsAndSavedSelection() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting", "--harness-library", "--harness-offline", "-selectedAppIcon", "Purple"]
+        app.launch()
+        openSettings(in: app)
+        for name in ["Blue", "Indigo", "Purple", "Teal", "Green", "Orange", "Red", "Graphite"] {
+            let button = app.buttons["\(name) icon"]
+            XCTAssertTrue(button.isHittable)
+            XCTAssertEqual(button.isSelected, name == "Purple")
+        }
+        attach(app.screenshot(), "alternate-icon-previews")
     }
 
     private func openSettings(in app: XCUIApplication) {
-        XCTAssertTrue(app.tabBars.buttons["Offline"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Settings"].tap()
+        XCTAssertFalse(app.navigationBars["Library"].buttons["Settings"].exists)
+        let settings = app.tabBars.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
         XCTAssertTrue(app.buttons[A11yID.Settings.colorPalette].waitForExistence(timeout: 5))
     }
 
     private func selectPalette(_ name: String, in app: XCUIApplication) {
         app.buttons[A11yID.Settings.colorPalette].tap()
         app.buttons[name].tap()
+    }
+
+    /// Compare both parts of the actual track with the unobstructed background
+    /// just below them. The inactive track is outlined, so sample its upper edge.
+    private func verifyTimelineContrast(_ timeline: XCUIElement) throws {
+        let screenshot = timeline.screenshot().image
+        let image = try CIImage(cgImage: XCTUnwrap(screenshot.cgImage))
+        let context = CIContext()
+        func luminance(x: CGFloat, offset: CGFloat) -> Double {
+            let pixel = CGRect(x: floor(image.extent.width * x), y: floor(image.extent.midY + offset * screenshot.scale), width: 1, height: 1)
+            var rgb = [UInt8](repeating: 0, count: 4)
+            context.render(image, toBitmap: &rgb, rowBytes: 4, bounds: pixel, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+            let linear = rgb.prefix(3).map {
+                let value = Double($0) / 255
+                return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        for (x, offset) in [(0.05, 0.0), (0.75, 2.0)] {
+            let track = luminance(x: x, offset: offset)
+            let background = luminance(x: x, offset: -12)
+            XCTAssertGreaterThanOrEqual((max(track, background) + 0.05) / (min(track, background) + 0.05), 3)
+        }
     }
 
     /// Sample inside the filled button, away from the rounded edges and its centered text.

@@ -11,6 +11,7 @@ export default function SortDropdown() {
     const sort = e.target.value;
     const params = new URLSearchParams(searchParams.toString());
     params.set('sort', sort);
+    params.delete('page');
     router.push(`/?${params.toString()}`);
   };
 

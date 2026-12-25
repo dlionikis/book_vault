@@ -2,7 +2,7 @@
 
 > Quick navigation for Book Vault documentation
 
-**Last Updated**: August 1, 2026
+**Last Updated**: December 24, 2026
 
 ---
 
@@ -109,12 +109,15 @@
 
 ---
 
-## Plans (Active)
+## Status, plans and review records
 
-| File                                                             | Purpose                                                                             |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [plans/dependency-deferrals.md](plans/dependency-deferrals.md)   | Held-back dep majors (Tailwind 4, TS 7, ESLint 10, sharp) + accepted audit findings |
-| [plans/audible-download-plan.md](plans/audible-download-plan.md) | Audible download integration plan (planned)                                         |
+| Reference                                                                                             | Use                                                                   |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Project status](STATUS.md)                                                                           | Completed work and outstanding verification                           |
+| [Phone acceptance checklist](mobile/ios-phone-acceptance.md)                                          | Repeat the iPhone checks on a signed build                            |
+| [Dependency deferrals](plans/dependency-deferrals.md)                                                 | Upgrade and override-removal conditions                               |
+| [Audible download proposal](plans/audible-download-plan.md)                                           | Deferred product proposal                                             |
+| [December iOS review](archive/completed-plans/2026-12-review/ios-current-standards-review.md)         | Navigation, playback, accessibility, CI and device acceptance results |
+| [December documentation audit](archive/completed-plans/2026-12-review/documentation-audit-2026-12.md) | Backend decisions, completed fixes and archived records               |
 
-Completed plans (S3 restore, hardening, testing, dependency majors, App Store review) live in
-`archive/completed-plans/` — see below.
+See the [archive index](archive/README.md) for earlier implementation plans and analyses.

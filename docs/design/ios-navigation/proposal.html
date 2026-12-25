@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BookVault · Navigation proposal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        16px system-ui,
+        sans-serif;
+      color: #182f42;
+      background: #eef3f5;
+    }
+    main {
+      margin: clamp(18px, 5vh, 54px) auto;
+      width: min(92vw, 400px);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0;
+    }
+    label {
+      font-size: 14px;
+    }
+    select,
+    button {
+      font: inherit;
+    }
+    select {
+      padding: 5px;
+      border-radius: 6px;
+    }
+    article {
+      background: #fbfcfd;
+      border: 1px solid #bfced6;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px #213e5115;
+    }
+    section {
+      padding: 24px 20px;
+      min-height: 365px;
+    }
+    h2 {
+      margin: 4px 0 20px;
+      font-size: 30px;
+      letter-spacing: -0.035em;
+    }
+    p {
+      line-height: 1.45;
+      color: #425868;
+    }
+    button {
+      cursor: pointer;
+      color: #184e69;
+      background: white;
+      border: 0;
+    }
+    section button {
+      display: block;
+      width: 100%;
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #d8e3e7;
+      min-height: 44px;
+    }
+    .back {
+      font-size: 14px;
+      padding-left: 0;
+      margin-bottom: 10px;
+      background: transparent;
+      border: 0;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #e6eff2;
+      border-top: 1px solid #cfdee3;
+      padding: 6px;
+      gap: 2px;
+    }
+    nav button {
+      background: transparent;
+      font-size: 14px;
+      padding: 12px 0;
+      border-radius: 12px;
+    }
+    nav button[aria-current='page'] {
+      background: #fff;
+      color: #093f5b;
+      font-weight: 700;
+    }
+    .modes {
+      display: flex;
+      gap: 3px;
+      background: #e6eff2;
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .modes button {
+      text-align: center;
+      border: 0;
+      background: transparent;
+      border-radius: 7px;
+    }
+    .modes button[aria-pressed='true'] {
+      background: white;
+      font-weight: 650;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #137397;
+      outline-offset: -3px;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Navigation proposal</h1>
+      <label
+        >Connection
+        <select id="connection">
+          <option>Online</option>
+          <option>Offline</option>
+        </select></label
+      >
+    </header>
+    <article>
+      <section id="screen" aria-live="polite"></section>
+      <nav aria-label="Main destinations"></nav>
+    </article>
+  </main>
+  <script>
+    const tabs = ['Catalog', 'Library', 'Downloads', 'Settings'];
+    const paths = Object.fromEntries(tabs.map((t) => [t, [t]]));
+    const links = {
+      Search: ['Recently Added', 'Authors', 'Narrators', 'Categories'],
+      Downloads: ['Restore Requests', 'Download Settings'],
+    };
+    const descriptions = {
+      Books: 'All books in the catalog.',
+      Series: 'Series in the catalog.',
+      'My Books': 'Books saved to your library.',
+      'My Series': 'Series saved to your library.',
+      Search: 'Search by title, author, narrator, or series.',
+      'Restore Requests': 'Archive requests in progress and recently restored books.',
+      'Downloaded Books': 'Audiobooks available on this device.',
+      'Download Settings': 'Storage limit and download preferences.',
+      Settings: 'Appearance, app icons, playback, and account preferences.',
+      'Recently Added': 'Books ordered by date added.',
+      Authors: 'Browse authors.',
+      Narrators: 'Browse narrators.',
+      Categories: 'Browse categories.',
+    };
+    const modes = { Catalog: 'Books', Library: 'Books' };
+    let tab = 'Library';
+    let online = true;
+    const screen = document.querySelector('#screen');
+    const nav = document.querySelector('nav');
+    function button(text, action, className) {
+      const el = document.createElement('button');
+      el.textContent = text;
+      if (className) el.className = className;
+      el.onclick = action;
+      return el;
+    }
+    function render() {
+      screen.replaceChildren();
+      nav.replaceChildren();
+      const path = paths[tab];
+      const page = path.at(-1);
+      const blocked = !online && tab === 'Catalog';
+      if (!blocked && path.length > 1) {
+        screen.append(
+          button(
+            '‹ ' + path.at(-2),
+            () => {
+              path.pop();
+              render();
+            },
+            'back'
+          )
+        );
+      }
+      const heading = document.createElement('h2');
+      heading.textContent = blocked ? tab : page;
+      screen.append(heading);
+      function note(text) {
+        const p = document.createElement('p');
+        p.textContent = text;
+        screen.append(p);
+      }
+      function selectTab(name) {
+        tab = name;
+        render();
+      }
+      if (blocked) {
+        note(
+          'Connect to use ' + tab + '. Your library and downloaded books are available offline.'
+        );
+        for (const name of ['Library', 'Downloads'])
+          screen.append(
+            button('Go to ' + name, () => {
+              paths[name] = [name];
+              selectTab(name);
+            })
+          );
+      } else {
+        if (page === 'Catalog') {
+          screen.append(
+            button('Search catalog', () => {
+              path.push('Search');
+              render();
+            })
+          );
+        }
+        if (page in modes) {
+          const group = document.createElement('div');
+          group.className = 'modes';
+          for (const mode of ['Books', 'Series']) {
+            const el = button(mode, () => {
+              modes[page] = mode;
+              render();
+            });
+            el.setAttribute('aria-pressed', String(mode === modes[page]));
+            group.append(el);
+          }
+          screen.append(group);
+        }
+        if (descriptions[page]) note(descriptions[page]);
+        for (const item of links[page] || []) {
+          if (item === 'Restore Requests' && !online) continue;
+          screen.append(
+            button(item + ' ›', () => {
+              path.push(item);
+              render();
+            })
+          );
+        }
+        if (page in modes) note(descriptions[(page === 'Library' ? 'My ' : '') + modes[page]]);
+        if (page === 'Downloads') note(descriptions['Downloaded Books']);
+      }
+      for (const name of tabs) {
+        const el = button(name, () => selectTab(name));
+        if (name === tab) el.setAttribute('aria-current', 'page');
+        nav.append(el);
+      }
+    }
+    document.querySelector('#connection').onchange = (event) => {
+      online = event.target.value === 'Online';
+      if (!online && paths.Downloads.includes('Restore Requests')) paths.Downloads = ['Downloads'];
+      render();
+    };
+    render();
+  </script>
+</html>

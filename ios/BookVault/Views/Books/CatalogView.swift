@@ -15,10 +15,41 @@ enum CatalogMode: String {
     case series = "Series"
 }
 
+enum CatalogRoute: Hashable { case search }
+
+struct BooksSeriesHeader: View {
+    @Binding var mode: CatalogMode
+    var showsCatalogSearch = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if showsCatalogSearch {
+                NavigationLink(value: CatalogRoute.search) {
+                    Label("Search catalog", systemImage: "magnifyingglass")
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .background(PaletteColor.surface, in: RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+            }
+            Picker("Mode", selection: $mode) {
+                Text(CatalogMode.books.rawValue).tag(CatalogMode.books)
+                Text(CatalogMode.series.rawValue).tag(CatalogMode.series)
+            }
+            .pickerStyle(.segmented)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(PaletteColor.canvas)
+    }
+}
+
 // MARK: - CatalogView
 
 struct CatalogView: View {
     @StateObject private var viewModel = CatalogViewModel()
+    @State private var loadID = UUID()
     @ObservedObject private var authManager = AuthManager.shared
 
     private let columns = [
@@ -44,133 +75,111 @@ struct CatalogView: View {
     var body: some View {
         // swiftlint:disable:next redundant_discardable_let
         let _ = DebugLogger.info("🎨 CatalogView.body EVALUATED - isLoading: \(isLoading), booksCount: \(viewModel.books.count)")
-        NavigationStack {
-            ScrollView {
-                if isLoading, isEmpty {
-                    // Initial loading state
-                    VStack(spacing: 12) {
-                        ProgressView()
-                        Text("Loading books...")
-                            .foregroundStyle(PaletteColor.secondaryText)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.top, 100)
-                } else if let error = errorMessage {
-                    // Error state
-                    VStack(spacing: 16) {
-                        Image(systemName: "exclamationmark.triangle")
-                            .font(.system(size: 50))
-                            .foregroundColor(.orange)
-                        Text("Error Loading Books")
-                            .font(.headline)
-                        Text(error)
-                            .font(.subheadline)
-                            .foregroundStyle(PaletteColor.secondaryText)
-                            .multilineTextAlignment(.center)
-                        Button("Try Again") {
-                            Task {
-                                await viewModel.loadCurrentMode()
-                            }
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    .padding()
-                } else if isEmpty {
-                    // Empty state
-                    VStack(spacing: 16) {
-                        Image(systemName: "books.vertical")
-                            .font(.system(size: 50))
-                            .foregroundStyle(PaletteColor.secondaryText)
-                        Text("No Books Found")
-                            .font(.headline)
-                        Text("No books in catalog")
-                            .font(.subheadline)
-                            .foregroundStyle(PaletteColor.secondaryText)
-                    }
-                    .padding()
-                } else {
-                    VStack(alignment: .leading, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("All Books")
-                                .font(.title2)
-                                .fontWeight(.bold)
-                                .padding(.horizontal)
+        ScrollView {
+            if isLoading, isEmpty {
+                // Initial loading state
+                VStack(spacing: 12) {
+                    ProgressView()
+                    Text("Loading books...")
+                        .foregroundStyle(PaletteColor.secondaryText)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.top, 100)
+            } else if let error = errorMessage {
+                // Error state
+                VStack(spacing: 16) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.system(size: 50))
+                        .foregroundColor(.orange)
+                    Text("Error Loading Books")
+                        .font(.headline)
+                    Text(error)
+                        .font(.subheadline)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .multilineTextAlignment(.center)
+                    Button("Try Again") { loadID = UUID() }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding()
+            } else if isEmpty {
+                // Empty state
+                VStack(spacing: 16) {
+                    Image(systemName: "books.vertical")
+                        .font(.system(size: 50))
+                        .foregroundStyle(PaletteColor.secondaryText)
+                    Text("No Books Found")
+                        .font(.headline)
+                    Text("No books in catalog")
+                        .font(.subheadline)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                }
+                .padding()
+            } else {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("All Books")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                            .padding(.horizontal)
 
-                            if viewModel.mode == .books {
-                                LazyVGrid(columns: columns, spacing: 20) {
-                                    ForEach(viewModel.books, id: \.id) { book in
-                                        NavigationLink(destination: BookDetailView(book: book)) {
-                                            BookGridItem(book: book)
+                        if viewModel.mode == .books {
+                            LazyVGrid(columns: columns, spacing: 20) {
+                                ForEach(viewModel.books, id: \.id) { book in
+                                    NavigationLink(destination: BookDetailView(book: book)) {
+                                        BookGridItem(book: book)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier(A11y.bookCell(book.id.uuidString))
+                                }
+
+                                if viewModel.hasMorePages {
+                                    ProgressView()
+                                        .gridCellColumns(columns.count)
+                                        .task {
+                                            await viewModel.loadMoreBooks()
                                         }
-                                        .buttonStyle(.plain)
-                                        .accessibilityIdentifier(A11y.bookCell(book.id.uuidString))
-                                    }
-
-                                    if viewModel.hasMorePages {
-                                        ProgressView()
-                                            .gridCellColumns(columns.count)
-                                            .onAppear {
-                                                Task {
-                                                    await viewModel.loadMoreBooks()
-                                                }
-                                            }
-                                    }
                                 }
-                                .padding(.horizontal)
-                            } else {
-                                LazyVGrid(columns: columns, spacing: 20) {
-                                    ForEach(viewModel.seriesViewItems) { item in
-                                        CatalogSeriesViewItemCell(item: item)
-                                    }
-
-                                    if viewModel.hasMoreSeriesViewPages {
-                                        ProgressView()
-                                            .gridCellColumns(columns.count)
-                                            .onAppear {
-                                                Task {
-                                                    await viewModel.loadMoreSeriesView()
-                                                }
-                                            }
-                                    }
-                                }
-                                .padding(.horizontal)
                             }
+                            .padding(.horizontal)
+                        } else {
+                            LazyVGrid(columns: columns, spacing: 20) {
+                                ForEach(viewModel.seriesViewItems) { item in
+                                    CatalogSeriesViewItemCell(item: item)
+                                }
+
+                                if viewModel.hasMoreSeriesViewPages {
+                                    ProgressView()
+                                        .gridCellColumns(columns.count)
+                                        .task {
+                                            await viewModel.loadMoreSeriesView()
+                                        }
+                                }
+                            }
+                            .padding(.horizontal)
                         }
                     }
-                    .padding(.vertical)
                 }
-            }
-            .miniPlayerInset()
-            .paletteScreen()
-            .navigationTitle("Catalog")
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker("Mode", selection: $viewModel.mode) {
-                        Text(CatalogMode.books.rawValue).tag(CatalogMode.books)
-                        Text(CatalogMode.series.rawValue).tag(CatalogMode.series)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 180)
-                }
-            }
-            .refreshable {
-                DebugLogger.info("🔄 CatalogView .refreshable TRIGGERED - isLoading: \(isLoading)")
-                if Task.isCancelled {
-                    DebugLogger.error("🔄 CatalogView .refreshable - Task ALREADY CANCELLED at start!")
-                }
-                await viewModel.refreshCurrentMode()
-                DebugLogger.info("🔄 CatalogView .refreshable COMPLETED")
+                .padding(.vertical)
             }
         }
-        .task {
-            DebugLogger.info("🚀 CatalogView .task TRIGGERED")
+        .miniPlayerInset()
+        .paletteScreen()
+        .navigationTitle("Catalog")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            BooksSeriesHeader(mode: $viewModel.mode, showsCatalogSearch: true)
+        }
+        .refreshable {
+            DebugLogger.info("🔄 CatalogView .refreshable TRIGGERED - isLoading: \(isLoading)")
+            if Task.isCancelled {
+                DebugLogger.error("🔄 CatalogView .refreshable - Task ALREADY CANCELLED at start!")
+            }
+            await viewModel.refreshCurrentMode()
+            DebugLogger.info("🔄 CatalogView .refreshable COMPLETED")
+        }
+        .onChange(of: viewModel.mode) { loadID = UUID() }
+        .task(id: loadID) {
             await viewModel.loadCurrentMode()
-            DebugLogger.info("🚀 CatalogView .task COMPLETED")
-        }
-        .onChange(of: viewModel.mode) {
-            Task {
-                await viewModel.loadCurrentMode()
-            }
         }
         .onDisappear {
             DebugLogger.info("👋 CatalogView onDisappear")
@@ -372,6 +381,7 @@ class CatalogViewModel: ObservableObject {
             isLoadingSeriesView = false
         } catch {
             isLoadingSeriesView = false
+            guard !Task.isCancelled else { return }
             seriesViewErrorMessage = error.localizedDescription
         }
     }
@@ -381,16 +391,18 @@ class CatalogViewModel: ObservableObject {
 
         let nextPage = seriesViewCurrentPage + 1
         isLoadingSeriesView = true
-        seriesViewCurrentPage = nextPage
 
         do {
-            let response = try await apiClient.fetchCatalogSeriesView(page: seriesViewCurrentPage, limit: pageSize)
+            let response = try await apiClient.fetchCatalogSeriesView(page: nextPage, limit: pageSize)
+            try Task.checkCancellation()
+            seriesViewCurrentPage = nextPage
             self.seriesViewItems.append(contentsOf: response.results)
             self.seriesViewTotalPages = response.pagination.pages
             self.hasMoreSeriesViewPages = seriesViewCurrentPage < seriesViewTotalPages
             isLoadingSeriesView = false
         } catch {
             isLoadingSeriesView = false
+            guard !Task.isCancelled else { return }
             seriesViewErrorMessage = error.localizedDescription
         }
     }
@@ -440,17 +452,9 @@ class CatalogViewModel: ObservableObject {
 
         DebugLogger.info("📚 [\(instanceId)] loadBooks() fetching from API...")
 
-        // DEBUG: Test if the issue is with Task cancellation during ANY async work
-        DebugLogger.info("📚 [\(instanceId)] DEBUG: sleeping 100ms to test cancellation...")
-        do {
-            try await Task.sleep(nanoseconds: 100_000_000) // 100ms
-            DebugLogger.info("📚 [\(instanceId)] DEBUG: sleep completed successfully")
-        } catch {
-            DebugLogger.error("📚 [\(instanceId)] DEBUG: sleep was CANCELLED - \(error)")
-        }
-
         do {
             let response = try await apiClient.fetchBooks(page: currentPage, limit: pageSize, sortBy: nil)
+            try Task.checkCancellation()
             DebugLogger.info("📚 loadBooks() API SUCCESS - got \(response.books.count) books")
             self.books = response.books
             self.totalPages = response.pagination.pages
@@ -465,8 +469,7 @@ class CatalogViewModel: ObservableObject {
             DebugLogger.info("📚 loadBooks() END - success")
         } catch {
             isLoading = false
-            let isCancellation = (error as NSError).code == NSURLErrorCancelled
-            DebugLogger.info("📚 loadBooks() FAILED - isCancellation: \(isCancellation), error: \(error)")
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
         }
     }
@@ -486,10 +489,11 @@ class CatalogViewModel: ObservableObject {
         }
 
         isLoading = true
-        currentPage = nextPage
 
         do {
-            let response = try await apiClient.fetchBooks(page: currentPage, limit: pageSize, sortBy: nil)
+            let response = try await apiClient.fetchBooks(page: nextPage, limit: pageSize, sortBy: nil)
+            try Task.checkCancellation()
+            currentPage = nextPage
             self.books.append(contentsOf: response.books)
             self.totalPages = response.pagination.pages
             self.hasMorePages = currentPage < totalPages
@@ -502,6 +506,7 @@ class CatalogViewModel: ObservableObject {
             isLoading = false
         } catch {
             isLoading = false
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
         }
     }
@@ -621,7 +626,7 @@ struct ProgressIndicator: View {
 // MARK: - Previews
 
 #Preview("Empty State") {
-    CatalogView()
+    NavigationStack { CatalogView() }
 }
 
 #Preview("Grid Item - Standard") {

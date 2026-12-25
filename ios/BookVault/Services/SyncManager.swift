@@ -146,11 +146,15 @@ class SyncManager: ObservableObject, SyncManaging {
         var failCount = 0
 
         for progress in pending {
+            // Logout, a snapshot merge, or a newer play can invalidate the queue
+            // while an earlier item is in flight.
+            guard offlineProgressStore.getProgress(bookId: progress.bookId) == progress else { continue }
             do {
                 // Use ProgressManager to sync - it handles marking as synced
                 _ = try await progressManager.saveProgress(
                     for: progress.bookId,
-                    positionSeconds: progress.positionSeconds
+                    positionSeconds: progress.positionSeconds,
+                    timestamp: progress.lastPlayed
                 )
                 successCount += 1
             } catch {

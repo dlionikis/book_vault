@@ -1,5 +1,7 @@
 # iOS Authentication Deep Analysis
 
+> **Archived December 23, 2026:** Historical analysis, superseded by the [December iOS review](../completed-plans/2026-12-review/ios-current-standards-review.md) and [December documentation audit](../completed-plans/2026-12-review/documentation-audit-2026-12.md). Findings and line references below describe the original review, not current status.
+
 **Date**: January 3, 2026
 **Status**: RESOLVED
 **Severity**: High - Users being logged out after 1 hour unexpectedly

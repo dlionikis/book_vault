@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Book, SeriesInfo, Author, Narrator } from '@/lib/types';
@@ -87,7 +87,7 @@ export default async function PlayPage(props: { params: Promise<{ id: string }> 
               {/* Cover Image */}
               {book.coverUrl ? (
                 <div className="relative aspect-[2/3] w-full mb-4">
-                  <Image
+                  <CoverImage
                     src={book.coverUrl}
                     alt={`Cover of ${book.title}`}
                     fill

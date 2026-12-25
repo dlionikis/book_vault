@@ -82,6 +82,14 @@ final class CoverCacheManagerRealTests: XCTestCase, @unchecked Sendable {
         )
     }
 
+    func testCoverCacheRemainsExcludedFromBackupAfterClearing() throws {
+        let manager = makeManager()
+        let keys: Set<URLResourceKey> = [.isExcludedFromBackupKey]
+        XCTAssertEqual(try tempDir.resourceValues(forKeys: keys).isExcludedFromBackup, true)
+        manager.clearCache()
+        XCTAssertEqual(try tempDir.resourceValues(forKeys: keys).isExcludedFromBackup, true)
+    }
+
     // MARK: - Auth header attachment (security-critical)
 
     func testTokenAttachedForApiHostURL() async throws {

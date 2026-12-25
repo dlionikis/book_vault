@@ -1,3 +1,5 @@
+// Admin dashboards cache read-only snapshots per task. Each handler checks
+// admin access before reading the cache and chooses its own freshness interval.
 interface CacheEntry<T> {
   data: T;
   expiresAt: number;

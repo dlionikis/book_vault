@@ -1139,6 +1139,6 @@ The audit script's IAM policy already includes `lambda:ListFunctions`, `lambda:G
 
 ## Related Documents
 
-- [aws-deployment-reference.md](./aws-deployment-reference.md) — Deploy commands and monitoring
-- [infra/production.md](./infra/production.md) — Infrastructure inventory (needs update)
+- [aws-deployment-reference.md](../../aws-deployment-reference.md) — Deploy commands and monitoring
+- [infra/production.md](../../infra/production.md) — Infrastructure inventory (needs update)
 - [usage-dashboard-plan.md](./usage-dashboard-plan.md) — Dashboard will track Spot interruptions and fallback activations

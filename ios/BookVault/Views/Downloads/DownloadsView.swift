@@ -16,11 +16,23 @@ struct DownloadsView: View {
     @ObservedObject private var downloadManager = DownloadManager.shared
     @ObservedObject private var storageManager = StorageManager.shared
     @State private var showingDeleteAllConfirmation = false
-    @State private var showingSettings = false
+    private enum Route: Hashable { case restores }
+
+    @State private var path: [Route] = []
+    let online: Bool
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
+                if online {
+                    Section {
+                        NavigationLink(value: Route.restores) {
+                            Label("Restore Requests", systemImage: "clock.arrow.circlepath")
+                        }
+                    }
+                    .paletteListRow()
+                }
+
                 // Storage summary section
                 Section {
                     StorageSummaryRow(
@@ -121,6 +133,12 @@ struct DownloadsView: View {
             .miniPlayerInset()
             .paletteScreen()
             .navigationTitle("Downloads")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .restores: RestoreRequestsView()
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if !storageManager.downloads.isEmpty {
@@ -147,6 +165,9 @@ struct DownloadsView: View {
                     "This will remove all \(storageManager.downloads.count) downloaded books from your device. You can always download them again."
                 )
             }
+        }
+        .onChange(of: online) {
+            if !online, path.contains(.restores) { path.removeAll() }
         }
     }
 
@@ -293,19 +314,36 @@ struct ActiveDownloadRow: View {
 
 struct DownloadedBookRow: View {
     let download: DownloadedBook
-    @State private var showingDeleteConfirmation = false
+    @State private var cover: UIImage?
     @ObservedObject private var storageManager = StorageManager.shared
 
     var body: some View {
         HStack(spacing: 12) {
-            // Placeholder for cover image
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.gray.opacity(0.2))
-                .frame(width: 50, height: 50)
-                .overlay {
-                    Image(systemName: "book.fill")
-                        .foregroundColor(.gray)
+            Group {
+                if let cover {
+                    Image(uiImage: cover)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.2))
+                        .overlay {
+                            Image(systemName: "book.fill")
+                                .foregroundColor(.gray)
+                        }
                 }
+            }
+            .frame(width: 50, height: 50)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .accessibilityHidden(true)
+            .task(id: download.id) {
+                guard let id = UUID(uuidString: download.id) else {
+                    cover = nil
+                    return
+                }
+                cover = CoverCacheManager.shared.getCover(for: id)
+                    ?? UIImage(contentsOfFile: storageManager.coverImagePath(for: download.id).path)
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(download.title)
@@ -357,5 +395,5 @@ struct DownloadedBookRow: View {
 // MARK: - Previews
 
 #Preview {
-    DownloadsView()
+    DownloadsView(online: true)
 }

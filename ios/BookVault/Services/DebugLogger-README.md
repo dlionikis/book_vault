@@ -60,8 +60,7 @@ DebugLogger.ui("Navigated to book detail view")
 ```swift
 DebugLogger.apiRequest(
     method: "GET",
-    path: "/api/books",
-    body: requestBody
+    path: "/api/books"
 )
 ```
 
@@ -70,8 +69,7 @@ DebugLogger.apiRequest(
 ```swift
 DebugLogger.apiResponse(
     path: "/api/books",
-    statusCode: 200,
-    body: responseBody
+    statusCode: 200
 )
 ```
 
@@ -155,9 +153,8 @@ DebugLogger.network("APIClient initialized with base URL: \(urlString)")
 
 // Later in the code...
 DebugLogger.apiResponse(
-    path: url,
-    statusCode: statusCode,
-    body: responseBody
+    path: request.url?.path ?? "unknown",
+    statusCode: statusCode
 )
 
 // And again...

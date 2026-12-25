@@ -10,6 +10,54 @@ import XCTest
 
 @MainActor
 final class NowPlayingViewTests: XCTestCase {
+    func testChapterLabelUsesSourceTitleOnExistingTracks() {
+        var track = Chapter.mockChapter2
+        track.index = 11
+        for (source, expected) in [("Chapter 9.5 – Status Screens", "Chapter 9.5 – Status Screens"),
+                                   ("Chapter 1\t", "Chapter 1"), ("Opening Credits", "Opening Credits"),
+                                   (" ", "Track 11")] {
+            track.title = source
+            XCTAssertEqual(track.displayTitle, expected)
+        }
+    }
+
+    func testAccessibleSeekingMovesThirtySecondsAndClampsAtBoundaries() {
+        var seeks: [TimeInterval] = []
+        for position in [5.0, 50, 95] {
+            let bar = ProgressBarView(label: "Book position", currentTime: position, duration: 100) {
+                seeks.append($0)
+            }
+            bar.adjust(.increment)
+            bar.adjust(.decrement)
+        }
+        XCTAssertEqual(seeks, [35, 0, 80, 20, 100, 65])
+    }
+
+    func testAccessibleSeekingWaitsForKnownDuration() {
+        for duration in [0, -1, .infinity, Double.nan] {
+            let bar = ProgressBarView(label: "Book position", currentTime: 0, duration: duration) { _ in
+                XCTFail("Seeking should be unavailable")
+            }
+            bar.adjust(.increment)
+        }
+    }
+
+    func testSpokenSleepCountdownUsesSingularUnitsAndRoundsUp() {
+        let now = Date()
+        for (remaining, expected) in [(0.1, "1 second"), (60.1, "1 minute, 1 second"), (3601, "1 hour, 1 second")] {
+            let state = SleepTimerState.armed(mode: .duration(7200), fireDate: now.addingTimeInterval(remaining))
+            XCTAssertEqual(SleepTimerManager.accessibilityLabel(for: state, now: now), "Sleep timer, \(expected) remaining")
+        }
+    }
+
+    func testEnglishBookCountsAndRuntime() {
+        XCTAssertEqual(BookFormatting.bookCount(0), "0 books")
+        XCTAssertEqual(BookFormatting.bookCount(1), "1 book")
+        XCTAssertEqual(BookFormatting.bookCount(2), "2 books")
+        XCTAssertEqual(BookFormatting.runtime(minutes: 1), "1 minute")
+        XCTAssertEqual(BookFormatting.runtime(minutes: 2, locale: Locale(identifier: "de_DE")), "2 Minuten")
+    }
+
     // MARK: - formatRemaining
 
     func testFormatsHoursAndMinutes() {
@@ -46,7 +94,7 @@ final class NowPlayingViewTests: XCTestCase {
     func testSpokenFormSpellsOutUnits() {
         XCTAssertEqual(
             NowPlayingView.formatRemainingSpoken(8 * 3600 + 12 * 60),
-            "8 hours 12 minutes left in the book"
+            "8 hours, 12 minutes left in the book"
         )
     }
 
@@ -57,7 +105,7 @@ final class NowPlayingViewTests: XCTestCase {
     func testSpokenFormSingularizes() {
         XCTAssertEqual(
             NowPlayingView.formatRemainingSpoken(3600 + 60),
-            "1 hour 1 minute left in the book"
+            "1 hour, 1 minute left in the book"
         )
     }
 
@@ -65,6 +113,6 @@ final class NowPlayingViewTests: XCTestCase {
     func testSpokenAndVisualFormsAgreeOnRounding() {
         let remaining: TimeInterval = 59 * 60 + 59
         XCTAssertEqual(NowPlayingView.formatRemaining(remaining), "1h 0m left")
-        XCTAssertEqual(NowPlayingView.formatRemainingSpoken(remaining), "1 hour 0 minutes left in the book")
+        XCTAssertEqual(NowPlayingView.formatRemainingSpoken(remaining), "1 hour, 0 minutes left in the book")
     }
 }

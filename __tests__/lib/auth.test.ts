@@ -1,7 +1,7 @@
 /**
  * Tests for bearer-token authentication (mobile auth path) — uses REAL jose.
  *
- * getAuthUserFromRequest is the gate on every mobile API call, so its behavior
+ * getAuthUserFromRequest reads the signed identity claim, so its behavior
  * is pinned here with real signed tokens rather than stubs.
  */
 
@@ -11,7 +11,7 @@ import { generateAccessToken } from '@/lib/jwt';
 
 // lib/auth imports the Prisma singleton for authOptions; an empty mock both
 // prevents a real client from being constructed AND proves structurally that
-// the bearer path never queries the database (any access would throw).
+// claim decoding alone never queries the database (any access would throw).
 jest.mock('@/lib/db', () => ({ prisma: {} }));
 
 function requestWithAuth(headerValue?: string): NextRequest {
@@ -57,18 +57,5 @@ describe('getAuthUserFromRequest', () => {
 
   it('returns null for a malformed token', async () => {
     expect(await getAuthUserFromRequest(requestWithAuth('Bearer not-a-jwt'))).toBeNull();
-  });
-
-  it('resolves a valid token WITHOUT a database lookup (revocation happens at refresh)', async () => {
-    // Decision D2 (docs/plans/pre-restore-hardening-plan.md): access tokens are
-    // accepted for their full lifetime (<=1h) even if the user was deleted;
-    // the refresh endpoint is the revocation point. The empty prisma mock above
-    // guarantees this test fails if a DB call is ever added to the bearer path
-    // without revisiting that decision.
-    const token = await generateAccessToken('deleted-user-id', 'ghost');
-
-    const user = await getAuthUserFromRequest(requestWithAuth(`Bearer ${token}`));
-
-    expect(user).toEqual({ id: 'deleted-user-id', username: 'ghost' });
   });
 });

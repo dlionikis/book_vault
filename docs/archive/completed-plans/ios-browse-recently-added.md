@@ -1,5 +1,7 @@
 # feat(ios): Add Recently Added to Browse using catalog addition date
 
+> **Archived December 23, 2026:** Implementation and rollout follow-up closed per maintainer direction. Validation details below retain their original dates.
+
 Status: Implemented locally and validated against a seeded backend on the iPhone 18 Pro simulator.
 
 ## Request
@@ -39,7 +41,7 @@ Use the catalog addition/creation date, not publication/release date, metadata u
 
 Browse opens a paginated Recently Added grid with links to book detail. The client requests `GET /api/books?sort=recentlyAdded`. The backend filters hidden books and orders by `Book.createdAt DESC, Book.id ASC` before applying the page offset. Prisma sets `Book.createdAt` when inserting the catalog row. Libation skips an existing ASIN on reimport, and ordinary metadata updates preserve that timestamp.
 
-Deploy the backend before releasing the iOS change. Requests with no sort or with title ordering retain the existing response. The backend sends `appliedSort: "recentlyAdded"` only for the new order. An older server ignores the requested sort and omits the confirmation. In that case Browse displays a server update message with a retry button.
+The rollout follow-up is closed per maintainer direction (December 23, 2026). Original compatibility requirement: deploy the backend before releasing the iOS change. Requests with no sort or with title ordering retain the existing response. The backend sends `appliedSort: "recentlyAdded"` only for the new order. An older server ignores the requested sort and omits the confirmation. In that case Browse displays a server update message with a retry button.
 
 ## Validation
 

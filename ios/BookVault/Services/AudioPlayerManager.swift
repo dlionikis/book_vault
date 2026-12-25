@@ -106,7 +106,9 @@ class AudioPlayerManager: ObservableObject {
 
     private var player: AVPlayer?
     private var timeObserver: Any?
-    private var cancellables = Set<AnyCancellable>()
+    private var itemStatusObserver: AnyCancellable?
+    private var playbackSetupTask: Task<Void, Never>?
+    private var sessionGeneration = UUID()
 
     /// KVO on the player's own `timeControlStatus`, so `isPlaying` reflects what
     /// the player is actually doing rather than what we last asked it to do.
@@ -152,9 +154,6 @@ class AudioPlayerManager: ObservableObject {
             concreteDownloadManager: DownloadManager.shared,
             chapterFetcher: ChapterManager()
         )
-        setupAudioSession()
-        setupNotifications()
-        setupRemoteCommandCenter()
     }
 
     // Testable initializer
@@ -376,7 +375,7 @@ class AudioPlayerManager: ObservableObject {
 
         // Basic metadata - show chapter title when available
         if let chapter = currentChapter {
-            nowPlayingInfo[MPMediaItemPropertyTitle] = chapter.title
+            nowPlayingInfo[MPMediaItemPropertyTitle] = chapter.displayTitle
         } else {
             nowPlayingInfo[MPMediaItemPropertyTitle] = book.title
         }
@@ -409,8 +408,9 @@ class AudioPlayerManager: ObservableObject {
             Task { @MainActor in
                 do {
                     try await CoverCacheManager.shared.cacheCover(for: book.id, from: coverUrl)
-                    if let cachedImage = CoverCacheManager.shared.getCover(for: book.id) {
-                        var updatedInfo = nowPlayingInfo
+                    if currentBook?.id == book.id,
+                       let cachedImage = CoverCacheManager.shared.getCover(for: book.id),
+                       var updatedInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo {
                         updatedInfo[MPMediaItemPropertyArtwork] = Self.makeArtwork(from: cachedImage)
                         MPNowPlayingInfoCenter.default().nowPlayingInfo = updatedInfo
                         DebugLogger.audio("Updated Now Playing artwork after cache")
@@ -512,8 +512,10 @@ class AudioPlayerManager: ObservableObject {
         // chapter controls. Loading them here fixes that for every caller at once.
         loadChapters(for: book)
 
-        // Get token and setup player asynchronously
-        Task {
+        // Superseded setup must not install an item after a new play or logout.
+        playbackSetupTask?.cancel()
+        playbackSetupTask = Task {
+            guard !Task.isCancelled else { return }
             let bookId = book.id.uuidString
 
             // Phase 7: Check if book is downloaded locally
@@ -619,21 +621,7 @@ class AudioPlayerManager: ObservableObject {
         // Mark as playing offline
         self.isPlayingOffline = true
 
-        // Fetch saved progress before starting playback
-        if let savedProgress = try? await self.progressManager.fetchProgress(for: book.id.uuidString) {
-            DebugLogger.database("Loaded saved position: \(savedProgress.positionSeconds)s")
-
-            // If book is not completed and has saved position, seek to it
-            if !savedProgress.completed, savedProgress.positionSeconds > 0 {
-                self.lastSavedPosition = savedProgress.positionSeconds
-            }
-        }
-
-        // Setup time observer
-        self.setupTimeObserver()
-
-        // Setup duration observer and start playback when ready
-        self.setupDurationObserver(for: playerItem)
+        await preparePlayback(for: book, item: playerItem)
     }
 
     /// Play from streaming URL (original behavior)
@@ -656,6 +644,7 @@ class AudioPlayerManager: ObservableObject {
         let streamUrlString: String
         do {
             let response = try await apiClient.getBookStream(bookId: book.id)
+            guard !Task.isCancelled else { return }
             if response.status == .restoring {
                 DebugLogger.audio("Stream restoring for \(book.title) — audio is archived")
                 self.restoreState = .restoring(
@@ -677,16 +666,15 @@ class AudioPlayerManager: ObservableObject {
             }
             streamUrlString = url
         } catch {
+            guard !Task.isCancelled else { return }
             DebugLogger.error("Failed to fetch stream URL", error: error)
             self.error = error
             self.isLoading = false
             return
         }
 
-        DebugLogger.verbose("Audio URL: \(streamUrlString)")
-
         guard let url = URL(string: streamUrlString) else {
-            DebugLogger.error("Invalid audio URL: \(streamUrlString)")
+            DebugLogger.error("Invalid audio URL")
             self.error = NSError(
                 domain: "AudioPlayerManager",
                 code: 400,
@@ -740,8 +728,6 @@ class AudioPlayerManager: ObservableObject {
                 return
             }
 
-            DebugLogger.verbose("Custom scheme URL: \(customSchemeURL.absoluteString)")
-
             // Create resource loader delegate with live token provider and refresh capability
             // This allows the delegate to get fresh tokens after refresh and handle 401s
             self.resourceLoaderDelegate = AuthenticatedAVAssetResourceLoaderDelegate(
@@ -778,20 +764,19 @@ class AudioPlayerManager: ObservableObject {
         self.isPlayingOffline = false
 
         // Fetch saved progress before starting playback
-        if let savedProgress = try? await self.progressManager.fetchProgress(for: book.id.uuidString) {
-            DebugLogger.database("Loaded saved position: \(savedProgress.positionSeconds)s")
+        await preparePlayback(for: book, item: playerItem)
+    }
 
-            // If book is not completed and has saved position, seek to it
-            if !savedProgress.completed, savedProgress.positionSeconds > 0 {
-                self.lastSavedPosition = savedProgress.positionSeconds
-            }
+    private func preparePlayback(for book: Book, item: AVPlayerItem) async {
+        let saved = try? await progressManager.fetchProgress(for: book.id.uuidString)
+        guard !Task.isCancelled, player?.currentItem === item, currentBook?.id == book.id else { return }
+        if let saved, !saved.completed {
+            lastSavedPosition = max(0, saved.positionSeconds)
+        } else {
+            lastSavedPosition = 0
         }
-
-        // Setup time observer
-        self.setupTimeObserver()
-
-        // Setup duration observer and start playback when ready
-        self.setupDurationObserver(for: playerItem)
+        setupTimeObserver()
+        setupDurationObserver(for: item)
     }
 
     /// Resume playback
@@ -825,13 +810,11 @@ class AudioPlayerManager: ObservableObject {
 
         // Save progress immediately when pausing
         if let book = currentBook, currentTime > 0 {
-            Task {
+            Task { [currentTime, sessionGeneration] in
+                guard sessionGeneration == self.sessionGeneration else { return }
                 do {
-                    try await progressManager.saveProgress(
-                        for: book.id.uuidString,
-                        positionSeconds: currentTime
-                    )
-                    lastSavedPosition = currentTime
+                    try await progressManager.saveProgress(for: book.id.uuidString, positionSeconds: currentTime)
+                    if currentBook?.id == book.id { lastSavedPosition = currentTime }
                     DebugLogger.database("Progress saved on pause: \(currentTime)s")
                 } catch {
                     DebugLogger.error("Failed to save progress on pause", error: error)
@@ -1020,10 +1003,13 @@ class AudioPlayerManager: ObservableObject {
 
     /// Stop playback and cleanup
 
-    func stop() {
-        // Save final progress before stopping
-        if let book = currentBook, currentTime > 0 {
-            Task {
+    func stop(savingProgress: Bool = true) {
+        // Capture the final position before clearing the player. Logout already
+        // cleared the reader's credentials and must not enqueue a new save.
+        if !savingProgress { sessionGeneration = UUID() }
+        if savingProgress, let book = currentBook, currentTime > 0 {
+            Task { [currentTime, sessionGeneration] in
+                guard sessionGeneration == self.sessionGeneration else { return }
                 do {
                     try await progressManager.saveProgress(
                         for: book.id.uuidString,
@@ -1045,6 +1031,13 @@ class AudioPlayerManager: ObservableObject {
         timeControlObserver?.cancel()
         timeControlObserver = nil
         player?.pause()
+        playbackSetupTask?.cancel()
+        playbackSetupTask = nil
+        itemStatusObserver = nil
+        if let timeObserver {
+            player?.removeTimeObserver(timeObserver)
+            self.timeObserver = nil
+        }
         player?.replaceCurrentItem(with: nil)
         currentBook = nil
         isPlaying = false
@@ -1116,11 +1109,12 @@ class AudioPlayerManager: ObservableObject {
             }
     }
 
-    private func setupDurationObserver(for playerItem: AVPlayerItem) {
+    private func setupDurationObserver(for playerItem: AVPlayerItem, startPlaying: Bool = true) {
         // Observe status to get duration
-        playerItem.publisher(for: \.status)
+        itemStatusObserver = playerItem.publisher(for: \.status)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] status in
-                guard let self else { return }
+                guard let self, self.player?.currentItem === playerItem else { return }
 
                 DebugLogger.verbose("AVPlayerItem status: \(status.rawValue)")
 
@@ -1133,41 +1127,16 @@ class AudioPlayerManager: ObservableObject {
                     if self.lastSavedPosition > 0 {
                         DebugLogger.audio("Seeking to saved position: \(self.lastSavedPosition)s")
                         let cmTime = CMTime(seconds: self.lastSavedPosition, preferredTimescale: 1000)
-                        self.player?.seek(to: cmTime) { [weak self] _ in
+                        let identity = ObjectIdentifier(playerItem)
+                        self.player?.seek(to: cmTime) { [weak self] finished in
                             Task { @MainActor in
-                                guard let self else { return }
-                                // Start playback after seek completes
-                                self.player?.play()
-
-                                // Set playback rate after calling play()
-                                if self.playbackRate != 1.0 {
-                                    self.player?.rate = self.playbackRate
-                                }
-
-                                self.isPlaying = true
-                                self.updateNowPlayingInfo()
-
-                                // Start auto-save timer
-                                self.startProgressSaveTimer()
+                                guard finished, let self, let item = self.player?.currentItem,
+                                      ObjectIdentifier(item) == identity else { return }
+                                self.finishPreparingItem(startPlaying: startPlaying)
                             }
                         }
                     } else {
-                        // Start playback now that we're ready
-                        DebugLogger.audio("Starting playback...")
-                        self.player?.play()
-
-                        // Set playback rate after calling play()
-                        if self.playbackRate != 1.0 {
-                            self.player?.rate = self.playbackRate
-                        }
-
-                        self.isPlaying = true
-
-                        // Update lock screen metadata
-                        self.updateNowPlayingInfo()
-
-                        // Start auto-save timer
-                        self.startProgressSaveTimer()
+                        self.finishPreparingItem(startPlaying: startPlaying)
                     }
 
                     DebugLogger.verbose("Player rate: \(self.player?.rate ?? 0)")
@@ -1178,7 +1147,16 @@ class AudioPlayerManager: ObservableObject {
                     self.isLoading = false
                 }
             }
-            .store(in: &cancellables)
+    }
+
+    private func finishPreparingItem(startPlaying: Bool) {
+        if startPlaying {
+            player?.play()
+            player?.rate = playbackRate
+            startProgressSaveTimer()
+        }
+        isPlaying = startPlaying
+        updateNowPlayingInfo()
     }
 
     @objc private func playerDidFinishPlaying() {
@@ -1300,17 +1278,18 @@ class AudioPlayerManager: ObservableObject {
     private func saveProgress() async {
         guard let book = currentBook else { return }
 
+        let position = currentTime
         // Only save if position has changed significantly (> 1 second)
-        guard abs(currentTime - lastSavedPosition) > 1.0 else { return }
+        guard abs(position - lastSavedPosition) > 1.0 else { return }
 
         do {
             try await progressManager.saveProgress(
                 for: book.id.uuidString,
-                positionSeconds: currentTime
+                positionSeconds: position
             )
-            lastSavedPosition = currentTime
+            if currentBook?.id == book.id { lastSavedPosition = position }
 
-            DebugLogger.database("Auto-saved progress: \(currentTime)s")
+            DebugLogger.database("Auto-saved progress: \(position)s")
         } catch {
             DebugLogger.error("Failed to save progress", error: error)
         }
@@ -1415,7 +1394,7 @@ class AudioPlayerManager: ObservableObject {
         setupTimeObserver()
 
         // Setup duration observer which will handle readyToPlay and start playback
-        setupDurationObserver(for: playerItem)
+        setupDurationObserver(for: playerItem, startPlaying: wasPlaying)
 
         DebugLogger.audio("Local file player item configured, waiting for readyToPlay")
 
@@ -1431,7 +1410,7 @@ class AudioPlayerManager: ObservableObject {
         downloadObserver?.cancel()
         downloadObserver = nil
         stopProgressSaveTimer()
-        cancellables.removeAll()
+        itemStatusObserver = nil
         NotificationCenter.default.removeObserver(self)
     }
 

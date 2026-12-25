@@ -216,7 +216,7 @@ describe('Settings Page', () => {
   it('has navigation sections for account and security', () => {
     render(<SettingsPage />);
 
-    expect(screen.getByText('← Back to Library')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Back to Home' })).toHaveAttribute('href', '/');
     expect(screen.getByText('Account')).toBeInTheDocument();
     expect(screen.getByText('Security')).toBeInTheDocument();
   });

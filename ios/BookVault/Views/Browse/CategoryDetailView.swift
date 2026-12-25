@@ -115,9 +115,9 @@ private struct CategorySummaryRow: View {
     /// "0 books" — the subtree total is the useful number. Only mention the direct
     /// tagging when it differs from the rollup.
     private var countLabel: String {
-        let books = "\(category.totalBookCount) \(category.totalBookCount == 1 ? "book" : "books")"
+        let books = BookFormatting.bookCount(category.totalBookCount)
         if category.hasChildren, category.bookCount > 0, category.bookCount < category.totalBookCount {
-            return "\(books) · \(category.bookCount) directly"
+            return String(localized: "\(books) · \(category.bookCount) directly")
         }
         return books
     }

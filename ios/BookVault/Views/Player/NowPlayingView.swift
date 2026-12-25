@@ -6,17 +6,22 @@
 //  Phase 2: Audio Playback (Basic)
 //
 
+import Combine
 import SwiftUI
 
 // MARK: - NowPlayingView
 
 struct NowPlayingView: View {
     @Environment(\.bookPalette) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     /// The book whose detail page is already on screen beneath this sheet, if
     /// any. Tapping the title then just dismisses rather than routing to a
     /// duplicate of the page the user is already on. `nil` from the mini
     /// player, which can be presented over anything.
     var presentedFromBookId: UUID?
+
+    var seekToTime: (TimeInterval) -> Void = { AudioPlayerManager.shared.seek(to: $0) }
 
     @ObservedObject private var audioPlayer = AudioPlayerManager.shared
     @ObservedObject private var sleepTimer = SleepTimerManager.shared
@@ -25,10 +30,10 @@ struct NowPlayingView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    // State for showing speed picker
+    /// State for showing speed picker
     @State private var showingSpeedPicker = false
 
-    // Phase 5: State for showing chapter list
+    /// Phase 5: State for showing chapter list
     @State private var showingChapterList = false
 
     // Sleep timer picker + the 1Hz tick that refreshes the countdown label.
@@ -43,268 +48,19 @@ struct NowPlayingView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // Background gradient
-                LinearGradient(
-                    colors: [
-                        palette.accent.opacity(0.22),
-                        palette.gradientEnd.opacity(0.18)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    // Top spacer for drag indicator
-                    Spacer()
-                        .frame(height: geometry.size.height * 0.05)
-
-                    if let book = audioPlayer.currentBook {
-                        // Cover art - 35% of screen height.
-                        CachedCoverImage(bookId: book.id, coverUrl: book.coverUrl)
-                            .frame(height: geometry.size.height * 0.42)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                            .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
-                            .padding(.horizontal, 40)
-
-                        // Book title and author - 12% of screen height
-                        VStack(spacing: 4) {
-                            Button {
-                                openBookDetail(book)
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Text(book.title)
-                                        .font(.title3)
-                                        .fontWeight(.bold)
-                                        .multilineTextAlignment(.center)
-                                        .lineLimit(2)
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                        .foregroundStyle(PaletteColor.secondaryText)
-                                }
-                                .padding(.horizontal)
-                            }
-                            .foregroundStyle(PaletteColor.primaryText)
-                            // Same propagation caveat as the sleep button
-                            // below: without .combine this inherits
-                            // nowPlaying.root and can't be queried by tests.
-                            .accessibilityElement(children: .combine)
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityLabel(book.title)
-                            .accessibilityHint("Opens the book details page")
-
-                            if !book.authors.isEmpty {
-                                Text(book.authors.map(\.name).joined(separator: ", "))
-                                    .font(.subheadline)
-                                    .foregroundStyle(PaletteColor.secondaryText)
-                                    .multilineTextAlignment(.center)
-                                    .lineLimit(1)
-                            }
-                        }
-                        .padding(.top, 16)
-
-                        // Flexible, so everything from the chapter row down sits
-                        // against the bottom of the sheet and the slack collects
-                        // here instead of pooling under the controls.
-                        //
-                        // This replaced a fixed-percentage budget that had drifted
-                        // to 103% and only survived because Spacer compressed;
-                        // removing a row then left a visible hole at the bottom.
-                        Spacer(minLength: geometry.size.height * 0.02)
-
-                        // Progress bar and time labels - 10% of screen height
-                        VStack(spacing: 8) {
-                            // Phase 5: Current chapter indicator (tappable)
-                            if let currentChapter = audioPlayer.getCurrentChapter() {
-                                Button {
-                                    showingChapterList = true
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "book.fill")
-                                            .font(.caption2)
-                                        Text(currentChapter.title)
-                                            .font(.caption)
-                                            .lineLimit(1)
-                                        // Keeps a longer chapter title off the
-                                        // index badge.
-                                        Spacer(minLength: 8)
-                                        Text("Chapter \(currentChapter.index)")
-                                            .font(.caption2)
-                                            .layoutPriority(1)
-                                        Image(systemName: "chevron.down")
-                                            .font(.caption2)
-                                    }
-                                    .foregroundStyle(palette.accent)
-                                }
-                                .padding(.horizontal, 32)
-                                .padding(.bottom, 4)
-                            }
-
-                            // Chapter-scoped progress bar
-                            if let currentChapter = audioPlayer.getCurrentChapter() {
-                                ProgressBarView(
-                                    currentTime: audioPlayer.currentTime - currentChapter.startTime,
-                                    duration: currentChapter.duration,
-                                    onSeek: { chapterRelativeTime in
-                                        audioPlayer.seek(to: currentChapter.startTime + chapterRelativeTime)
-                                    }
-                                )
-                                .padding(.horizontal, 32)
-
-                                timeRow(
-                                    leading: formatTime(audioPlayer.currentTime - currentChapter.startTime),
-                                    trailing: formatTime(currentChapter.duration)
-                                )
-                            } else {
-                                // Fallback: Full book progress (no chapters)
-                                ProgressBarView(
-                                    currentTime: audioPlayer.currentTime,
-                                    duration: audioPlayer.duration,
-                                    onSeek: { time in
-                                        audioPlayer.seek(to: time)
-                                    }
-                                )
-                                .padding(.horizontal, 32)
-
-                                timeRow(
-                                    leading: formatTime(audioPlayer.currentTime),
-                                    trailing: formatTime(audioPlayer.duration)
-                                )
-                            }
-                        }
-
-                        // Playback controls
-                        PlaybackControlsView(
-                            isPlaying: audioPlayer.isPlaying,
-                            chapters: audioPlayer.chapters,
-                            currentChapterId: audioPlayer.currentChapterId,
-                            onPlayPause: {
-                                audioPlayer.togglePlayPause()
-                            },
-                            onSkipBackward: {
-                                audioPlayer.skipBackward(seconds: 30)
-                            },
-                            onSkipForward: {
-                                audioPlayer.skipForward(seconds: 30)
-                            },
-                            onPreviousChapter: {
-                                // Smart back: restart chapter if >30s in, otherwise go to previous
-                                if let currentChapter = audioPlayer.getCurrentChapter() {
-                                    let positionInChapter = audioPlayer.currentTime - currentChapter.startTime
-
-                                    // If more than 30 seconds into chapter, restart current chapter
-                                    if positionInChapter > 30 {
-                                        audioPlayer.seek(to: currentChapter.startTime)
-                                    }
-                                    // Otherwise, go to previous chapter
-                                    else if let currentIndex = audioPlayer.chapters
-                                        .firstIndex(where: { $0.id == currentChapter.id }),
-                                        currentIndex > 0 {
-                                        audioPlayer.skipToChapter(audioPlayer.chapters[currentIndex - 1])
-                                    }
-                                    // If at first chapter and within first 30s, just go to start
-                                    else {
-                                        audioPlayer.seek(to: currentChapter.startTime)
-                                    }
-                                }
-                            },
-                            onNextChapter: {
-                                if let currentChapter = audioPlayer.getCurrentChapter(),
-                                   let currentIndex = audioPlayer.chapters
-                                   .firstIndex(where: { $0.id == currentChapter.id }),
-                                   currentIndex < audioPlayer.chapters.count - 1 {
-                                    audioPlayer.skipToChapter(audioPlayer.chapters[currentIndex + 1])
-                                }
-                            }
-                        )
-                        .frame(height: geometry.size.height * 0.15)
-                        .padding(.horizontal, 32)
-
-                        // Sleep timer (left) and playback speed (right) - 6% of
-                        // screen height. The volume slider that used to occupy
-                        // its own row was removed: AVPlayer.volume is app-local
-                        // gain multiplied against system volume, so dragging it
-                        // down silently capped max loudness in a way the
-                        // hardware buttons couldn't undo.
-                        HStack {
-                            Button {
-                                showingSleepTimerPicker = true
-                            } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: sleepTimer.isArmed ? "moon.zzz.fill" : "moon.zzz")
-                                        .font(.body)
-                                    Text(sleepButtonLabel)
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                        // Without this the pill resizes as the
-                                        // countdown ticks.
-                                        .monospacedDigit()
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(palette.accent.opacity(sleepTimer.isArmed ? 0.30 : 0.15))
-                                .cornerRadius(8)
-                            }
-                            .foregroundStyle(PaletteColor.primaryText)
-                            // Establish this as its own accessibility element
-                            // before labelling it; without .combine the button
-                            // inherits the container's identifier
-                            // (nowPlaying.root) and can't be queried in tests.
-                            .accessibilityElement(children: .combine)
-                            .accessibilityAddTraits(.isButton)
-                            // NOTE: this identifier does not survive to the
-                            // accessibility tree — the root container's
-                            // `A11y.NowPlaying.root` propagates to every
-                            // descendant, so all buttons here report
-                            // `nowPlaying.root`. UI tests must match on the
-                            // label below instead. Kept for intent.
-                            .accessibilityIdentifier(A11y.NowPlaying.sleepTimer)
-                            .accessibilityLabel(sleepAccessibilityLabel)
-
-                            Spacer()
-
-                            // Playback speed button (compact)
-                            Button {
-                                showingSpeedPicker = true
-                            } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: "speedometer")
-                                        .font(.body)
-                                    Text(String(format: "%.2gx", audioPlayer.playbackRate))
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                        .frame(minWidth: 32)
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(palette.accent.opacity(0.15))
-                                .cornerRadius(8)
-                            }
-                            .foregroundStyle(PaletteColor.primaryText)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityLabel("Playback speed, \(String(format: "%.2g", audioPlayer.playbackRate)) times")
-                        }
-                        .padding(.horizontal, 32)
-                        .padding(.top, 8)
-
-                        // Fixed bottom margin only. The slack lives in the
-                        // flexible spacer above the chapter row, so this block
-                        // stays anchored to the bottom of the sheet.
-                        Spacer()
-                            .frame(height: geometry.size.height * 0.04)
-                    } else {
-                        // No book loaded
-                        VStack(spacing: 16) {
-                            Image(systemName: "music.note")
-                                .font(.system(size: 80))
-                                .foregroundStyle(PaletteColor.secondaryText)
-                            Text("No audiobook selected")
-                                .font(.title3)
-                                .foregroundStyle(PaletteColor.secondaryText)
-                        }
-                        .frame(maxHeight: .infinity)
+                Rectangle()
+                    .fill(PaletteColor.surface)
+                    .mask {
+                        LinearGradient(colors: [.black, .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
                     }
+                    .ignoresSafeArea()
+
+                if typeSize.isAccessibilitySize || geometry.size.height < 500 {
+                    ScrollView {
+                        playerContent(in: geometry.size, scrolling: true)
+                    }
+                } else {
+                    playerContent(in: geometry.size, scrolling: false)
                 }
             }
         }
@@ -330,7 +86,7 @@ struct NowPlayingView: View {
                     showingSpeedPicker = false
                 }
             )
-            .presentationDetents([.height(400)])
+            .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(400), .large])
         }
         .sheet(isPresented: $showingSleepTimerPicker) {
             SleepTimerPicker(
@@ -355,9 +111,278 @@ struct NowPlayingView: View {
                     audioPlayer.extendSleepTimer(by: 15 * 60)
                 }
             )
-            .presentationDetents([.height(480)])
+            .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(480), .large])
         }
         .onReceive(countdownTimer) { countdownTick = $0 }
+    }
+
+    private func playerContent(in size: CGSize, scrolling: Bool) -> some View {
+        VStack(spacing: 0) {
+            // Top spacer for drag indicator
+            Spacer()
+                .frame(height: size.height * 0.05)
+
+            if let book = audioPlayer.currentBook {
+                // Keep artwork compact when text and controls need the vertical space.
+                CachedCoverImage(bookId: book.id, coverUrl: book.coverUrl)
+                    .frame(height: scrolling ? min(size.height * 0.25, 140) : size.height * 0.42)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+                    .padding(.horizontal, 40)
+                    .accessibilityHidden(true)
+
+                // Book title and author
+                VStack(spacing: 4) {
+                    Button {
+                        openBookDetail(book)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(book.title)
+                                .font(.title3)
+                                .fontWeight(.bold)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(scrolling ? nil : 2)
+                            Image(systemName: "chevron.forward")
+                                .font(.caption)
+                                .foregroundStyle(PaletteColor.secondaryText)
+                        }
+                        .padding(.horizontal)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(PaletteColor.primaryText)
+                    // Same propagation caveat as the sleep button
+                    // below: without .combine this inherits
+                    // nowPlaying.root and can't be queried by tests.
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(book.title)
+                    .accessibilityHint("Opens the book details page")
+
+                    if !book.authors.isEmpty {
+                        Text(book.authors.map(\.name).joined(separator: ", "))
+                            .font(.subheadline)
+                            .foregroundStyle(PaletteColor.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(scrolling ? nil : 1)
+                    }
+                }
+                .padding(.top, 16)
+
+                // Flexible, so everything from the chapter row down sits
+                // against the bottom of the sheet and the slack collects
+                // here instead of pooling under the controls.
+                //
+                // This replaced a fixed-percentage budget that had drifted
+                // to 103% and only survived because Spacer compressed;
+                // removing a row then left a visible hole at the bottom.
+                Spacer(minLength: size.height * 0.02)
+
+                // Progress bar and time labels - 10% of screen height
+                VStack(spacing: 8) {
+                    // Phase 5: Current chapter indicator (tappable)
+                    if let currentChapter = audioPlayer.getCurrentChapter() {
+                        Button {
+                            showingChapterList = true
+                        } label: {
+                            HStack(spacing: 6) {
+                                if !typeSize.isAccessibilitySize {
+                                    Image(systemName: "book.fill")
+                                        .font(.caption2)
+                                        .accessibilityHidden(true)
+                                }
+                                Text(currentChapter.displayTitle)
+                                    .font(.caption)
+                                    .lineLimit(scrolling ? nil : 1)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Image(systemName: "chevron.down")
+                                    .font(.caption2)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .foregroundStyle(palette.accent)
+                        }
+                        .padding(.horizontal, 32)
+                        .padding(.bottom, 4)
+                    }
+
+                    // Chapter-scoped progress bar
+                    if let currentChapter = audioPlayer.getCurrentChapter() {
+                        ProgressBarView(
+                            label: "Chapter position",
+                            currentTime: audioPlayer.currentTime - currentChapter.startTime,
+                            duration: currentChapter.duration,
+                            onSeek: { chapterRelativeTime in
+                                seekToTime(currentChapter.startTime + chapterRelativeTime)
+                            }
+                        )
+                        .padding(.horizontal, 32)
+
+                        timeRow(
+                            leading: formatTime(audioPlayer.currentTime - currentChapter.startTime),
+                            trailing: formatTime(currentChapter.duration)
+                        )
+                    } else {
+                        // Fallback: Full book progress (no chapters)
+                        ProgressBarView(
+                            label: "Book position",
+                            currentTime: audioPlayer.currentTime,
+                            duration: audioPlayer.duration,
+                            onSeek: seekToTime
+                        )
+                        .padding(.horizontal, 32)
+
+                        timeRow(
+                            leading: formatTime(audioPlayer.currentTime),
+                            trailing: formatTime(audioPlayer.duration)
+                        )
+                    }
+                }
+
+                // Playback controls
+                PlaybackControlsView(
+                    isPlaying: audioPlayer.isPlaying,
+                    chapters: audioPlayer.chapters,
+                    currentChapterId: audioPlayer.currentChapterId,
+                    onPlayPause: {
+                        audioPlayer.togglePlayPause()
+                    },
+                    onSkipBackward: {
+                        audioPlayer.skipBackward(seconds: 30)
+                    },
+                    onSkipForward: {
+                        audioPlayer.skipForward(seconds: 30)
+                    },
+                    onPreviousChapter: {
+                        // Smart back: restart chapter if >30s in, otherwise go to previous
+                        if let currentChapter = audioPlayer.getCurrentChapter() {
+                            let positionInChapter = audioPlayer.currentTime - currentChapter.startTime
+
+                            // If more than 30 seconds into chapter, restart current chapter
+                            if positionInChapter > 30 {
+                                audioPlayer.seek(to: currentChapter.startTime)
+                            }
+                            // Otherwise, go to previous chapter
+                            else if let currentIndex = audioPlayer.chapters
+                                .firstIndex(where: { $0.id == currentChapter.id }),
+                                currentIndex > 0 {
+                                audioPlayer.skipToChapter(audioPlayer.chapters[currentIndex - 1])
+                            }
+                            // If at first chapter and within first 30s, just go to start
+                            else {
+                                audioPlayer.seek(to: currentChapter.startTime)
+                            }
+                        }
+                    },
+                    onNextChapter: {
+                        if let currentChapter = audioPlayer.getCurrentChapter(),
+                           let currentIndex = audioPlayer.chapters
+                           .firstIndex(where: { $0.id == currentChapter.id }),
+                           currentIndex < audioPlayer.chapters.count - 1 {
+                            audioPlayer.skipToChapter(audioPlayer.chapters[currentIndex + 1])
+                        }
+                    }
+                )
+                .environment(\.layoutDirection, .leftToRight)
+                .frame(minHeight: scrolling ? 88 : size.height * 0.15)
+                .padding(.horizontal, 16)
+
+                // Sleep timer (left) and playback speed (right) - 6% of
+                // screen height. The volume slider that used to occupy
+                // its own row was removed: AVPlayer.volume is app-local
+                // gain multiplied against system volume, so dragging it
+                // down silently capped max loudness in a way the
+                // hardware buttons couldn't undo.
+                let optionsLayout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 8))
+                    : AnyLayout(HStackLayout())
+                optionsLayout {
+                    Button {
+                        showingSleepTimerPicker = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: sleepTimer.isArmed ? "moon.zzz.fill" : "moon.zzz")
+                                .font(.body)
+                            Text(sleepButtonLabel)
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                // Without this the pill resizes as the
+                                // countdown ticks.
+                                .monospacedDigit()
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(minHeight: 44)
+                        .background(palette.accent.opacity(sleepTimer.isArmed ? 0.30 : 0.15))
+                        .cornerRadius(8)
+                    }
+                    .foregroundStyle(PaletteColor.primaryText)
+                    // Establish this as its own accessibility element
+                    // before labelling it; without .combine the button
+                    // inherits the container's identifier
+                    // (nowPlaying.root) and can't be queried in tests.
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    // NOTE: this identifier does not survive to the
+                    // accessibility tree — the root container's
+                    // `A11y.NowPlaying.root` propagates to every
+                    // descendant, so all buttons here report
+                    // `nowPlaying.root`. UI tests must match on the
+                    // label below instead. Kept for intent.
+                    .accessibilityIdentifier(A11y.NowPlaying.sleepTimer)
+                    .accessibilityLabel(sleepAccessibilityLabel)
+
+                    if !typeSize.isAccessibilitySize {
+                        Spacer()
+                    }
+
+                    // Playback speed button (compact)
+                    Button {
+                        showingSpeedPicker = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "speedometer")
+                                .font(.body)
+                            Text("\(audioPlayer.playbackRate, format: .number.precision(.fractionLength(0 ... 2)))×")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .frame(minWidth: 32)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(minHeight: 44)
+                        .background(palette.accent.opacity(0.15))
+                        .cornerRadius(8)
+                    }
+                    .foregroundStyle(PaletteColor.primaryText)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(
+                        "Playback speed, \(audioPlayer.playbackRate, format: .number.precision(.fractionLength(0 ... 2)))×"
+                    )
+                }
+                .padding(.horizontal, 32)
+                .padding(.top, 8)
+
+                // Fixed bottom margin only. The slack lives in the
+                // flexible spacer above the chapter row, so this block
+                // stays anchored to the bottom of the sheet.
+                Spacer()
+                    .frame(height: size.height * 0.04)
+            } else {
+                // No book loaded
+                VStack(spacing: 16) {
+                    Image(systemName: "music.note")
+                        .font(.system(size: 80))
+                        .foregroundStyle(PaletteColor.secondaryText)
+                    Text("No audiobook selected")
+                        .font(.title3)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                }
+                .frame(maxHeight: .infinity)
+            }
+        }
     }
 
     // MARK: - Navigation
@@ -391,50 +416,20 @@ struct NowPlayingView: View {
             for: sleepTimer.state,
             now: countdownTick,
             currentTime: audioPlayer.currentTime
-        ) ?? "Sleep"
+        ) ?? String(localized: "Sleep")
     }
 
     /// Spelled out because VoiceOver reading "12:45" as digits is unhelpful.
     private var sleepAccessibilityLabel: String {
-        guard sleepTimer.isArmed else { return "Sleep timer, off" }
-
-        if case .endOfChapter? = sleepTimer.mode {
-            return "Sleep timer, pausing at end of chapter"
-        }
-
-        guard let text = SleepTimerManager.countdownText(
-            for: sleepTimer.state,
-            now: countdownTick,
-            currentTime: audioPlayer.currentTime
-        ) else {
-            return "Sleep timer, on"
-        }
-
-        let parts = text.split(separator: ":").compactMap { Int($0) }
-        let spoken: String
-        switch parts.count {
-        case 3:
-            spoken = "\(parts[0]) hours \(parts[1]) minutes \(parts[2]) seconds"
-        case 2:
-            spoken = "\(parts[0]) minutes \(parts[1]) seconds"
-        default:
-            spoken = text
-        }
-        return "Sleep timer, \(spoken) remaining"
+        SleepTimerManager.accessibilityLabel(for: sleepTimer.state, now: countdownTick)
     }
 
     // MARK: - Helper Methods
 
     private func formatTime(_ timeInterval: TimeInterval) -> String {
-        let hours = Int(timeInterval) / 3600
-        let minutes = (Int(timeInterval) % 3600) / 60
-        let seconds = Int(timeInterval) % 60
-
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        } else {
-            return String(format: "%d:%02d", minutes, seconds)
-        }
+        guard timeInterval.isFinite else { return "–" }
+        let seconds = max(0, timeInterval.rounded(.down))
+        return Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
     }
 
     /// Whole-book remaining time, shown centred under the scrubber between the
@@ -451,20 +446,23 @@ struct NowPlayingView: View {
     /// on the screen instead of merely sitting between two gaps — with spacers
     /// it drifts as the two outer strings change width.
     private func timeRow(leading: String, trailing: String) -> some View {
-        HStack(spacing: 8) {
-            Text(leading)
-                .font(.caption)
-                .foregroundStyle(PaletteColor.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            remainingInBookLabel
-                .fixedSize(horizontal: true, vertical: false)
-
-            Text(trailing)
-                .font(.caption)
-                .foregroundStyle(PaletteColor.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Text(leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !typeSize.isAccessibilitySize {
+                    remainingInBookLabel.fixedSize(horizontal: true, vertical: false)
+                }
+                Text(trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            if typeSize.isAccessibilitySize {
+                remainingInBookLabel
+            }
         }
+        .environment(\.layoutDirection, .leftToRight)
+        .font(.caption)
+        .foregroundStyle(PaletteColor.secondaryText)
         .padding(.horizontal, 32)
     }
 
@@ -487,37 +485,27 @@ struct NowPlayingView: View {
     /// readyToPlay) so the row doesn't flash a bogus "0m left".
     private var remainingInBook: TimeInterval? {
         let remaining = audioPlayer.duration - audioPlayer.currentTime
-        guard audioPlayer.duration > 0, remaining >= 0 else { return nil }
+        guard audioPlayer.duration > 0, remaining.isFinite, remaining >= 0 else { return nil }
         return remaining
     }
 
     /// Rounds up so a book never reads "0m left" while audio is still playing.
     static func formatRemaining(_ timeInterval: TimeInterval) -> String {
-        let (hours, minutes) = remainingParts(timeInterval)
-
-        if hours > 0 {
-            return "\(hours)h \(minutes)m left"
-        }
-        return "\(minutes)m left"
+        let duration = remainingUnits(timeInterval, width: .narrow)
+        return String(localized: "\(duration) left")
     }
 
-    /// VoiceOver reading of the same value: "h"/"m" are read as letters, and
-    /// the on-screen text doesn't say what is being counted down.
     static func formatRemainingSpoken(_ timeInterval: TimeInterval) -> String {
-        let (hours, minutes) = remainingParts(timeInterval)
-        let hourText = hours == 1 ? "1 hour" : "\(hours) hours"
-        let minuteText = minutes == 1 ? "1 minute" : "\(minutes) minutes"
-
-        if hours > 0 {
-            return "\(hourText) \(minuteText) left in the book"
-        }
-        return "\(minuteText) left in the book"
+        let duration = remainingUnits(timeInterval, width: .wide)
+        return String(localized: "\(duration) left in the book")
     }
 
-    /// Rounds up, so a book still playing never reads "0m left".
-    private static func remainingParts(_ timeInterval: TimeInterval) -> (hours: Int, minutes: Int) {
-        let totalMinutes = Int((timeInterval / 60).rounded(.up))
-        return (totalMinutes / 60, totalMinutes % 60)
+    private static func remainingUnits(_ seconds: TimeInterval, width: Duration.UnitsFormatStyle.UnitWidth) -> String {
+        let minutes = (seconds / 60).rounded(.up)
+        let allowed: Set<Duration.UnitsFormatStyle.Unit> = minutes >= 60 ? [.hours, .minutes] : [.minutes]
+        return Duration.seconds(minutes * 60).formatted(
+            .units(allowed: allowed, width: width, zeroValueUnits: .show(length: 1))
+        )
     }
 }
 
@@ -525,6 +513,7 @@ struct NowPlayingView: View {
 
 struct ProgressBarView: View {
     @Environment(\.bookPalette) private var palette
+    let label: LocalizedStringKey
     let currentTime: TimeInterval
     let duration: TimeInterval
     let onSeek: (TimeInterval) -> Void
@@ -533,8 +522,8 @@ struct ProgressBarView: View {
     @State private var draggedValue: Double = 0
 
     var progress: Double {
-        guard duration > 0 else { return 0 }
-        return isDragging ? draggedValue : currentTime / duration
+        guard canSeek else { return 0 }
+        return isDragging ? draggedValue : max(0, min(currentTime / duration, 1))
     }
 
     var body: some View {
@@ -542,7 +531,7 @@ struct ProgressBarView: View {
             ZStack(alignment: .leading) {
                 // Background track
                 Capsule()
-                    .fill(Color.gray.opacity(0.3))
+                    .strokeBorder(PaletteColor.secondaryText, lineWidth: 1.5)
                     .frame(height: 6)
 
                 // Progress track
@@ -552,27 +541,60 @@ struct ProgressBarView: View {
 
                 // Thumb
                 Circle()
-                    .fill(Color.white)
+                    .fill(AppPalette.onAccent)
+                    .overlay { Circle().strokeBorder(palette.accent, lineWidth: 2) }
                     .frame(width: 20, height: 20)
                     .shadow(radius: 2)
                     .offset(x: max(0, min(geometry.size.width * progress - 10, geometry.size.width - 20)))
             }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        guard canSeek, geometry.size.width > 0 else { return }
                         isDragging = true
                         let newProgress = min(max(0, value.location.x / geometry.size.width), 1)
                         draggedValue = newProgress
                     }
                     .onEnded { value in
                         isDragging = false
+                        guard canSeek, geometry.size.width > 0 else { return }
                         let newProgress = min(max(0, value.location.x / geometry.size.width), 1)
                         let newTime = newProgress * duration
                         onSeek(newTime)
                     }
             )
         }
-        .frame(height: 20)
+        // Media time advances in the same physical direction as the drag coordinate.
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(height: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(canSeek
+            ? Text("\(spokenTime(currentTime)) of \(spokenTime(duration))")
+            : Text("Duration unavailable"))
+        .accessibilityAdjustableAction(adjust)
+        .disabled(!canSeek)
+    }
+
+    private var canSeek: Bool {
+        duration.isFinite && duration > 0 && currentTime.isFinite
+    }
+
+    private func spokenTime(_ seconds: TimeInterval) -> String {
+        Duration.seconds(max(0, min(seconds, duration)).rounded(.down))
+            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
+    }
+
+    func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        guard canSeek else { return }
+        let position = min(duration, max(0, currentTime))
+        switch direction {
+        case .increment: onSeek(min(duration, position + 30))
+        case .decrement: onSeek(max(0, position - 30))
+        @unknown default: break
+        }
     }
 }
 
@@ -607,37 +629,45 @@ struct PlaybackControlsView: View {
     }
 
     var body: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 12) {
             // Previous chapter (only show if chapters available)
             if !chapters.isEmpty {
                 Button(action: onPreviousChapter) {
                     Label("Previous Chapter", systemImage: "backward.end.fill")
                         .labelStyle(.iconOnly)
                         .font(.system(size: 28))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                         .foregroundStyle(canGoPreviousChapter ? Color.primary : Color.secondary)
                 }
                 .disabled(!canGoPreviousChapter)
-                .frame(width: 44, height: 44)
             }
 
             // Skip backward 30s
             Button(action: onSkipBackward) {
-                Image(systemName: "gobackward.30")
+                Label("Skip backward 30 seconds", systemImage: "gobackward.30")
+                    .labelStyle(.iconOnly)
                     .font(.system(size: 32))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                     .foregroundStyle(PaletteColor.primaryText)
             }
 
             // Play/Pause
             Button(action: onPlayPause) {
-                Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                Label(isPlaying ? "Pause" : "Play", systemImage: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    .labelStyle(.iconOnly)
                     .font(.system(size: 64))
                     .foregroundStyle(PaletteColor.primaryText)
             }
 
             // Skip forward 30s
             Button(action: onSkipForward) {
-                Image(systemName: "goforward.30")
+                Label("Skip forward 30 seconds", systemImage: "goforward.30")
+                    .labelStyle(.iconOnly)
                     .font(.system(size: 32))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                     .foregroundStyle(PaletteColor.primaryText)
             }
 
@@ -647,10 +677,11 @@ struct PlaybackControlsView: View {
                     Label("Next Chapter", systemImage: "forward.end.fill")
                         .labelStyle(.iconOnly)
                         .font(.system(size: 28))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                         .foregroundStyle(canGoNextChapter ? Color.primary : Color.secondary)
                 }
                 .disabled(!canGoNextChapter)
-                .frame(width: 44, height: 44)
             }
         }
     }

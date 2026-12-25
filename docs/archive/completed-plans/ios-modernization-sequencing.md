@@ -2,8 +2,8 @@
 
 > **Status**: ✅ **Complete.** All of Plan A (A0–A6) shipped, plus Plan B (#140) and Plan C (#142).
 > **Created**: July 28, 2026
-> **Companions**: [ios-view-architecture-review.md](ios-view-architecture-review.md) ·
-> [ios-mini-player-bottom-bar-plan.md](../archive/completed-plans/ios-mini-player-bottom-bar-plan.md)
+> **Companions**: [ios-view-architecture-review.md](../analyses/ios-view-architecture-review.md) ·
+> [ios-mini-player-bottom-bar-plan.md](ios-mini-player-bottom-bar-plan.md)
 
 ---
 
@@ -41,7 +41,7 @@ item with unbounded scope. It is neither. **It is a one-line fix in a template.*
 > ⚠️ **This measurement was incomplete — do not rely on it.** It built only the app target via
 > command-line overrides and missed `DebugLogger`, `SystemKeychain`, and 6 structural errors in
 > generated `URLSessionImplementations.swift`. The first two are fixed (A3); the third is
-> [Plan C](../archive/completed-plans/ios-swift6-generated-networking-plan.md) and is the reason A4 is now
+> [Plan C](ios-swift6-generated-networking-plan.md) and is the reason A4 is now
 > the last step rather than a trivial 2-line flip. Kept here as written because the flawed method is
 > itself the lesson: flip the real build setting and compile **both** targets.
 >
@@ -83,7 +83,7 @@ So the fix must live where generation can reproduce it. Options, in preference o
 ### Option 1 — Make `NumericRule` `Sendable` via a template override _(recommended)_
 
 `NumericRule` is declared once in
-[Validation.swift:15](../../ios/BookVault/Generated/Models/Validation.swift#L15):
+[Validation.swift:15](../../../ios/BookVault/Generated/Models/Validation.swift#L15):
 
 ```swift
 public struct NumericRule<T: Comparable & Numeric> {
@@ -140,7 +140,7 @@ Ordered so each step is independently revertible:
 
 **A4 moved to the end.** It was originally "2 lines, low risk, gated on A3." A3 landed and A4 was
 still blocked — on generated **URLSession** code, a materially bigger problem than the validation
-rules (see [Plan C](../archive/completed-plans/ios-swift6-generated-networking-plan.md)).
+rules (see [Plan C](ios-swift6-generated-networking-plan.md)).
 
 **Update (July 30, 2026): Plan C shipped (#142), and A4 is _still_ not a 2-line flip.** Removing the
 generated request layer cleared every generated blocker, but flipping the language mode then surfaced
@@ -288,7 +288,7 @@ detail → back on each of the 9 tab screens, and safe-area propagation into pus
 is the entire reason A5 precedes Plan B. Simulator tap automation was unavailable (no `idb`), so
 **this needs the manual pass in §5 of the mini-player plan before Plan B relies on it.**
 
-**Remedy proposed:** [ios-ui-testing-plan.md](../archive/completed-plans/ios-ui-testing-plan.md) — an XCUITest target covering
+**Remedy proposed:** [ios-ui-testing-plan.md](ios-ui-testing-plan.md) — an XCUITest target covering
 five smoke flows, including the push → detail → back flow this gap describes. Recommended **before**
 Plan B so the mini-player change ships with automated verification rather than manual passes.
 
@@ -324,7 +324,7 @@ stretched-phone experience, and shipping it unconsidered is worse than not shipp
 **no App Store review implication and no existing-iPad-user impact**. (On an App Store app, dropping a
 device family is a user-visible removal; here it is not.)
 
-**Change** — [project.yml:61](../../ios/project.yml#L61):
+**Change** — [project.yml:61](../../../ios/project.yml#L61):
 
 ```diff
 -        TARGETED_DEVICE_FAMILY: '1,2'
@@ -363,11 +363,11 @@ deliberate design decision rather than an accident.
 
 **Two sites need judgment, not a blind swap:**
 
-1. **[BookVaultApp.swift:15](../../ios/BookVault/BookVaultApp.swift#L15)** — `@StateObject private var
+1. **[BookVaultApp.swift:15](../../../ios/BookVault/BookVaultApp.swift#L15)** — `@StateObject private var
 authManager = AuthManager.shared`, injected via `.environmentObject(authManager)`. The `App` struct
    is a genuine root-owner and is never recreated, so this one is _defensible_ as-is. Prefer
    `@ObservedObject` for consistency, but this is the one site where leaving it would not be a bug.
-2. **[ContentView.swift:27-30](../../ios/BookVault/ContentView.swift#L27-L30)** — the drift source:
+2. **[ContentView.swift:27-30](../../../ios/BookVault/ContentView.swift#L27-L30)** — the drift source:
    three `@StateObject` + one `@ObservedObject` for the same category of object. All four → `@ObservedObject`.
 
 **Do not** change `@StateObject` on genuinely view-owned objects — the view models
@@ -403,7 +403,7 @@ container is the classic source of migration regressions; its absence removes th
 `SearchView` uses custom search UI instead.
 
 **`LoginView` is a deletion, not a migration.** Its `NavigationView`
-([LoginView.swift:26](../../ios/BookVault/Views/Auth/LoginView.swift#L26)) wraps a static `VStack`
+([LoginView.swift:26](../../../ios/BookVault/Views/Auth/LoginView.swift#L26)) wraps a static `VStack`
 with no `navigationTitle`, no toolbar, and no `NavigationLink`. It provides nothing. Remove the
 wrapper rather than converting it — but check it wasn't load-bearing for layout (a `NavigationView`
 imposes its own safe-area behavior, so verify the logo/spacing before and after).
@@ -425,7 +425,7 @@ propagate into pushed destinations**.
 
 ### Plan B — Mini-player bottom bar _(follow-up)_
 
-[ios-mini-player-bottom-bar-plan.md](../archive/completed-plans/ios-mini-player-bottom-bar-plan.md), with two amendments once
+[ios-mini-player-bottom-bar-plan.md](ios-mini-player-bottom-bar-plan.md), with two amendments once
 Plan A lands:
 
 - **Phase 4 is deleted.** The conditional `NavigationStack` migration is absorbed by A5.
@@ -434,7 +434,7 @@ Plan A lands:
 
 ### Plan C — Swift 6 readiness for the generated networking layer
 
-**Now its own plan: [ios-swift6-generated-networking-plan.md](../archive/completed-plans/ios-swift6-generated-networking-plan.md).**
+**Now its own plan: [ios-swift6-generated-networking-plan.md](ios-swift6-generated-networking-plan.md).**
 
 **Blocks:** A4 only. Nothing else in Plan A or B waits on it.
 
@@ -514,7 +514,7 @@ reach further. Always re-measure; never treat a single build's count as the rema
   overridden file, one changed generated file, drift check still meaningful.
 - **Plan A / Plan B split** — confirmed, for attribution rather than size (§2).
 - **URLSession work is its own plan (Plan C), not a Plan A step** — see §7. Now written up as
-  [ios-swift6-generated-networking-plan.md](../archive/completed-plans/ios-swift6-generated-networking-plan.md), with the
+  [ios-swift6-generated-networking-plan.md](ios-swift6-generated-networking-plan.md), with the
   investigation done: the blocking code is unused, so the approach is removal, not a vendor fork.
 - **Generator 7.24.0 is not an upgrade path** — verified identical template plus an `image/`
   content-type regression.

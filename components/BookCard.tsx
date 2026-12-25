@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import Link from 'next/link';
 import { formatRuntime } from '@/lib/utils/formatRuntime';
 import { Book, Author, Narrator } from '@/lib/types';
@@ -36,7 +36,7 @@ export default function BookCard({ book, footer }: BookCardProps) {
         <div className="relative aspect-[2/3] bg-gray-200 dark:bg-gray-700">
           <ArchiveStatusBadge status={book.archiveStatus} compact />
           {book.coverUrl ? (
-            <Image
+            <CoverImage
               src={book.coverUrl}
               alt={`Cover of ${book.title}`}
               fill

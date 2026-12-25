@@ -12,120 +12,120 @@ import SwiftUI
 /// Main search screen with autocomplete suggestions and results
 struct SearchView: View {
     @Environment(\.bookPalette) private var palette
-    @ObservedObject private var searchManager = SearchManager.shared
-    @State private var searchText = ""
-    @State private var suggestions: GetSearchSuggestions200Response?
-    @State private var searchResults: SearchAll200Response?
-    @State private var isLoading = false
-    @State private var currentPage = 1
-    @State private var errorMessage: String?
-    @State private var isSearching = false
+    @State private var search = SearchSession()
     @FocusState private var isSearchFieldFocused: Bool
+
+    let online: Bool
+    @Binding var selectedTab: Tab
 
     private let columns = [
         GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 16, alignment: .top)
     ]
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Search bar
-                HStack(spacing: 12) {
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(PaletteColor.secondaryText)
-
-                        TextField("Search audiobooks...", text: $searchText)
-                            .textFieldStyle(.plain)
-                            .focused($isSearchFieldFocused)
-                            .autocapitalization(.none)
-                            .autocorrectionDisabled()
-                            .submitLabel(.search)
-                            .onSubmit {
-                                performSearch()
-                            }
-                            .onChange(of: searchText) { _, newValue in
-                                handleSearchTextChange(newValue)
-                            }
-                            .accessibilityLabel("Search audiobooks")
-
-                        if !searchText.isEmpty {
-                            Button {
-                                clearSearch()
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(PaletteColor.secondaryText)
-                            }
-                            .accessibilityLabel("Clear search")
-                        }
-                    }
-                    .padding(10)
-                    .background(PaletteColor.surface)
-                    .cornerRadius(10)
-
-                    if isSearching {
-                        Button("Cancel") {
-                            clearSearch()
-                            isSearchFieldFocused = false
-                        }
-                    }
-                }
-                .padding()
-
-                Divider()
-
-                // Content area
-                ScrollView {
-                    if isLoading, searchResults == nil {
-                        // Loading state
-                        ProgressView("Searching...")
-                            .padding(.top, 100)
-                            .accessibilityLabel("Searching for books")
-                    } else if let error = errorMessage {
-                        // Error state
-                        VStack(spacing: 16) {
-                            Image(systemName: "exclamationmark.triangle")
-                                .font(.system(size: 48))
-                                .foregroundColor(.orange)
-
-                            Text("Search Error")
-                                .font(.headline)
-
-                            Text(error)
-                                .font(.subheadline)
-                                .foregroundStyle(PaletteColor.secondaryText)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-
-                            Button("Try Again") {
-                                performSearch()
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                        .padding()
-                    } else if let results = searchResults {
-                        // Search results
-                        searchResultsView(results)
-                    } else if !searchText.isEmpty, let suggestions {
-                        // Suggestions while typing
-                        suggestionsView(suggestions)
-                    } else {
-                        // Empty state
-                        emptyStateView
-                    }
-                }
-            }
-            .miniPlayerInset()
-            .paletteScreen()
-            .navigationTitle("Search")
-            .navigationBarTitleDisplayMode(.inline)
+        if online {
+            onlineSearch
+        } else {
+            OfflineModeView(selectedTab: $selectedTab, explanation: "Searching the catalog requires an internet connection.")
         }
-        .onAppear {
-            // Auto-focus search field when view appears
-            // Use a small delay to ensure the view is fully loaded and keyboard appears reliably
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                isSearchFieldFocused = true
+    }
+
+    private var onlineSearch: some View {
+        VStack(spacing: 0) {
+            // Search bar
+            HStack(spacing: 12) {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(PaletteColor.secondaryText)
+
+                    TextField("Search audiobooks...", text: Binding(get: { search.text }, set: { search.edit($0) }))
+                        .textFieldStyle(.plain)
+                        .focused($isSearchFieldFocused)
+                        .autocapitalization(.none)
+                        .autocorrectionDisabled()
+                        .submitLabel(.search)
+                        .onSubmit {
+                            search.submit()
+                        }
+                        .accessibilityLabel("Search audiobooks")
+
+                    if !search.text.isEmpty {
+                        Button {
+                            search.edit("")
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(PaletteColor.secondaryText)
+                        }
+                        .accessibilityLabel("Clear search")
+                    }
+                }
+                .padding(10)
+                .background(PaletteColor.surface)
+                .cornerRadius(10)
+
+                if !search.text.isEmpty {
+                    Button("Cancel") {
+                        search.edit("")
+                        isSearchFieldFocused = false
+                    }
+                }
             }
+            .padding()
+
+            Divider()
+
+            // Content area
+            ScrollView {
+                if search.isLoadingResults, search.results == nil {
+                    // Loading state
+                    ProgressView("Searching...")
+                        .padding(.top, 100)
+                        .accessibilityLabel("Searching for books")
+                } else if let error = search.errorMessage, search.results == nil {
+                    // Error state
+                    VStack(spacing: 16) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 48))
+                            .foregroundColor(.orange)
+
+                        Text("Search Error")
+                            .font(.headline)
+
+                        Text(error)
+                            .font(.subheadline)
+                            .foregroundStyle(PaletteColor.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+
+                        Button("Try Again") {
+                            search.submit()
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    .padding()
+                } else if let results = search.results {
+                    // Search results
+                    searchResultsView(results)
+                } else if !search.text.isEmpty, let suggestions = search.suggestions {
+                    // Suggestions while typing
+                    suggestionsView(suggestions)
+                } else {
+                    // Empty state
+                    emptyStateView
+                }
+            }
+        }
+        .miniPlayerInset()
+        .paletteScreen()
+        .navigationTitle("Search")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: search.request) { [request = search.request] in
+            if let request { await load(request) }
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled else { return }
+            isSearchFieldFocused = true
         }
     }
 
@@ -226,7 +226,7 @@ struct SearchView: View {
                     Text("No Books Found")
                         .font(.headline)
 
-                    Text("No results found for '\(searchText)'")
+                    Text("No results found for '\(search.text)'")
                         .font(.subheadline)
                         .foregroundStyle(PaletteColor.secondaryText)
                         .multilineTextAlignment(.center)
@@ -235,7 +235,7 @@ struct SearchView: View {
                 .padding(.top, 60)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("\(results.pagination.total) results for '\(searchText)'")
+                    Text("\(results.pagination.total) results for '\(search.text)'")
                         .font(.subheadline)
                         .foregroundStyle(PaletteColor.secondaryText)
                         .padding(.horizontal)
@@ -250,11 +250,14 @@ struct SearchView: View {
 
                         // Load more indicator
                         if results.pagination.page < results.pagination.pages {
-                            ProgressView()
-                                .gridCellColumns(columns.count)
-                                .onAppear {
-                                    loadMoreResults()
-                                }
+                            if search.errorMessage != nil {
+                                Button("Retry loading more results") { search.loadNextPage() }
+                            } else {
+                                ProgressView()
+                                    .gridCellColumns(columns.count)
+                                    .id(results.pagination.page)
+                                    .onAppear { search.loadNextPage() }
+                            }
                         }
                     }
                     .padding(.horizontal)
@@ -269,27 +272,33 @@ struct SearchView: View {
     @ViewBuilder
     private var emptyStateView: some View {
         VStack(spacing: 20) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 60))
-                .foregroundStyle(PaletteColor.secondaryText)
-
-            VStack(spacing: 8) {
-                Text("Search Your Library")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-
-                Text("Find books by title, author, narrator, or series")
-                    .font(.subheadline)
+            if !isSearchFieldFocused {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 60))
                     .foregroundStyle(PaletteColor.secondaryText)
-                    .multilineTextAlignment(.center)
-            }
 
-            Divider()
-                .padding(.horizontal, 40)
+                VStack(spacing: 8) {
+                    Text("Search Your Library")
+                        .font(.title2)
+                        .fontWeight(.semibold)
+
+                    Text("Find books by title, author, narrator, or series")
+                        .font(.subheadline)
+                        .foregroundStyle(PaletteColor.secondaryText)
+                        .multilineTextAlignment(.center)
+                }
+
+                Divider()
+                    .padding(.horizontal, 40)
+            }
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Browse by category:")
                     .font(.headline)
+
+                NavigationLink(destination: RecentlyAddedView()) {
+                    browseShortcut(icon: "clock", title: "Recently Added")
+                }
 
                 NavigationLink(destination: AuthorListView()) {
                     browseShortcut(icon: "person.fill", title: "Authors")
@@ -305,7 +314,7 @@ struct SearchView: View {
             }
             .padding(.horizontal, 40)
         }
-        .padding(.top, 60)
+        .padding(.top, isSearchFieldFocused ? 16 : 60)
     }
 
     @ViewBuilder
@@ -327,126 +336,42 @@ struct SearchView: View {
         .padding()
         .background(PaletteColor.surface)
         .cornerRadius(10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
     }
 
     // MARK: - Search Actions
 
-    /// Handles changes to the search text (for suggestions)
-    private func handleSearchTextChange(_ newValue: String) {
-        isSearching = !newValue.isEmpty
-
-        // Clear results when text changes
-        searchResults = nil
-        errorMessage = nil
-
-        // Don't fetch suggestions if text is empty
-        guard !newValue.isEmpty else {
-            suggestions = nil
-            return
-        }
-
-        // Fetch suggestions with debouncing
-        Task {
-            do {
-                let result = try await searchManager.getSearchSuggestions(query: newValue)
-                // Only update if the search text hasn't changed
-                if searchText == newValue {
-                    suggestions = result
+    private func load(_ request: SearchSession.Request) async {
+        do {
+            switch request.kind {
+            case .suggestions:
+                try await Task.sleep(for: .milliseconds(300))
+                let response = try await SearchManager.shared.getSearchSuggestions(query: request.query)
+                try Task.checkCancellation()
+                search.receive(response, for: request)
+            case let .results(page):
+                let response = try await SearchManager.shared.search(query: request.query, page: page)
+                try Task.checkCancellation()
+                if search.receive(response, for: request), page == 1 {
+                    isSearchFieldFocused = false
                 }
-            } catch is CancellationError {
-                // Ignore cancellation errors from debouncing
-            } catch let error as APIError {
-                // Silently ignore 400 errors (query too short) - this is expected during typing
-                if case .serverError(400, _) = error {
-                    // Clear suggestions when query is too short
-                    if searchText == newValue {
-                        suggestions = nil
-                    }
-                } else {
-                    DebugLogger.error("Failed to fetch suggestions", error: error)
-                }
-            } catch {
-                DebugLogger.error("Failed to fetch suggestions", error: error)
             }
+        } catch {
+            guard !Task.isCancelled, search.request == request else { return }
+            DebugLogger.error("Search request failed", error: error)
+            search.fail(error, for: request)
         }
-    }
-
-    /// Performs a full search
-    private func performSearch() {
-        // Trim and validate search text
-        let trimmedQuery = searchText.trimmingCharacters(in: .whitespaces)
-        guard trimmedQuery.count >= 2 else {
-            // Don't perform search if query is too short
-            return
-        }
-
-        isLoading = true
-        errorMessage = nil
-        suggestions = nil // Clear suggestions when performing full search
-        currentPage = 1
-
-        Task {
-            do {
-                let result = try await searchManager.search(query: trimmedQuery, page: currentPage)
-                searchResults = result
-                isSearchFieldFocused = false // Dismiss keyboard
-            } catch {
-                DebugLogger.error("Search failed", error: error)
-                errorMessage = error.localizedDescription
-            }
-
-            isLoading = false
-        }
-    }
-
-    /// Loads more search results (pagination)
-    private func loadMoreResults() {
-        guard let results = searchResults,
-              results.pagination.page < results.pagination.pages,
-              !isLoading
-        else {
-            return
-        }
-
-        isLoading = true
-        currentPage += 1
-
-        Task {
-            do {
-                let moreResults = try await searchManager.search(query: searchText, page: currentPage)
-
-                // Append new results to existing ones
-                var updatedResults = results
-                updatedResults.results.append(contentsOf: moreResults.results)
-                updatedResults.pagination = moreResults.pagination
-
-                searchResults = updatedResults
-            } catch {
-                DebugLogger.error("Failed to load more results", error: error)
-                // Don't show error for pagination failures, just stop loading
-            }
-
-            isLoading = false
-        }
-    }
-
-    /// Clears the search
-    private func clearSearch() {
-        searchText = ""
-        searchResults = nil
-        suggestions = nil
-        errorMessage = nil
-        isSearching = false
-        currentPage = 1
     }
 }
+
 // MARK: - Previews
 
 #Preview("Search View (Empty)") {
-    SearchView()
+    NavigationStack { SearchView(online: true, selectedTab: .constant(.catalog)) }
 }
 
 #Preview("Search View (Dark)") {
-    SearchView()
+    NavigationStack { SearchView(online: true, selectedTab: .constant(.catalog)) }
         .preferredColorScheme(.dark)
 }

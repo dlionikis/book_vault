@@ -52,15 +52,6 @@ enum AppPalette: String, CaseIterable {
         }
     }
 
-    var gradientEnd: Color {
-        switch self {
-        case .classic: .purple
-        case .forest: .teal
-        case .plum: .pink
-        case .copper: .yellow
-        }
-    }
-
     /// Book covers always have a dark progress track, independent of appearance.
     var artworkProgress: Color {
         Color(uiColor: UIColor(accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
@@ -79,10 +70,14 @@ enum PaletteColor: ShapeStyle {
     case canvas, surface, primaryText, secondaryText
 
     func resolve(in environment: EnvironmentValues) -> Color {
-        let dark = environment.colorScheme == .dark
-        let accent = environment.bookPalette.accent.resolve(in: environment)
+        color(accent: environment.bookPalette.accent.resolve(in: environment),
+              scheme: environment.colorScheme, contrast: environment.colorSchemeContrast)
+    }
+
+    func color(accent: Color.Resolved, scheme: ColorScheme, contrast: ColorSchemeContrast) -> Color {
+        let dark = scheme == .dark
         let neutral: Double
-        let accentWeight: Double
+        var accentWeight: Double
         switch self {
         case .canvas:
             neutral = dark ? 0 : 1
@@ -94,8 +89,13 @@ enum PaletteColor: ShapeStyle {
             neutral = dark ? 1 : 0
             accentWeight = dark ? 0.45 : 0.60
         case .secondaryText:
-            neutral = dark ? 0.60 : 0.31
+            neutral = contrast == .increased ? (dark ? 0.85 : 0.17) : (dark ? 0.60 : 0.31)
             accentWeight = 0.50
+        }
+
+        if contrast == .increased {
+            // Move the background and text toward their neutral endpoints.
+            accentWeight *= 0.5
         }
 
         func mix(_ channel: Float) -> Double {

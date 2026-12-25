@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import CoverImage from '@/components/CoverImage';
 import { prisma } from '@/lib/db';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -73,7 +73,7 @@ export default async function ContinueListeningButton() {
           <div className="flex-shrink-0">
             <div className="relative w-20 h-28 rounded-lg overflow-hidden shadow-md">
               {book.coverUrl ? (
-                <Image
+                <CoverImage
                   src={`/api/images/${book.coverUrl}`}
                   alt={`Cover of ${book.title}`}
                   fill

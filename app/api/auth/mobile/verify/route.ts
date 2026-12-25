@@ -1,38 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAccessToken } from '@/lib/jwt';
+import { getBearerAccount } from '@/lib/api-auth';
 import { withLogging } from '@/lib/logger';
 
 export const GET = withLogging(async (request: NextRequest) => {
   try {
-    // Extract Bearer token from Authorization header
-    const authHeader = request.headers.get('authorization');
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({
-        valid: false,
-        user: null,
-      });
-    }
-
-    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-
-    // Verify token
-    const payload = await verifyAccessToken(token);
-
-    if (!payload) {
-      return NextResponse.json({
-        valid: false,
-        user: null,
-      });
-    }
-
-    // Return success
+    const account = await getBearerAccount(request);
     return NextResponse.json({
-      valid: true,
-      user: {
-        id: payload.userId,
-        username: payload.username,
-      },
+      valid: Boolean(account),
+      user: account ? { id: account.id, username: account.username } : null,
     });
   } catch (error) {
     console.error('Token verification failed:', error);

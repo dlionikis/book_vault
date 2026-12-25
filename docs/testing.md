@@ -365,11 +365,9 @@ or Siri interactions. Requires the approved CarPlay entitlement.
 
 **ios-tests.yml:** (path-filtered to `ios/**`)
 
-- `swiftlint lint --strict` — **non-blocking** in CI (`continue-on-error`); the deploy /
-  `validate:ios` gate treats it as a hard failure. See
-  [development-process.md §4](development-process.md).
-- `xcodebuild build`
-- `xcodebuild test`
+- Strict SwiftLint, unit tests and a 22% app-target coverage floor on iOS 26.5.
+- Blocking sign-in, offline navigation and player-seeking UI checks on iOS 18.5 and 26.5.
+- Model generation and drift checks run in the API workflow.
 
 ### Local vs CI Parity
 

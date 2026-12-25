@@ -47,12 +47,15 @@ class LibraryManager: ObservableObject, LibraryManaging {
     private let libraryCacheManager: any LibraryCaching
     private let coverCacheManager: any CoverCaching
     private let networkMonitor: any NetworkMonitoring
+    private let progressManager: ProgressManager
     private let storageManager: any StorageManaging
 
     // MARK: - Caching
 
     /// In-memory cache of library books
     private var cachedBooks: [LibraryBook]?
+    private var inFlightLibrary: Task<[LibraryBook], Error>?
+    private var cacheGeneration = UUID()
 
     /// Timestamp of last cache update
     private var lastCacheUpdate: Date?
@@ -83,12 +86,14 @@ class LibraryManager: ObservableObject, LibraryManaging {
         libraryCacheManager: any LibraryCaching,
         coverCacheManager: any CoverCaching,
         networkMonitor: any NetworkMonitoring,
-        storageManager: any StorageManaging
+        storageManager: any StorageManaging,
+        progressManager: ProgressManager = .shared
     ) {
         self.apiClient = apiClient
         self.libraryCacheManager = libraryCacheManager
         self.coverCacheManager = coverCacheManager
         self.networkMonitor = networkMonitor
+        self.progressManager = progressManager
         self.storageManager = storageManager
     }
 
@@ -131,6 +136,20 @@ class LibraryManager: ObservableObject, LibraryManaging {
             return diskCached
         }
 
+        // Startup and the Library tab can request the same cold library simultaneously.
+        if let inFlightLibrary { return try await inFlightLibrary.value }
+        let generation = cacheGeneration
+        let fetch = Task {
+            defer {
+                if cacheGeneration == generation { inFlightLibrary = nil }
+            }
+            return try await fetchAndCacheLibrary(forceRefresh: forceRefresh)
+        }
+        inFlightLibrary = fetch
+        return try await fetch.value
+    }
+
+    private func fetchAndCacheLibrary(forceRefresh: Bool) async throws -> [LibraryBook] {
         // Only set isLoading if NOT forceRefresh - when forceRefresh is true,
         // we're likely being called from .refreshable which handles its own loading indicator.
         // Setting @Published properties during .refreshable can cancel the task.
@@ -145,7 +164,11 @@ class LibraryManager: ObservableObject, LibraryManaging {
 
         DebugLogger.database("Fetching library books from API")
 
+        try Task.checkCancellation()
         let response = try await apiClient.fetchLibrary()
+        try Task.checkCancellation()
+
+        progressManager.mergeLibraryProgress(response.books)
 
         // Update in-memory cache
         cachedBooks = response.books
@@ -170,6 +193,38 @@ class LibraryManager: ObservableObject, LibraryManaging {
         DebugLogger.success("Fetched \(response.books.count) library books (total: \(response.total))")
 
         return response.books
+    }
+
+    /// Select only from this reader's visible My Library membership. A live fetch
+    /// picks up progress saved on another device, even when metadata is cached.
+    func mostRecentlyPlayed(online: Bool) async throws
+        -> (book: Book, position: Double)? {
+        let generation = cacheGeneration
+        if !online || !networkMonitor.isConnected {
+            guard let books = libraryCacheManager.loadLibrary() else { return nil }
+            return progressManager.mostRecentlyPlayed(in: books)
+        }
+
+        let books = try await fetchLibraryBooks(forceRefresh: true)
+        // Backends predating library progress omit the field. Only those rows
+        // need the released single-book endpoint. A zero snapshot is definitive.
+        var legacy: [LibraryBook] = []
+        var unavailable = Set<UUID>()
+        for var book in books where book.progress == nil {
+            try Task.checkCancellation()
+            guard generation == cacheGeneration else { throw CancellationError() }
+            if let progress = try? await apiClient.fetchProgress(bookId: book.id) {
+                book.progress = progress
+                legacy.append(book)
+            } else {
+                unavailable.insert(book.id)
+            }
+        }
+        try Task.checkCancellation()
+        guard generation == cacheGeneration else { throw CancellationError() }
+        if !legacy.isEmpty { progressManager.mergeLibraryProgress(legacy) }
+        let eligible = unavailable.isEmpty ? books : books.filter { !unavailable.contains($0.id) }
+        return progressManager.mostRecentlyPlayed(in: eligible)
     }
 
     /// Cache cover images for library books in background
@@ -343,11 +398,19 @@ class LibraryManager: ObservableObject, LibraryManaging {
     /// Also increments libraryVersion to notify observers
     @MainActor
     private func invalidateCache() {
-        cachedBooks = nil
-        lastCacheUpdate = nil
-        libraryCacheManager.clearCache() // Also clear disk cache to force API fetch
+        clearCache()
         libraryVersion += 1
         DebugLogger.database("Library cache invalidated (version: \(libraryVersion))")
+    }
+
+    /// Invalidate pending responses as well as both caches on logout.
+    func clearCache() {
+        cacheGeneration = UUID()
+        inFlightLibrary?.cancel()
+        inFlightLibrary = nil
+        cachedBooks = nil
+        lastCacheUpdate = nil
+        libraryCacheManager.clearCache()
     }
 
     /// Force refresh the cache (useful for pull-to-refresh)

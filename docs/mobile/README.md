@@ -1,6 +1,6 @@
 # iOS Mobile Documentation
 
-> **Main documentation**: See [../mobile-ios-plan.md](../mobile-ios-plan.md) for complete iOS development guide.
+> **Current development**: Start with [environment setup](ios-development-setup.md), the [architecture reference](architecture.md), and the [phone acceptance checklist](ios-phone-acceptance.md). The [original implementation plan](../archive/ios-phases/mobile-ios-plan.md) is historical.
 
 ---
 
@@ -14,16 +14,16 @@
 
 ## Implementation Reference
 
-| File                                     | Purpose                       |
-| ---------------------------------------- | ----------------------------- |
-| [architecture.md](architecture.md)       | SwiftUI + MVVM patterns       |
-| [api-integration.md](api-integration.md) | Swift API client examples     |
-| [ios-features.md](ios-features.md)       | Background audio, lock screen |
+| File                                     | Purpose                   |
+| ---------------------------------------- | ------------------------- |
+| [architecture.md](architecture.md)       | App and service ownership |
+| [api-integration.md](api-integration.md) | Contract and API client   |
+| [ios-features.md](ios-features.md)       | iPhone feature inventory  |
 
 ## Common Commands
 
 ```bash
 npm run api:generate:swift    # Generate Swift models
-cd ios && xcodegen generate   # Regenerate Xcode project
+(cd ios && xcodegen generate)   # Regenerate Xcode project
 npm run dev                   # Start backend
 ```

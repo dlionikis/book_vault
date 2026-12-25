@@ -42,6 +42,8 @@ protocol OfflineStoring {
     ///   - lastPlayed: Last played date from server
     func updateFromServer(bookId: String, position: Double, completed: Bool, lastPlayed: Date)
 
+    func mergeLibraryProgress(_ books: [LibraryBook])
+
     /// Check if there are any pending sync items
     var hasPendingSync: Bool { get }
 

@@ -157,17 +157,16 @@ Five workflows run on PRs to `main`:
 | `main.yml`      | format, lint, type-check, unit+integration (live PG), `npm audit`                                | no                                                             | yes (audit is `continue-on-error`) |
 | `api.yml`       | spec lint, TS drift, **Swift drift**, endpoint coverage, contract tests (builds + boots the app) | no                                                             | yes                                |
 | `e2e.yml`       | Playwright smoke                                                                                 | yes — `app/`, `components/`, `lib/`, `e2e/`, `prisma/`, config | yes when triggered                 |
-| `ios-tests.yml` | SwiftLint (`continue-on-error`), build, XCTest + coverage                                        | yes — `ios/**`                                                 | build/test yes; lint + coverage no |
+| `ios-tests.yml` | Strict SwiftLint, unit tests, app coverage and fixture-based UI checks                           | yes — `ios/**`                                                 | yes when triggered                 |
 | `storybook.yml` | `build-storybook`                                                                                | no                                                             | yes                                |
 
 **Gaps to know about** (so local runs catch what CI won't fail on):
 
 - **`npm audit`** is `continue-on-error` in `main.yml` → a new high-severity advisory
   won't block a PR. Run `npm run security:audit` locally when touching dependencies.
-- **SwiftLint** is `continue-on-error` in `ios-tests.yml` → lint violations surface as
-  annotations but don't fail the build. `npm run ios:lint` runs `--strict` locally and
-  **will** fail — treat local as authoritative.
-- **iOS coverage** threshold (70% target) is a warning, never a failure.
+- The iOS job measures the BookVault.app target alone. The 22% line-coverage floor is based on
+  the December 24 unit baseline of 23.77%. The two UI lanes exercise sign-in, offline layout
+  at larger text and chapter seeking. Seeded flows run separately.
 - **E2E and iOS** are path-filtered. A change outside their paths won't trigger them.
   If you touch shared code that affects them indirectly, run them locally.
 - CI Postgres is on **:5432**; local docker-compose is on **:5433**. Don't hard-code
@@ -178,7 +177,7 @@ Five workflows run on PRs to `main`:
 ## 5. Hardening invariants — MUST NOT regress
 
 These came out of the [pre-restore hardening plan](archive/completed-plans/pre-restore-hardening-plan.md)
-(PRs #75–#79) and the [July 2026 architecture review](analysis/architecture-review-2026-07.md).
+(PRs #75–#79) and the [July 2026 architecture review](archive/analyses/architecture-review-2026-07.md).
 They are load-bearing security and test-infrastructure properties. Each has a **guard**
 (what keeps it true) and a **manual check** (how to verify by hand). When you add code,
 do not reintroduce the anti-pattern; when you review, spot-check these.
@@ -198,14 +197,12 @@ do not reintroduce the anti-pattern; when you review, spot-check these.
   ```
 - **New route checklist**: start the handler with `requireUser`; validate the id with
   `isValidUuid` (see 5.6); add a 401 test.
-- **Bearer tokens are re-checked against the DB** (SEC-2, fixed Aug 2026).
-  `requireUser` looks up the account on the bearer path, so deleting a user
-  revokes access immediately instead of after their access token expires (up to
-  `JWT_ACCESS_TOKEN_EXPIRY`, default 1h). Web sessions are exempt — a NextAuth JWT
-  carries no DB identity to re-check, and is revoked by rotating
-  `NEXTAUTH_SECRET`. **Consequence for tests**: any suite that mocks `@/lib/db`
-  and exercises a `requireUser` route must include
-  `user: { findUnique: jest.fn() }` and resolve it to a row, or every request 401s.
+- **Account deletion takes effect on the next authenticated request.** Both guards
+  and the mobile verification endpoint use `getBearerAccount` to look up the signed
+  identity and current admin flag. A missing account receives 401 on protected routes
+  and `{ valid: false, user: null }` from mobile verification. A current account
+  without admin privileges receives 403 on admin routes. The NextAuth JWT callback
+  checks the web user's account and admin flag when resolving the session.
 
 ### 5.2 Images route is authenticated (P0-1)
 

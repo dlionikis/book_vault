@@ -9,11 +9,8 @@ import { fileURLToPath } from 'url';
 // ESM equivalent of `require.main === module` (the package is "type": "module").
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 import {
-  extractChapters,
-  findCueFile,
-  extractChaptersFromCueFile,
+  extractChaptersBestMethod,
   extractChaptersFromAudibleMetadata,
-  extractAudioMetadata,
 } from '@/lib/audio-metadata';
 
 // Use LIBATION_PATH from env, or fall back to MEDIA_DATA_PATH, or default to test-data
@@ -240,67 +237,15 @@ export async function importBook(
     }
   }
 
-  // Extract chapters before creating book
-  // Priority: M4B/ffprobe -> CUE file -> metadata.json
-  let chapters: Array<{
-    chapterNumber: number;
-    title: string;
-    startTime: number;
-    endTime: number;
-    duration: number;
-  }> = [];
-
-  if (audioFile) {
-    const audioPath = path.join(folderPath, audioFile);
-
-    // 1. Try ffprobe extraction from audio file (most accurate)
-    try {
-      const ffprobeChapters = await extractChapters(audioPath);
-      if (ffprobeChapters.length > 0) {
-        chapters = ffprobeChapters;
-      }
-    } catch {
-      // ffprobe failed, continue to fallbacks
-    }
-
-    // 2. Try CUE file if no chapters yet
-    if (chapters.length === 0) {
-      try {
-        const cuePath = await findCueFile(audioPath);
-        if (cuePath) {
-          let audioDuration: number | undefined;
-          try {
-            const audioMeta = await extractAudioMetadata(audioPath);
-            audioDuration = audioMeta.duration;
-          } catch {
-            // Ignore duration errors
-          }
-          const cueChapters = await extractChaptersFromCueFile(cuePath, audioDuration);
-          if (cueChapters && cueChapters.length > 0) {
-            chapters = cueChapters;
-          }
-        }
-      } catch {
-        // CUE parsing failed, continue to fallback
-      }
-    }
-  }
-
-  // 3. Try metadata.json ChapterInfo if still no chapters
-  if (chapters.length === 0) {
-    try {
-      const metadataJsonPath = path.join(
-        folderPath,
-        metadataFile || path.basename(folderPath) + '.metadata.json'
-      );
-      const audibleChapters = await extractChaptersFromAudibleMetadata(metadataJsonPath);
-      if (audibleChapters && audibleChapters.length > 0) {
-        chapters = audibleChapters;
-      }
-    } catch {
-      // No chapters available from any source
-    }
-  }
+  // Both the production import and lazy extraction use the source track titles.
+  // The one-based chapterNumber orders playback, including credits and interludes.
+  const metadataPath = path.join(
+    folderPath,
+    metadataFile || path.basename(folderPath) + '.metadata.json'
+  );
+  const chapters = audioFile
+    ? await extractChaptersBestMethod(path.join(folderPath, audioFile), metadataPath)
+    : ((await extractChaptersFromAudibleMetadata(metadataPath)) ?? []);
 
   // Create book with all relationships including chapters
   await prisma.book.create({

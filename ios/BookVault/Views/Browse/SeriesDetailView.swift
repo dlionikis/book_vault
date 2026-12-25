@@ -77,7 +77,7 @@ struct SeriesDetailView: View {
                                     .fontWeight(.bold)
                                     .multilineTextAlignment(.center)
 
-                                Text("\(detail.books.count) \(detail.books.count == 1 ? "book" : "books")")
+                                Text(BookFormatting.bookCount(detail.books.count))
                                     .font(.subheadline)
                                     .foregroundStyle(PaletteColor.secondaryText)
                             }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/api-auth';
+import { addBooksToLibrary } from '@/lib/personal-library';
 import { prisma } from '@/lib/db';
 import { normalizeUuid } from '@/lib/api-utils';
 import { BOOK_INCLUDE, VISIBLE_BOOK_WHERE, transformLibraryBook } from '@/lib/book-transformer';
@@ -50,7 +51,13 @@ export const GET = withLogging(async (request: NextRequest) => {
       },
       include: {
         book: {
-          include: BOOK_INCLUDE,
+          include: {
+            ...BOOK_INCLUDE,
+            progress: {
+              where: { userId: user.id },
+              select: { positionSeconds: true, completed: true, lastPlayed: true },
+            },
+          },
         },
       },
       orderBy: {
@@ -60,7 +67,16 @@ export const GET = withLogging(async (request: NextRequest) => {
 
     // Transform using centralized library book transformer
     // Note: transformLibraryBook is async (generates presigned URLs in production)
-    const books = await Promise.all(libraryBooks.map(transformLibraryBook));
+    const books = await Promise.all(
+      libraryBooks.map(async (row) => ({
+        ...(await transformLibraryBook(row)),
+        progress: row.book.progress[0] ?? {
+          positionSeconds: 0,
+          completed: false,
+          lastPlayed: null,
+        },
+      }))
+    );
 
     return NextResponse.json({ books, total: books.length });
   } catch (error) {
@@ -86,45 +102,10 @@ export const POST = withLogging(async (request: NextRequest) => {
       return NextResponse.json({ error: 'Invalid book ID' }, { status: 400 });
     }
 
-    // Get or create user's library list
-    let library = await prisma.userList.findFirst({
-      where: {
-        userId: user.id,
-        name: 'My Library',
-      },
-    });
-
-    if (!library) {
-      library = await prisma.userList.create({
-        data: {
-          userId: user.id,
-          name: 'My Library',
-          description: 'Your personal audiobook library',
-        },
-      });
-    }
-
-    // Check if book already in library
-    const existing = await prisma.userListBook.findUnique({
-      where: {
-        listId_bookId: {
-          listId: library.id,
-          bookId,
-        },
-      },
-    });
-
-    if (existing) {
+    const added = await addBooksToLibrary(user.id, [bookId]);
+    if (added === 0) {
       return NextResponse.json({ message: 'Book already in library' }, { status: 200 });
     }
-
-    // Add book to library
-    await prisma.userListBook.create({
-      data: {
-        listId: library.id,
-        bookId,
-      },
-    });
 
     return NextResponse.json({ message: 'Book added to library' }, { status: 201 });
   } catch (error) {

@@ -88,6 +88,9 @@ final class SyncManagerRealTests: XCTestCase {
 
         // Then: Progress manager called for each pending item
         XCTAssertEqual(mockProgressManager.saveProgressCalls.count, 2)
+        for call in mockProgressManager.saveProgressCalls {
+            XCTAssertEqual(call.timestamp, mockOfflineStore.getProgress(bookId: call.bookId)?.lastPlayed)
+        }
         let bookIds = mockProgressManager.saveProgressCalls.map(\.bookId)
         XCTAssertTrue(bookIds.contains("book1"))
         XCTAssertTrue(bookIds.contains("book2"))

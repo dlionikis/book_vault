@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct BookVaultApp: App {
@@ -42,13 +43,17 @@ struct BookVaultApp: App {
             .tint(themeManager.selectedPalette.accent)
             .preferredColorScheme(themeManager.selectedTheme.colorScheme)
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChange(of: scenePhase, initial: true) { _, newPhase in
+            guard newPhase == .active else { return }
+            UNUserNotificationCenter.current().setBadgeCount(0) { error in
+                if let error { DebugLogger.error("Could not clear the app badge", error: error) }
+            }
+
             // The app can launch or resume while the device is locked (background
             // audio, CarPlay, a push), which leaves the keychain unreadable and
             // session restoration deferred. Becoming active is the first moment
             // the tokens are guaranteed readable, so retry there — otherwise the
             // user is shown the login screen despite a perfectly valid session.
-            guard newPhase == .active else { return }
             Task { await authManager.retryRestoreIfLockedOut() }
         }
     }

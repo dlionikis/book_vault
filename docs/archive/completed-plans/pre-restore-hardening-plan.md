@@ -2,7 +2,7 @@
 
 > **Created**: July 12, 2026
 > **Status**: ✅ **COMPLETE (July 2026)** — all P0+P1 items landed via PRs #75–#79 (see docs/STATUS.md "Recent Merges"). Archived for historical reference.
-> **Source**: [analysis/architecture-review-2026-07.md](../../analysis/architecture-review-2026-07.md) — this plan turns that review's P0/P1 items into executable specs. P2 items remain as backlog in the review doc.
+> **Source**: [analysis/architecture-review-2026-07.md](../analyses/architecture-review-2026-07.md) — this plan turns that review's P0/P1 items into executable specs. P2 items remain as backlog in the review doc.
 > **Sequencing**: Complete before Phase 0 of [s3-archive-restore-workflow-v2.md](./s3-archive-restore-workflow-v2.md). The restore feature adds ~6 authenticated routes, extends the downloads endpoint/iOS DownloadManager, and adds S3-mocked tests — every item here reduces its cost or risk.
 > **Estimated effort**: P0 ≈ half a day, P1 ≈ 1.5 days. Suggested as 4 PRs (see [PR breakdown](#pr-breakdown)).
 
@@ -23,7 +23,7 @@
 
 ### P0-1: Secure `/api/images/[...path]` (SEC-1)
 
-**Current state**: [app/api/images/[...path]/route.ts](../../app/api/images/%5B...path%5D/route.ts) has no auth and streams any S3 key — the full audiobook library is downloadable unauthenticated via predictable keys.
+**Current state**: [app/api/images/[...path]/route.ts](../../../app/api/images/%5B...path%5D/route.ts) has no auth and streams any S3 key — the full audiobook library is downloadable unauthenticated via predictable keys.
 
 **Changes** (per D1):
 
@@ -36,8 +36,8 @@
    }
    ```
 3. Change `Cache-Control` from `public, max-age=31536000, immutable` to `private, max-age=31536000, immutable` (browser may cache; shared caches may not).
-4. **iOS companion change**: [CoverCacheManager.swift:146](../../ios/BookVault/Services/CoverCacheManager.swift#L146) uses `URLSession.shared.data(from:)` with no auth. Production covers are presigned S3 URLs (unaffected); dev covers are `/api/images/...` URLs and will start returning 401. Fix: build a `URLRequest` and attach the bearer token when the URL's host matches the API base URL's host; leave S3/other hosts untouched.
-5. While in the file: fix `validateMediaPath` (SEC-4) to compare against `mediaDir + path.sep` (or use `path.relative` and reject `..` prefixes) — [lib/media.ts:28-32](../../lib/media.ts#L28-L32).
+4. **iOS companion change**: [CoverCacheManager.swift:146](../../../ios/BookVault/Services/CoverCacheManager.swift#L146) uses `URLSession.shared.data(from:)` with no auth. Production covers are presigned S3 URLs (unaffected); dev covers are `/api/images/...` URLs and will start returning 401. Fix: build a `URLRequest` and attach the bearer token when the URL's host matches the API base URL's host; leave S3/other hosts untouched.
+5. While in the file: fix `validateMediaPath` (SEC-4) to compare against `mediaDir + path.sep` (or use `path.relative` and reject `..` prefixes) — [lib/media.ts:28-32](../../../lib/media.ts#L28-L32).
 
 **Tests** (new `__tests__/api/images/route.test.ts`):
 
@@ -146,7 +146,7 @@ Implementation notes:
 
 ### P1-3: Run contract tests in `validate:full`
 
-Add a step to [scripts/validate.sh](../../scripts/validate.sh) after the unit-test step: `npm run test:contract`. Precondition: the dev server needs the DB — add an early check (`docker-compose ps` / port 5433 probe) with a clear error message telling the user to start Docker. Update `docs/testing.md`.
+Add a step to [scripts/validate.sh](../../../scripts/validate.sh) after the unit-test step: `npm run test:contract`. Precondition: the dev server needs the DB — add an early check (`docker-compose ps` / port 5433 probe) with a clear error message telling the user to start Docker. Update `docs/testing.md`.
 
 **Acceptance**: `npm run validate:full` executes the live contract assertions (visible in output: N contract tests run, not skipped) and fails if a handler drifts from the spec.
 
@@ -161,7 +161,7 @@ Add a step to [scripts/validate.sh](../../scripts/validate.sh) after the unit-te
 
 ### P1-5: `/api/books` correctness fixes
 
-1. Replace raw `parseInt` with the existing `parsePagination` (caps limit at 100) — [app/api/books/route.ts:50-51](../../app/api/books/route.ts#L50-L51).
+1. Replace raw `parseInt` with the existing `parsePagination` (caps limit at 100) — [app/api/books/route.ts:50-51](../../../app/api/books/route.ts#L50-L51).
 2. Delete the JSDoc for the four never-implemented filters (`authorId/narratorId/categoryId/seriesId`). Do not implement them now — the entity-detail routes already serve those views.
 3. Remove the broken `sort=author|narrator|series` page-local sorting: check `docs/api/openapi.yaml` first — if the spec advertises these sort values, remove them from the spec too, regenerate types (TS + Swift), and confirm neither web nor iOS sends them (grep `sort=` usages). If a client uses them, DB-side sorting via relation is the fallback — but removal is preferred.
 4. Tests: limit is capped (request `limit=5000` → 100); default sort stable.
@@ -182,7 +182,7 @@ Add a step to [scripts/validate.sh](../../scripts/validate.sh) after the unit-te
 
 ### P1-7: iOS — route DownloadManager's stray network calls through the DI seam
 
-**Current state**: `checkEligibility` and `generateDownloadUrl` use `URLSession.shared` directly (~[DownloadManager.swift:557,598](../../ios/BookVault/Services/DownloadManager.swift#L557)) with a hand-rolled `createAuthenticatedRequest`, bypassing `APIClient`'s auth/refresh/error handling and the test seam. **The restore feature's 202-handling lands on exactly these calls — fix the seam first.**
+**Current state**: `checkEligibility` and `generateDownloadUrl` use `URLSession.shared` directly (~[DownloadManager.swift:557,598](../../../ios/BookVault/Services/DownloadManager.swift#L557)) with a hand-rolled `createAuthenticatedRequest`, bypassing `APIClient`'s auth/refresh/error handling and the test seam. **The restore feature's 202-handling lands on exactly these calls — fix the seam first.**
 
 1. Add typed methods to `APIClient` (+ `APIClientProtocol`): `checkDownloadEligibility(bookId:)` and `generateDownloadUrl(bookId:deviceId:)`, using the existing generic `execute` path (gains token refresh + consistent errors for free).
 2. `DownloadManager` calls these via its injected `apiClient`; delete `createAuthenticatedRequest` and the two inline `URLSession.shared` calls + hand-rolled decoding.

@@ -47,7 +47,7 @@ These were confirmed against the live `book-vault-media` bucket and current AWS 
 4. **`RestoreObject` must NOT include `Days`**: Intelligent-Tiering restores reject the `Days` element. There is no temporary restored copy.
 5. **No expiry after restore**: Unlike Glacier storage classes, a restored IT object **moves back to the Frequent Access tier permanently** (until it again goes unaccessed for 90 days). There is no 24-hour window, no `expiry-date`, and no "restored_expiring" state.
 6. **Completion signal**: While restoring, `HeadObject` shows `ArchiveStatus` present and `x-amz-restore: ongoing-request="true"`. When complete, **`ArchiveStatus` disappears**. Do not look for `expiry-date` — IT restores never produce one.
-7. **Presigning is local**: `generatePresignedUrl()` ([lib/s3.ts](../../lib/s3.ts)) is pure HMAC signing — it makes **no S3 API call** and cannot fail for archived objects. A presigned URL for an archived object is happily generated and then fails with `403 InvalidObjectState` when the _client_ GETs it. Archive detection must therefore use `HeadObject`, never "try presign and catch".
+7. **Presigning is local**: `generatePresignedUrl()` ([lib/s3.ts](../../../lib/s3.ts)) is pure HMAC signing — it makes **no S3 API call** and cannot fail for archived objects. A presigned URL for an archived object is happily generated and then fails with `403 InvalidObjectState` when the _client_ GETs it. Archive detection must therefore use `HeadObject`, never "try presign and catch".
 
 ### Glacier vs. Intelligent-Tiering cheat sheet
 
@@ -145,7 +145,7 @@ User taps notification → deep links to book detail → Play button active
 
 ### Problem
 
-Currently, `transformBook()` ([lib/book-transformer.ts](../../lib/book-transformer.ts)) eagerly generates presigned S3 URLs for every book in list responses.
+Currently, `transformBook()` ([lib/book-transformer.ts](../../../lib/book-transformer.ts)) eagerly generates presigned S3 URLs for every book in list responses.
 
 **Note**: presigning is a local signing operation — the old framing of "100+ S3 API calls per request" was wrong; eager generation costs no S3 calls and ~no money. The _real_ problems are:
 
@@ -160,7 +160,7 @@ Move presigned URL generation for **audio** to a dedicated stream endpoint calle
 
 ### Enabler: `S3_ENABLED` override for local development
 
-`isS3Enabled()` ([lib/s3.ts](../../lib/s3.ts)) requires `NODE_ENV === 'production'`, and `next dev` pins `NODE_ENV=development` — so the S3/archive code path is unreachable in local dev with hot reload. Add an explicit override honored alongside the existing check:
+`isS3Enabled()` ([lib/s3.ts](../../../lib/s3.ts)) requires `NODE_ENV === 'production'`, and `next dev` pins `NODE_ENV=development` — so the S3/archive code path is unreachable in local dev with hot reload. Add an explicit override honored alongside the existing check:
 
 ```typescript
 export function isS3Enabled(): boolean {
@@ -224,7 +224,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 ### Client updates
 
 - **Web** `PlaybackClient`/`AudioPlayer`: fetch `/api/books/{id}/stream` when the player mounts / user clicks Play, instead of receiving `audioUrl` as a prop from the server component
-- **iOS** `AudioPlayerManager`: add `APIClient.getBookStream(bookId:)`, call before playback instead of using `book.audioUrl` ([AudioPlayerManager.swift:431](../../ios/BookVault/Services/AudioPlayerManager.swift#L431) currently streams `book.audioUrl` directly)
+- **iOS** `AudioPlayerManager`: add `APIClient.getBookStream(bookId:)`, call before playback instead of using `book.audioUrl` ([AudioPlayerManager.swift:431](../../../ios/BookVault/Services/AudioPlayerManager.swift#L431) currently streams `book.audioUrl` directly)
 
 ### ⚠️ Rollout order (don't break installed iOS builds)
 
@@ -654,7 +654,7 @@ export async function GET(request: NextRequest) {
 
 ### 2.6 Update Existing Downloads Endpoint
 
-[POST /api/downloads/[bookId]](../../app/api/downloads/%5BbookId%5D/route.ts) already does a HeadObject (via `getS3ObjectMetadata`) and presigns for iOS downloads. **An archived book currently gets a URL that 403s mid-download.** Fix: use a raw `HeadObjectCommand` (or extend the helper to return `ArchiveStatus`), and when `ArchiveStatus` is present, `initiateRestore()` and return the same 202 shape as the stream endpoint. Update the OpenAPI spec's download responses accordingly; iOS `DownloadManager` handles the 202 in Phase 7.
+[POST /api/downloads/[bookId]](../../../app/api/downloads/%5BbookId%5D/route.ts) already does a HeadObject (via `getS3ObjectMetadata`) and presigns for iOS downloads. **An archived book currently gets a URL that 403s mid-download.** Fix: use a raw `HeadObjectCommand` (or extend the helper to return `ArchiveStatus`), and when `ArchiveStatus` is present, `initiateRestore()` and return the same 202 shape as the stream endpoint. Update the OpenAPI spec's download responses accordingly; iOS `DownloadManager` handles the 202 in Phase 7.
 
 ### 2.7 Chapters Endpoint — Graceful Degradation
 
@@ -1796,7 +1796,7 @@ timeout to 15s; verified green cold (`.next` deleted) and warm.
 
 ## Related Documents
 
-- [docs/archive/s3-archive-restore-workflow.md](../s3-archive-restore-workflow.md) - Original v1 plan (superseded)
+- [docs/archive/s3-archive-restore-workflow.md](s3-archive-restore-workflow.md) - Original v1 plan (superseded)
 - [media-configuration.md](../../media-configuration.md) - S3 and media handling
 - [API_SECURITY.md](../../API_SECURITY.md) - Authentication patterns
 - [mobile/architecture.md](../../mobile/architecture.md) - iOS app architecture
