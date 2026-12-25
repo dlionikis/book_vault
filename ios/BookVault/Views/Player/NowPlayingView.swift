@@ -185,29 +185,19 @@ struct NowPlayingView: View {
                         Button {
                             showingChapterList = true
                         } label: {
-                            let layout = typeSize.isAccessibilitySize
-                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                                : AnyLayout(HStackLayout(spacing: 6))
-                            layout {
+                            HStack(spacing: 6) {
                                 if !typeSize.isAccessibilitySize {
                                     Image(systemName: "book.fill")
                                         .font(.caption2)
+                                        .accessibilityHidden(true)
                                 }
-                                Text(currentChapter.title)
+                                Text(currentChapter.displayTitle)
                                     .font(.caption)
                                     .lineLimit(scrolling ? nil : 1)
-                                // Keeps a longer chapter title off the
-                                // index badge.
-                                if !typeSize.isAccessibilitySize {
-                                    Spacer(minLength: 8)
-                                }
-                                HStack {
-                                    Text("Chapter \(currentChapter.index)")
-                                        .font(.caption2)
-                                        .layoutPriority(1)
-                                    Image(systemName: "chevron.down")
-                                        .font(.caption2)
-                                }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Image(systemName: "chevron.down")
+                                    .font(.caption2)
+                                    .accessibilityHidden(true)
                             }
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())

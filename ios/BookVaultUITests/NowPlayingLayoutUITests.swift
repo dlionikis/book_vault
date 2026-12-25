@@ -43,7 +43,7 @@ final class NowPlayingLayoutUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(button.frame.width, minimum, name)
             XCTAssertGreaterThanOrEqual(button.frame.height, minimum, name)
         }
-        let chapter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Chapter 2:'")).firstMatch
+        let chapter = app.buttons["Chapter 2: The Beginning of the End"]
         XCTAssertGreaterThanOrEqual(chapter.frame.height, minimum)
     }
 
@@ -102,7 +102,7 @@ final class NowPlayingLayoutUITests: XCTestCase {
     /// results bundle.
     func testCaptureLayout() throws {
         XCTAssertTrue(
-            app.staticTexts["Chapter 2"].waitForExistence(timeout: 20),
+            app.staticTexts["Chapter 2: The Beginning of the End"].waitForExistence(timeout: 20),
             "Expected the harness to render the player"
         )
 
@@ -123,7 +123,7 @@ final class NowPlayingLayoutUITests: XCTestCase {
         // A quarter of chapter two is 7:31 into the chapter. Applying that as a
         // book timestamp would jump back to chapter one.
         timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.12)).tap()
-        XCTAssertTrue(app.staticTexts["Chapter 2"].exists)
+        XCTAssertTrue(app.staticTexts["Chapter 2: The Beginning of the End"].exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "7:[23][0-9]")).firstMatch.waitForExistence(timeout: 3))
     }
 
@@ -164,7 +164,7 @@ final class NowPlayingLayoutUITests: XCTestCase {
     /// than directly under the title, which is what leaves a visible gap.
     func testControlsAreAnchoredToTheBottom() throws {
         XCTAssertTrue(
-            app.staticTexts["Chapter 2"].waitForExistence(timeout: 20),
+            app.staticTexts["Chapter 2: The Beginning of the End"].waitForExistence(timeout: 20),
             "Expected the harness to render the player"
         )
 
@@ -208,7 +208,7 @@ final class NowPlayingLayoutUITests: XCTestCase {
     /// The slack should collect between the title and the chapter row, so the
     /// two blocks read as top- and bottom-anchored groups.
     func testSlackSitsAboveTheChapterRow() throws {
-        let chapterRow = app.staticTexts["Chapter 2"]
+        let chapterRow = app.staticTexts["Chapter 2: The Beginning of the End"]
         XCTAssertTrue(chapterRow.waitForExistence(timeout: 20), "Expected the chapter row")
 
         let author = app.staticTexts["Marina Solano"]

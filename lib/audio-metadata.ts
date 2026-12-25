@@ -53,27 +53,25 @@ interface FFProbeOutput {
   format?: FFProbeFormat;
 }
 
-/**
- * Parse cuesheet format to extract chapter titles
- * Format: TRACK N AUDIO\n  TITLE "Chapter Title"\n  INDEX 01 MM:SS:FF
- */
-function parseCuesheet(cuesheet: string): Map<number, string> {
-  const chapterTitles = new Map<number, string>();
-
-  if (!cuesheet) return chapterTitles;
-
-  // Split by TRACK entries
-  const trackRegex = /TRACK\s+(\d+)\s+AUDIO\s+TITLE\s+"([^"]+)"/g;
-  let match;
-
-  while ((match = trackRegex.exec(cuesheet)) !== null) {
-    const trackNumber = parseInt(match[1], 10);
-    const title = match[2];
-    // FFProbe chapters are 0-based, cuesheet tracks are 1-based
-    chapterTitles.set(trackNumber - 1, title);
+// CUE indexes have 75 frames per second. Match by time because ffprobe chapter IDs
+// can start at either zero or one and may differ from the CUE track numbers.
+function parseCueTracks(content: string) {
+  const tracks: { title: string; startTime: number }[] = [];
+  for (const block of content.split(/^\s*TRACK\s+\d+\s+/im).slice(1)) {
+    if (block.split('\n', 1)[0].trim().toUpperCase() !== 'AUDIO') continue;
+    const start = /^\s*INDEX\s+01\s+(\d+):(\d+):(\d+)/im.exec(block);
+    if (!start) continue;
+    const title = /^\s*TITLE\s+"([^"\r\n]*)"/im.exec(block)?.[1].trim() ?? '';
+    tracks.push({
+      title,
+      startTime: Number(start[1]) * 60 + Number(start[2]) + Number(start[3]) / 75,
+    });
   }
+  return tracks;
+}
 
-  return chapterTitles;
+function cueTitleAt(tracks: ReturnType<typeof parseCueTracks>, startTime: number) {
+  return tracks.find((track) => Math.abs(track.startTime - startTime) <= 1 / 75)?.title;
 }
 
 /**
@@ -97,24 +95,30 @@ export async function extractChapters(audioFilePath: string): Promise<Chapter[]>
       return [];
     }
 
-    // Try to get better chapter titles from cuesheet
-    const cuesheet = data.format?.tags?.CUESHEET;
-    const chapterTitles = cuesheet ? parseCuesheet(cuesheet) : new Map<number, string>();
+    const embeddedCue = parseCueTracks(data.format?.tags?.CUESHEET ?? '');
+    // Some books have timed markers in the audio but their only names are in
+    // a companion CUE. Keep the precise audio boundaries in that case.
+    let sidecarCue: ReturnType<typeof parseCueTracks> = [];
+    if (data.chapters.some((ch) => !ch.tags?.title?.trim()) && !/^https?:/i.test(audioFilePath)) {
+      const cuePath = await findCueFile(audioFilePath);
+      if (cuePath) {
+        const content = await fs.readFile(cuePath, 'utf-8').catch(() => '');
+        sidecarCue = parseCueTracks(content);
+      }
+    }
 
-    // Convert ffprobe chapters to our Chapter format
     const chapters: Chapter[] = data.chapters.map((ch, index) => {
       const startTime = parseFloat(ch.start_time);
       const endTime = parseFloat(ch.end_time);
       const duration = endTime - startTime;
-
-      // Prefer cuesheet title, fallback to chapter tag title or generic title
-      let title = chapterTitles.get(ch.id);
-      if (!title) {
-        title = ch.tags?.title || `Chapter ${index + 1}`;
-      }
+      const title =
+        cueTitleAt(embeddedCue, startTime) ||
+        ch.tags?.title?.trim() ||
+        cueTitleAt(sidecarCue, startTime) ||
+        `Track ${index + 1}`;
 
       return {
-        chapterNumber: index + 1, // 1-based for display
+        chapterNumber: index + 1, // Stable playback order, including front matter
         title,
         startTime,
         endTime,
@@ -253,8 +257,8 @@ export async function extractChaptersFromAudibleMetadata(
       const endTime = startTime + duration;
 
       return {
-        chapterNumber: index + 1, // 1-based for display
-        title: ch.title,
+        chapterNumber: index + 1, // Stable playback order, including front matter
+        title: ch.title?.trim() || `Track ${index + 1}`,
         startTime,
         endTime,
         duration,
@@ -306,8 +310,11 @@ export async function findCueFile(audioFilePath: string): Promise<string | null>
     const dir = path.dirname(audioFilePath);
     const files = await fs.readdir(dir);
 
-    // Look for .cue file in the same directory
-    const cueFile = files.find((f) => f.endsWith('.cue'));
+    const candidates = files.filter((file) => file.toLowerCase().endsWith('.cue'));
+    const expected = path.parse(audioFilePath).name.toLowerCase() + '.cue';
+    const cueFile =
+      candidates.find((file) => file.toLowerCase() === expected) ??
+      (candidates.length === 1 ? candidates[0] : undefined);
 
     if (cueFile) {
       return path.join(dir, cueFile);
@@ -335,19 +342,7 @@ export async function extractChaptersFromCueFile(
   try {
     const content = await fs.readFile(cueFilePath, 'utf-8');
 
-    const chapters: { title: string; startTime: number }[] = [];
-    const trackRegex =
-      /TRACK\s+(\d+)\s+AUDIO\s+TITLE\s+"([^"]+)"\s+INDEX\s+01\s+(\d+):(\d+):(\d+)/g;
-    let match;
-
-    while ((match = trackRegex.exec(content)) !== null) {
-      const minutes = parseInt(match[3], 10);
-      const seconds = parseInt(match[4], 10);
-      const frames = parseInt(match[5], 10);
-      // CUE format uses 75 frames per second
-      const startTime = minutes * 60 + seconds + frames / 75;
-      chapters.push({ title: match[2], startTime });
-    }
+    const chapters = parseCueTracks(content);
 
     if (chapters.length === 0) {
       return null;
@@ -365,7 +360,7 @@ export async function extractChaptersFromCueFile(
 
       return {
         chapterNumber: index + 1,
-        title: ch.title,
+        title: ch.title?.trim() || `Track ${index + 1}`,
         startTime,
         endTime,
         duration,
@@ -387,7 +382,10 @@ export async function extractChaptersFromCueFile(
  * @param audioFilePath Absolute path to the audio file
  * @returns Array of chapters with titles and timestamps
  */
-export async function extractChaptersBestMethod(audioFilePath: string): Promise<Chapter[]> {
+export async function extractChaptersBestMethod(
+  audioFilePath: string,
+  metadataFilePath?: string
+): Promise<Chapter[]> {
   // 1. Try ffprobe extraction from M4B/audio file (most accurate)
   try {
     const ffprobeChapters = await extractChapters(audioFilePath);
@@ -417,7 +415,7 @@ export async function extractChaptersBestMethod(audioFilePath: string): Promise<
   }
 
   // 3. Fall back to Audible metadata.json (less granular)
-  const metadataPath = await findAudibleMetadataFile(audioFilePath);
+  const metadataPath = metadataFilePath ?? (await findAudibleMetadataFile(audioFilePath));
   if (metadataPath) {
     const audibleChapters = await extractChaptersFromAudibleMetadata(metadataPath);
     if (audibleChapters && audibleChapters.length > 0) {

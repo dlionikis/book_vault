@@ -375,7 +375,7 @@ class AudioPlayerManager: ObservableObject {
 
         // Basic metadata - show chapter title when available
         if let chapter = currentChapter {
-            nowPlayingInfo[MPMediaItemPropertyTitle] = chapter.title
+            nowPlayingInfo[MPMediaItemPropertyTitle] = chapter.displayTitle
         } else {
             nowPlayingInfo[MPMediaItemPropertyTitle] = book.title
         }

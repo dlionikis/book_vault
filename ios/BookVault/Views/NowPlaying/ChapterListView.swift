@@ -115,25 +115,10 @@ private struct ChapterRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(alignment: .top, spacing: 12) {
-                // Chapter number badge
-                VStack {
-                    Text("\(chapter.index)")
-                        .font(.caption2)
-                        .fontWeight(.semibold)
-                        .foregroundColor(isCurrentChapter ? AppPalette.onAccent : .primary)
-                        .frame(minWidth: 32)
-                        .padding(.vertical, 4)
-                        .padding(.horizontal, 8)
-                        .background(
-                            Capsule()
-                                .fill(isCurrentChapter ? palette.accent : Color.gray.opacity(0.2))
-                        )
-                }
-
                 // Chapter title and playing indicator
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        Text(chapter.title)
+                        Text(chapter.displayTitle)
                             .font(.subheadline)
                             .fontWeight(isCurrentChapter ? .semibold : .regular)
                             .foregroundColor(isCurrentChapter ? palette.accent : .primary)
@@ -185,7 +170,7 @@ private struct ChapterRow: View {
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(
-            "\(chapter.title), starts at \(formatTime(chapter.startTime)), duration \(formatTime(chapter.duration))"
+            "\(chapter.displayTitle), starts at \(formatTime(chapter.startTime)), duration \(formatTime(chapter.duration))"
         )
         .accessibilityAddTraits(isCurrentChapter ? .isSelected : [])
         .accessibilityHint(isCurrentChapter ? "Currently playing" : "Tap to skip to this chapter")

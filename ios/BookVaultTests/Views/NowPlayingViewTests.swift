@@ -10,6 +10,17 @@ import XCTest
 
 @MainActor
 final class NowPlayingViewTests: XCTestCase {
+    func testChapterLabelUsesSourceTitleOnExistingTracks() {
+        var track = Chapter.mockChapter2
+        track.index = 11
+        for (source, expected) in [("Chapter 9.5 – Status Screens", "Chapter 9.5 – Status Screens"),
+                                   ("Chapter 1\t", "Chapter 1"), ("Opening Credits", "Opening Credits"),
+                                   (" ", "Track 11")] {
+            track.title = source
+            XCTAssertEqual(track.displayTitle, expected)
+        }
+    }
+
     func testAccessibleSeekingMovesThirtySecondsAndClampsAtBoundaries() {
         var seeks: [TimeInterval] = []
         for position in [5.0, 50, 95] {

@@ -5,7 +5,7 @@ import { formatTime } from '@/lib/utils/formatTime';
 
 interface Chapter {
   id: string;
-  chapterNumber: number;
+  index: number;
   title: string;
   startTime: number;
   endTime: number;
@@ -116,29 +116,18 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded ${
-                        isCurrentChapter
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
-                      }`}
-                    >
-                      {chapter.chapterNumber}
+                  {isCurrentChapter && (
+                    <span className="flex items-center gap-1 text-xs text-blue-700 dark:text-blue-300 font-medium">
+                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      Playing
                     </span>
-                    {isCurrentChapter && (
-                      <span className="flex items-center gap-1 text-xs text-blue-700 dark:text-blue-300 font-medium">
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path
-                            fillRule="evenodd"
-                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                        Playing
-                      </span>
-                    )}
-                  </div>
+                  )}
                   <p
                     className={`text-sm font-medium truncate ${
                       isCurrentChapter
@@ -146,7 +135,7 @@ export default function ChapterList({ bookId, currentTime = 0, onChapterClick }:
                         : 'text-gray-900 dark:text-white'
                     }`}
                   >
-                    {chapter.title}
+                    {chapter.title.trim() || `Track ${chapter.index ?? index + 1}`}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 flex-shrink-0">

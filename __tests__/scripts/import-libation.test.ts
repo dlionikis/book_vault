@@ -11,16 +11,13 @@ jest.mock('@/lib/db', () => ({
 jest.mock('fs/promises');
 jest.mock('dotenv/config', () => ({}));
 jest.mock('@/lib/audio-metadata', () => ({
-  extractChapters: jest.fn().mockResolvedValue([]),
-  findCueFile: jest.fn().mockResolvedValue(null),
-  extractChaptersFromCueFile: jest.fn().mockResolvedValue([]),
+  extractChaptersBestMethod: jest.fn().mockResolvedValue([]),
   extractChaptersFromAudibleMetadata: jest.fn().mockResolvedValue([]),
-  extractAudioMetadata: jest.fn().mockResolvedValue({ duration: 600 }),
 }));
 
 // Now import after mocks are set up
 import { prisma } from '@/lib/db';
-import { extractChaptersFromAudibleMetadata } from '@/lib/audio-metadata';
+import { extractChaptersBestMethod } from '@/lib/audio-metadata';
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const importScript = require('@/scripts/import-libation');
 const importBook = importScript.importBook;
@@ -584,6 +581,12 @@ describe('Import Script Edge Cases', () => {
         } as any);
       prismaMock.book.create.mockResolvedValue({ id: 'book-1' } as any);
 
+      const tracks = [
+        { chapterNumber: 1, title: 'Opening Credits', startTime: 0, endTime: 4, duration: 4 },
+        { chapterNumber: 2, title: '1. Tournament', startTime: 4, endTime: 70, duration: 66 },
+      ];
+      jest.mocked(extractChaptersBestMethod).mockResolvedValueOnce(tracks);
+
       await importBook(
         metadata,
         folderPath,
@@ -603,9 +606,11 @@ describe('Import Script Edge Cases', () => {
           publisher: 'Test Publisher',
           audioUrl: 'Test Book [BOOK123]/Test Book [BOOK123].mp3',
           coverUrl: 'Test Book [BOOK123]/Test Book [BOOK123].jpg',
+          chapters: { create: tracks },
         }),
       });
-      expect(extractChaptersFromAudibleMetadata).toHaveBeenCalledWith(
+      expect(extractChaptersBestMethod).toHaveBeenCalledWith(
+        '/test/path/Test Book [BOOK123]/Test Book [BOOK123].mp3',
         '/test/path/Test Book [BOOK123]/Actual Audio Title.metadata.json'
       );
     });

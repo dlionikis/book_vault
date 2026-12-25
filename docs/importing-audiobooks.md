@@ -83,7 +83,11 @@ npm run import:prod -- --source /another/downloads --archive /another/archive
 For future full Audible metadata exports, enable Libation's “Save audiobook
 metadata to metadata.json” setting. Cache recovery supplies the fields used by
 BookVault, rather than the full original Audible API response; chapters come
-from audio or cue files. The cache reader currently supports Libation 14's SQLite
+from audio or cue files. The importer stores a one-based track number for playback
+order and a separate title for display. “Opening Credits”, “Chapter 9.5”, and
+part headings retain their source names. An untitled audio marker can take its
+name from a CUE entry within one CD frame of its start time. A track with no
+source title is labeled “Track N”. The cache reader currently supports Libation 14's SQLite
 schema and reports an error if the schema is incompatible.
 
 ## Failures and retries
